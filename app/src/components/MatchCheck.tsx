@@ -34,7 +34,7 @@ function Choices({ card, onPick, onFeedback }: Props) {
 }
 
 /**
- * Shows how a typed word was read ("hoodie" as clothes, 85% sure) and lets the
+ * Shows how a typed word was read ("hoodie" as clothes) and lets the
  * user confirm or correct it. Every answer helps the matcher learn.
  */
 export function MatchCheck(props: Props) {
@@ -44,12 +44,11 @@ export function MatchCheck(props: Props) {
   if (!card.matched_as) {
     return card.suggestions.length > 0 ? <Choices {...props} /> : null;
   }
-  const sure = Math.round(card.match_confidence * 100);
   return (
     <div className="match-check">
       <p>
         We read <strong>&ldquo;{card.item}&rdquo;</strong> as{' '}
-        <strong>{card.matched_as}</strong> · {sure}% sure
+        <strong>{card.matched_as}</strong>
         {card.match_learned && ' (learned from people like you)'}
       </p>
       {answer === null && (

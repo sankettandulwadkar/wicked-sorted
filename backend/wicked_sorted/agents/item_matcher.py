@@ -9,6 +9,8 @@ from match memory, and people's votes raise or lower Claude's confidence.
 """
 
 from functools import lru_cache
+import json
+import logging
 from typing import Any, Callable, cast, Optional
 
 import anthropic
@@ -137,3 +139,26 @@ def cached_matcher(client: anthropic.Anthropic) -> Matcher:
         return blend(text, ask_claude(match_memory.key(text) or text))
 
     return matcher
+
+
+MATCH_LOG = logging.getLogger("wicked_sorted.match")
+MATCH_LOG.setLevel(logging.INFO)
+
+
+def log_match(text: str, found: Match) -> None:
+    """Logs one match as a JSON line, so we can track whether matching improves.
+
+    Confidence is for us, not the user. Only the typed words are logged.
+    """
+    MATCH_LOG.info(
+        json.dumps(
+            {
+                "event": "match",
+                "text": match_memory.key(text) or text,
+                "match": found.match,
+                "confidence": found.confidence,
+                "learned": found.learned,
+                "suggestions": found.suggestions,
+            }
+        )
+    )

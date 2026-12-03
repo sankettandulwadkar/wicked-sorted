@@ -278,7 +278,7 @@ async function typeAndCheck(card: ReturnType<typeof matchedCard>) {
 test('confirming a match teaches the matcher', async () => {
   const feedback = vi.spyOn(client, 'sendMatchFeedback').mockResolvedValue();
   await typeAndCheck(matchedCard({ match_learned: true }));
-  expect(screen.getByText(/85% sure/)).toBeInTheDocument();
+  expect(screen.queryByText(/% sure/)).not.toBeInTheDocument();
   expect(screen.getByText(/learned from people like you/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: "Yes, that's right" }));
   expect(feedback).toHaveBeenCalledWith('hoodie', 'clothes', true);

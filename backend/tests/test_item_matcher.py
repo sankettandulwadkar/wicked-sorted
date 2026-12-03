@@ -134,3 +134,17 @@ def test_unmatched_answer_passes_through_blend():
     assert item_matcher.blend("x", Match(suggestions=["jar"])) == Match(
         suggestions=["jar"]
     )
+
+
+def test_match_is_logged_for_us(caplog):
+    import json
+    import logging
+
+    from wicked_sorted.agents.item_matcher import log_match
+
+    with caplog.at_level(logging.INFO, logger="wicked_sorted.match"):
+        log_match("Bomber", item_matcher.Match(match="jacket", confidence=0.8))
+    line = json.loads(caplog.records[-1].getMessage())
+    assert line["text"] == "bomber"
+    assert line["match"] == "jacket"
+    assert line["confidence"] == 0.8

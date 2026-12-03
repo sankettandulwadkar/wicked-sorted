@@ -70,10 +70,10 @@ export function ResultCard({ card, onAnswer, onSuggest, onFeedback }: Props) {
         </div>
       )}
       <p className="meta">
-        {card.last_updated && <span>Updated {card.last_updated}</span>}
+        {card.last_updated && <span>Rules checked {card.last_updated}</span>}
         {card.link && (
           <a href={card.link} target="_blank" rel="noreferrer">
-            Town info
+            Source: your town&rsquo;s rules
           </a>
         )}
       </p>

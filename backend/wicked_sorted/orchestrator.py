@@ -9,6 +9,7 @@ from typing import Optional
 import anthropic
 
 from wicked_sorted import config
+from wicked_sorted.agents.item_matcher import log_match
 from wicked_sorted.agents.item_matcher import Match
 from wicked_sorted.agents.item_matcher import Matcher
 from wicked_sorted.agents.judge import judge
@@ -42,6 +43,7 @@ def _explain_match(card: Card, found: Optional[Match]) -> None:
     """Tells the user how a typed word was read, so they can correct it."""
     if found is None:
         return
+    log_match(card.item, found)
     card.suggestions = found.suggestions
     if found.match:
         card.matched_as = found.match
