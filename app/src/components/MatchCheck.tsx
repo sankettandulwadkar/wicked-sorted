@@ -21,37 +21,37 @@ function Choices({ card, onPick, onFeedback }: Props) {
       </p>
     );
   }
-  const itsThis = (
-    <button
-      type="button"
-      className="chip"
-      onClick={() => {
-        void reportMissing(card.item);
-        setMissing(true);
-      }}
-    >
-      {card.item}
-    </button>
-  );
   if (card.suggestions.length === 0) {
     return <p className="hint">Try typing it a different way.</p>;
   }
   return (
     <div className="chips" role="group" aria-label="Did you mean">
-      {itsThis}
-      {card.suggestions.map((name) => (
-        <button
-          key={name}
-          type="button"
-          className="chip"
-          onClick={() => {
-            onFeedback(card.item, name, true);
-            onPick(name);
-          }}
-        >
-          {name}
-        </button>
-      ))}
+      {/* The name we read comes first: it's right, we just have no rule yet. */}
+      <button
+        type="button"
+        className="chip"
+        onClick={() => {
+          void reportMissing(card.item);
+          setMissing(true);
+        }}
+      >
+        {card.item}
+      </button>
+      {card.suggestions
+        .filter((name) => name !== card.item)
+        .map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="chip"
+            onClick={() => {
+              onFeedback(card.item, name, true);
+              onPick(name);
+            }}
+          >
+            {name}
+          </button>
+        ))}
     </div>
   );
 }
