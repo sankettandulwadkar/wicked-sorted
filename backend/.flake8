@@ -1,0 +1,9 @@
+[flake8]
+max-line-length = 88
+max-complexity = 10
+docstring-convention = google
+import-order-style = google
+application-import-names = wicked_sorted,tests
+extend-ignore = E203
+per-file-ignores =
+    tests/*:D

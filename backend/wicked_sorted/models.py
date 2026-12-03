@@ -1,0 +1,81 @@
+"""Shared data models returned by skills and agents."""
+
+from enum import Enum
+from typing import Optional
+
+from pydantic import BaseModel
+from pydantic import Field
+
+
+class Stream(str, Enum):
+    """Where an item should go."""
+
+    DONATE = "donate"
+    RECYCLE = "recycle"
+    SPECIAL_DROPOFF = "special_dropoff"
+    TRASH = "trash"
+    NOT_SURE = "not_sure"
+
+
+class Condition(str, Enum):
+    """Condition chips the user can tap on the Confirm items screen."""
+
+    WORKS = "works"
+    WORN = "worn"
+    BROKEN = "broken"
+
+
+class Category(BaseModel):
+    """One item category from the rules pack."""
+
+    rule_id: str
+    names: list[str]
+    stream: Stream
+    prep: str = ""
+    hazardous: bool = False
+    trash_banned: bool = False
+    donatable: bool = False
+    bulky: bool = False
+    safety_tip: str = ""
+    source: str = ""
+
+
+class RuleAnswer(BaseModel):
+    """What the rules pack says about one item in one town."""
+
+    category: Category
+    town_covered: bool
+    last_updated: str
+    recycling_bin: str = ""
+    town_link: str = ""
+
+
+class ItemIn(BaseModel):
+    """An item as named by the user or the Vision agent."""
+
+    name: str = Field(min_length=1, max_length=120)
+    condition: Optional[Condition] = None
+
+
+class Place(BaseModel):
+    """An organization or site shown on a card."""
+
+    name: str
+    note: str = ""
+    website: str = ""
+
+
+class Card(BaseModel):
+    """One result card shown to the user."""
+
+    item: str
+    verdict: Stream
+    reason: str
+    next_step: str
+    rule_ids: list[str] = Field(default_factory=list)
+    safety_tip: str = ""
+    question: str = ""
+    sell: bool = False
+    places: list[Place] = Field(default_factory=list)
+    last_updated: str = ""
+    link: str = ""

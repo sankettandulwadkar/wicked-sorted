@@ -1,0 +1,50 @@
+"""Donation list: which approved organizations accept an item.
+
+This is the list half of the Donation finder. Distances, hours and open status
+come from Google Places in a later change.
+"""
+
+from functools import lru_cache
+import json
+
+from pydantic import BaseModel
+from pydantic import Field
+
+from wicked_sorted.models import Place
+from wicked_sorted.skills import rules_pack
+
+MAX_ORGS = 3
+
+
+class DonationOrg(BaseModel):
+    """One approved donation organization."""
+
+    id: str
+    name: str
+    towns: list[str]
+    accepts: list[str] = Field(description="Rule IDs this organization takes")
+    other_items: list[str] = Field(default_factory=list)
+    note: str = ""
+    website: str = ""
+
+
+@lru_cache(maxsize=1)
+def organizations() -> list[DonationOrg]:
+    """Returns the approved organizations, in list order."""
+    path = rules_pack.RULES_DIR / "donation_orgs.json"
+    with path.open(encoding="utf-8") as handle:
+        raw = json.load(handle)["organizations"]
+    return [DonationOrg(**org) for org in raw]
+
+
+def orgs_for(rule_id: str, town: str) -> list[Place]:
+    """Returns up to three organizations that accept the item's rule ID.
+
+    Organizations serving the user's town come first; the rest keep list order.
+    """
+    slug = town.strip().lower().replace(" ", "_")
+    matches = [o for o in organizations() if rule_id in o.accepts]
+    matches.sort(key=lambda o: slug not in o.towns)
+    return [
+        Place(name=o.name, note=o.note, website=o.website) for o in matches[:MAX_ORGS]
+    ]

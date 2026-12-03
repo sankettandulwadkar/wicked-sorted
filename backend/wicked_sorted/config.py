@@ -1,0 +1,13 @@
+"""Settings, read from the environment with pilot defaults.
+
+Model versions are pinned here, as the spec requires.
+"""
+
+import os
+
+VISION_MODEL = os.environ.get("WS_VISION_MODEL", "claude-opus-5-5")
+VISION_EFFORT = os.environ.get("WS_VISION_EFFORT", "low")
+VISION_TIMEOUT_SECONDS = float(os.environ.get("WS_VISION_TIMEOUT_SECONDS", "15"))
+MAX_PHOTO_BYTES = 5 * 1024 * 1024
+MAX_ITEMS_PER_PILE = 20
+PHOTO_TYPES = ("image/jpeg", "image/png", "image/webp")

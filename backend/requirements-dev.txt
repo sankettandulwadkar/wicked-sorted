@@ -1,0 +1,13 @@
+-r requirements.txt
+black==26.10.1
+diff-cover
+flake8==7.4.1
+flake8-docstrings
+flake8-import-order
+httpx
+isort
+mypy==2.4.1
+pylint==4.1.5
+pytest==9.2.0
+pytest-cov
+uvicorn

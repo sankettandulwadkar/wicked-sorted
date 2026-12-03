@@ -1,0 +1,33 @@
+[project]
+name = "wicked-sorted-backend"
+version = "0.1.0"
+description = "Wicked Sorted API: tells Massachusetts residents what to do with an item."
+requires-python = ">=3.10"
+
+[tool.black]
+line-length = 88
+target-version = ["py310"]
+
+[tool.isort]
+profile = "google"
+line_length = 88
+src_paths = ["wicked_sorted", "tests"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pylint.main]
+load-plugins = []
+
+[tool.pylint.format]
+max-line-length = 88
+max-module-lines = 500
+
+[tool.pylint."messages control"]
+disable = ["too-few-public-methods"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=wicked_sorted --cov-report=term-missing --cov-report=xml --cov-fail-under=85"

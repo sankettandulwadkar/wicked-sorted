@@ -1,0 +1,95 @@
+{
+  "version": "2026-12-03",
+  "last_updated": "2026-12-03",
+  "note": "The 10 approved organizations (spec section 6). 'accepts' lists rules-pack rule IDs confirmed so far; 'other_items' is for categories not modeled yet. Confirm details with each organization before launch.",
+  "organizations": [
+    {
+      "id": "second_chances",
+      "name": "Second Chances",
+      "towns": ["boston", "cambridge", "somerville", "arlington", "medford"],
+      "accepts": ["ma.dropoff.textiles"],
+      "note": "Clothing donation bins, open 24/7. No children's clothes, costumes, or used socks or underwear.",
+      "website": "https://secondchances.org"
+    },
+    {
+      "id": "boomerangs",
+      "name": "Boomerangs by More Than Words",
+      "towns": ["cambridge"],
+      "accepts": ["ma.dropoff.textiles"],
+      "other_items": ["home goods", "books", "music"],
+      "note": "Central Square, Cambridge. Call before you drop off. Gently used items only.",
+      "website": "https://shop.mtwyouth.org/pages/boomerangscambridgestore"
+    },
+    {
+      "id": "sister_thrift",
+      "name": "Sister Thrift",
+      "towns": ["watertown", "framingham"],
+      "accepts": ["ma.dropoff.textiles"],
+      "note": "Stores in Watertown and Framingham; supports the MetroWest Humane Society.",
+      "website": "https://sisterthrift.com"
+    },
+    {
+      "id": "boston_building_resources",
+      "name": "Boston Building Resources",
+      "towns": ["boston"],
+      "accepts": ["ma.bulky.white_goods"],
+      "other_items": ["cabinets", "building materials", "fixtures"],
+      "note": "Reuse Center in Mission Hill. Appliances only if like-new and a few years old at most; staff decide.",
+      "website": "https://www.bostonbuildingresources.com"
+    },
+    {
+      "id": "cradles_to_crayons",
+      "name": "Cradles to Crayons",
+      "towns": ["boston"],
+      "accepts": [],
+      "other_items": ["children's clothing", "children's books"],
+      "note": "Children's items; no toys or baby gear.",
+      "website": "https://www.cradlestocrayons.org"
+    },
+    {
+      "id": "solutions_at_work",
+      "name": "Solutions at Work",
+      "towns": ["cambridge"],
+      "accepts": [],
+      "other_items": ["children's clothing", "children's books", "toys"],
+      "note": "Children's Clothing Exchange, Mass Ave, Cambridge. Call before you come; no home pickup.",
+      "website": "https://solutionsatwork.org"
+    },
+    {
+      "id": "furnishing_hope",
+      "name": "Furnishing Hope of Massachusetts",
+      "towns": ["cambridge"],
+      "accepts": [],
+      "other_items": ["furniture", "home goods"],
+      "note": "Furniture and home goods for families moving out of homelessness.",
+      "website": "https://www.furnishinghope.org"
+    },
+    {
+      "id": "new_life",
+      "name": "New Life Furniture Bank of MA",
+      "towns": [],
+      "accepts": [],
+      "other_items": ["furniture", "kitchenware", "lamps"],
+      "note": "Walpole. Pickup by appointment, usually a few weeks out.",
+      "website": "https://www.newlifefb.org"
+    },
+    {
+      "id": "community_music_center",
+      "name": "Community Music Center of Boston",
+      "towns": ["boston"],
+      "accepts": [],
+      "other_items": ["musical instruments"],
+      "note": "Musical instruments.",
+      "website": "https://www.cmcb.org"
+    },
+    {
+      "id": "donatestuff",
+      "name": "DonateStuff",
+      "towns": [],
+      "accepts": [],
+      "other_items": ["clothing", "household items"],
+      "note": "Free home pickup.",
+      "website": "https://www.donatestuff.com"
+    }
+  ]
+}
