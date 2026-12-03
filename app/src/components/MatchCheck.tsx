@@ -30,7 +30,7 @@ function Choices({ card, onPick, onFeedback }: Props) {
         setMissing(true);
       }}
     >
-      None of these, it&apos;s a {card.item}
+      {card.item}
     </button>
   );
   if (card.suggestions.length === 0) {
@@ -38,6 +38,7 @@ function Choices({ card, onPick, onFeedback }: Props) {
   }
   return (
     <div className="chips" role="group" aria-label="Did you mean">
+      {itsThis}
       {card.suggestions.map((name) => (
         <button
           key={name}
@@ -51,7 +52,6 @@ function Choices({ card, onPick, onFeedback }: Props) {
           {name}
         </button>
       ))}
-      {itsThis}
     </div>
   );
 }

@@ -301,9 +301,7 @@ test('saying none of the names fit flags the missing rule', async () => {
   const missing = vi.spyOn(client, 'reportMissing').mockResolvedValue();
   await typeAndCheck(matchedCard());
   await userEvent.click(screen.getByRole('button', { name: 'Not this' }));
-  await userEvent.click(
-    screen.getByRole('button', { name: "None of these, it's a hoodie" }),
-  );
+  await userEvent.click(screen.getByRole('button', { name: 'hoodie' }));
   expect(missing).toHaveBeenCalledWith('hoodie');
   expect(screen.getByText(/added it to our list/)).toBeInTheDocument();
 });
