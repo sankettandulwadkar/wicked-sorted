@@ -53,7 +53,7 @@ export function Results({ result, onBack, onAnswer, onSuggest, onFeedback }: Pro
             <>
               {' · '}
               <a href={result.rules_link} target="_blank" rel="noreferrer">
-                Your town&rsquo;s rules
+                {result.rules_town ? `${result.rules_town}’s rules` : 'Town rules'}
               </a>
             </>
           )}

@@ -46,6 +46,7 @@ class SortResponse(BaseModel):
 
     town_covered: bool
     cards: list[Card]
+    rules_town: str = ""
     rules_link: str = ""
     rules_checked: str = ""
 
@@ -79,10 +80,11 @@ def item_matcher() -> Optional[Matcher]:
 
 
 def _response(town: str, cards: list[Card]) -> SortResponse:
-    link, checked = rules_pack.town_source(town)
+    name, link, checked = rules_pack.town_source(town)
     return SortResponse(
         town_covered=_covered(town),
         cards=cards,
+        rules_town=name,
         rules_link=link,
         rules_checked=checked,
     )

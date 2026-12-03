@@ -73,7 +73,7 @@ Wicked Sorted is a phone app for Massachusetts residents. You photograph an item
 
 Verdict colors follow what people already know from bins and signs, not a team theme (changed Dec 3, 2026). Never team names or logos.
 
-**Rules source:** the date the town's rules were last checked and a link to the town's rules page appear once, under all the result cards, not on each card.
+**Rules source:** the date the town's rules were last checked and a link to the town's rules page, labeled with the town's name ("Boston's rules"), appear once, under all the result cards, not on each card.
 
 **App icon:** a Boston triple-decker on a Wicked Sorted blue tile, floors top to bottom in Donate green, Drop-off orange and Recycle blue, bright white windows, a thin white outline around the house, no balconies. Ship a separate dark-mode icon for iPhone. A designer refines the final art.
 

@@ -48,6 +48,7 @@ const RESULT: SortResponse = {
       match_learned: false,
     },
   ],
+  rules_town: 'Somerville',
   rules_link: 'https://town.example',
   rules_checked: '2026-12-01',
 };
@@ -312,6 +313,6 @@ test('shows the rules date and town link once, under the cards', async () => {
   await userEvent.type(screen.getByLabelText('Or type an item'), 'jacket');
   await userEvent.click(screen.getByRole('button', { name: 'Check' }));
   expect(screen.getAllByText(/Rules checked Dec 1, 2026/)).toHaveLength(1);
-  expect(screen.getAllByRole('link', { name: 'Your town’s rules' })).toHaveLength(1);
+  expect(screen.getAllByRole('link', { name: 'Somerville’s rules' })).toHaveLength(1);
   expect(screen.queryByRole('link', { name: 'Find a drop-off site' })).toBeNull();
 });
