@@ -10,7 +10,6 @@ from typing import Optional
 
 from wicked_sorted.models import Card
 from wicked_sorted.models import Condition
-from wicked_sorted.models import Greasy
 from wicked_sorted.models import ItemIn
 from wicked_sorted.models import Place
 from wicked_sorted.models import RuleAnswer
@@ -20,19 +19,19 @@ from wicked_sorted.skills.rules_pack import statewide_dropoff_link
 
 DEFAULT_SELL_CUTOFF = 20.0
 NOT_COVERED_NOTE = " Local details for your town aren't covered yet."
-GREASY_REASON = "Food and grease spoil recycling."
-RINSE_FIRST = "Scrape out the food and rinse it first."
 
 
-def _greasy(item: ItemIn, rules: RuleAnswer) -> Optional[Greasy]:
-    """How a Greasy chip changes this item, if the user tapped it."""
-    if item.clean is False:
-        return rules.category.when_greasy
-    return None
+TEXTILES = "ma.dropoff.textiles"
 
 
 def _usable(item: ItemIn) -> bool:
     return item.condition in (Condition.WORKS, Condition.WORN)
+
+
+def _condition_question(item: ItemIn, category_id: str) -> str:
+    if category_id == TEXTILES:
+        return f"Is the {item.name} still in good shape?"
+    return f"Does the {item.name} still work?"
 
 
 def _not_sure(item: ItemIn, rules: Optional[RuleAnswer]) -> Card:
@@ -50,9 +49,6 @@ def _stream_for(item: ItemIn, rules: RuleAnswer, orgs: list[Place]) -> Stream:
     category = rules.category
     if category.donatable and orgs and _usable(item):
         return Stream.DONATE
-    if _greasy(item, rules) == Greasy.TRASH and not category.hazardous:
-        # Soiled paper isn't recyclable, so the recyclables ban doesn't apply.
-        return Stream.TRASH
     if category.stream == Stream.TRASH and trash_forbidden(category):
         return Stream.NOT_SURE
     return category.stream
@@ -78,6 +74,8 @@ def _dropoff_step(rules: RuleAnswer, sites: list[Place]) -> str:
         return _join(instruction, category.prep)
     if sites:
         return _join(f"Take it to {_join_names(sites)}.", category.prep)
+    if category.instruction:
+        return _join(category.instruction, category.prep)
     return _join(
         "Take it to a special drop-off site; MassDEP's Beyond the Bin lists them.",
         category.prep,
@@ -94,14 +92,13 @@ def _next_step(
         instruction = (
             rules.recycle_instruction or "Put it in your curbside recycling bin."
         )
-        if _greasy(item, rules) == Greasy.RINSE:
-            return _join(RINSE_FIRST, instruction)
+        if item.clean is False and category.greasy_prep:
+            return _join(category.greasy_prep, instruction)
         return _join(instruction, category.prep)
     if verdict == Stream.SPECIAL_DROPOFF:
         return _dropoff_step(rules, places)
-    if verdict != category.stream:
-        return _join("Put it in the trash.", rules.trash_rule)
-    return _join("Put it in the trash.", category.prep, rules.trash_rule)
+    trash_step = category.instruction or "Put it in the trash."
+    return _join(trash_step, category.prep, rules.trash_rule)
 
 
 def _places(verdict: Stream, orgs: list[Place], sites: list[Place]) -> list[Place]:
@@ -119,8 +116,6 @@ def _link(verdict: Stream, rules: RuleAnswer, sites: list[Place]) -> str:
 
 def _reason(verdict: Stream, rules: RuleAnswer) -> str:
     category = rules.category
-    if verdict == Stream.TRASH and category.stream != Stream.TRASH:
-        return GREASY_REASON
     reasons = {
         Stream.DONATE: "It still has use, and local groups accept it.",
         Stream.RECYCLE: "Massachusetts recycling accepts it.",
@@ -163,7 +158,9 @@ def judge(
         next_step=_next_step(item, verdict, rules, places),
         rule_ids=[category.rule_id],
         safety_tip=category.safety_tip,
-        question="Does it still work?" if needs_condition else "",
+        question=(
+            _condition_question(item, category.rule_id) if needs_condition else ""
+        ),
         places=places,
         sell=_usable(item) and price_low is not None and price_low >= sell_cutoff,
         last_updated=rules.last_updated,

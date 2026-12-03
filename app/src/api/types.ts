@@ -26,11 +26,24 @@ export interface Card {
   places: Place[];
   last_updated: string;
   link: string;
+  /** Other names the user may have meant, to tap. */
+  suggestions: string[];
+  /** The known item a typed word was read as; empty when the name matched. */
+  matched_as: string;
+  match_confidence: number;
+  /** True when the match came from people's confirmations. */
+  match_learned: boolean;
 }
 
 export interface SortResponse {
   town_covered: boolean;
   cards: Card[];
+  /** The town's name, as in "Boston's rules"; empty for towns we don't cover. */
+  rules_town?: string;
+  /** The town's rules page; empty for towns we don't cover. */
+  rules_link?: string;
+  /** When the town's rules were last checked, as YYYY-MM-DD. */
+  rules_checked?: string;
 }
 
 /** An item from a photo, shown on the Confirm items screen. */

@@ -11,3 +11,6 @@ VISION_TIMEOUT_SECONDS = float(os.environ.get("WS_VISION_TIMEOUT_SECONDS", "15")
 MAX_PHOTO_BYTES = 5 * 1024 * 1024
 MAX_ITEMS_PER_PILE = 20
 PHOTO_TYPES = ("image/jpeg", "image/png", "image/webp")
+MATCH_MODEL = os.environ.get("WS_MATCH_MODEL", "claude-opus-5-5")
+MATCH_EFFORT = os.environ.get("WS_MATCH_EFFORT", "low")
+MATCH_TIMEOUT_SECONDS = float(os.environ.get("WS_MATCH_TIMEOUT_SECONDS", "8"))

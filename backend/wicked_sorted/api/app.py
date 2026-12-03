@@ -1,7 +1,8 @@
 """FastAPI app: versioned /v1 endpoints."""
 
 from functools import lru_cache
-from typing import Annotated
+import os
+from typing import Annotated, Any, Optional
 
 import anthropic
 from fastapi import Depends
@@ -10,17 +11,22 @@ from fastapi import File
 from fastapi import Form
 from fastapi import HTTPException
 from fastapi import UploadFile
+from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from pydantic import Field
 
 from wicked_sorted import config
 from wicked_sorted import orchestrator
+from wicked_sorted.agents.item_matcher import cached_matcher
+from wicked_sorted.agents.item_matcher import log_missing
+from wicked_sorted.agents.item_matcher import Matcher
 from wicked_sorted.agents.judge import DEFAULT_SELL_CUTOFF
 from wicked_sorted.agents.vision import VisionError
 from wicked_sorted.models import Card
 from wicked_sorted.models import FoundItem
 from wicked_sorted.models import ItemIn
+from wicked_sorted.skills import match_memory
 from wicked_sorted.skills import rules_pack
 
 MAX_ITEMS = 20
@@ -41,6 +47,17 @@ class SortResponse(BaseModel):
 
     town_covered: bool
     cards: list[Card]
+    rules_town: str = ""
+    rules_link: str = ""
+    rules_checked: str = ""
+
+
+class MatchFeedback(BaseModel):
+    """One person's yes or no on how a typed word was read."""
+
+    text: str = Field(min_length=1, max_length=120)
+    name: str = Field(min_length=1, max_length=60)
+    correct: bool
 
 
 class IdentifyResponse(BaseModel):
@@ -55,6 +72,25 @@ def vision_client() -> anthropic.AsyncAnthropic:
     return anthropic.AsyncAnthropic()
 
 
+@lru_cache(maxsize=1)
+def item_matcher() -> Optional[Matcher]:
+    """Returns the shared item matcher, or None when no Claude key is set."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return None
+    return cached_matcher(anthropic.Anthropic())
+
+
+def _response(town: str, cards: list[Card]) -> SortResponse:
+    name, link, checked = rules_pack.town_source(town)
+    return SortResponse(
+        town_covered=_covered(town),
+        cards=cards,
+        rules_town=name,
+        rules_link=link,
+        rules_checked=checked,
+    )
+
+
 def _covered(town: str) -> bool:
     return rules_pack.load_town_overlay(town) is not None
 
@@ -66,10 +102,37 @@ def health() -> dict[str, str]:
 
 
 @app.post("/v1/sort")
-def sort_items(request: SortRequest) -> SortResponse:
+def sort_items(
+    request: SortRequest,
+    matcher: Annotated[Optional[Matcher], Depends(item_matcher)],
+) -> SortResponse:
     """Returns a verdict card for each named (typed) item."""
-    cards = orchestrator.sort_items(request.items, request.town, request.sell_cutoff)
-    return SortResponse(town_covered=_covered(request.town), cards=cards)
+    cards = orchestrator.sort_items(
+        request.items, request.town, request.sell_cutoff, matcher
+    )
+    return _response(request.town, cards)
+
+
+@app.post("/v1/match/feedback", status_code=204)
+def match_feedback(feedback: MatchFeedback) -> None:
+    """Teaches the matcher: confirmed matches gain confidence, rejected ones lose it."""
+    if rules_pack.find_category(feedback.name) is None:
+        raise HTTPException(422, "Unknown item name.")
+    if rules_pack.lookup(feedback.text, "") is not None:
+        return  # The rules already know this word; nothing to learn.
+    match_memory.record(feedback.text, feedback.name, feedback.correct)
+
+
+class MissingItem(BaseModel):
+    """A word someone says we read right, but have no rule for yet."""
+
+    text: str = Field(min_length=1, max_length=60)
+
+
+@app.post("/v1/match/missing", status_code=204)
+def missing_item(missing: MissingItem) -> None:
+    """Logs an item we have no rule for, so we know which rules to add next."""
+    log_missing(missing.text)
 
 
 async def _read_photo(photo: UploadFile) -> tuple[bytes, str]:
@@ -115,12 +178,26 @@ async def sort_photo(
         )
     except VisionError as error:
         raise _retake() from error
-    return SortResponse(town_covered=_covered(town), cards=cards)
+    return _response(town, cards)
+
+
+class WebFiles(StaticFiles):
+    """Static files where the page is always re-checked but hashed assets cache."""
+
+    async def get_response(self, path: str, scope: Any) -> Response:
+        """Serves one file with a cache rule that fits it."""
+        response = await super().get_response(path, scope)
+        if path.startswith("assets/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 def mount_web(directory: str) -> None:
     """Serves the built web app from this API (used until CloudFront is available).
 
-    Mounted last, so the /v1 routes above take priority.
+    Mounted last, so the /v1 routes above take priority. index.html is never
+    cached, so phones pick up a new version on the next visit.
     """
-    app.mount("/", StaticFiles(directory=directory, html=True), name="web")
+    app.mount("/", WebFiles(directory=directory, html=True), name="web")

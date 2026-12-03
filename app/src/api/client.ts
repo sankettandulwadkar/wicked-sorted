@@ -39,7 +39,7 @@ export interface ItemIn {
   clean?: boolean;
 }
 
-/** Sorts named items (typed, or answered "Does it still work?") for a town. */
+/** Sorts named items (typed, or answered "Does the item still work?") for a town. */
 export function sortItems(town: string, items: ItemIn[]): Promise<SortResponse> {
   return send('/v1/sort', {
     method: 'POST',
@@ -69,4 +69,34 @@ export function identifyPhoto(photo: Blob): Promise<IdentifyResponse> {
   const form = new FormData();
   form.append('photo', photo, 'scan.jpg');
   return send<IdentifyResponse>('/v1/identify', { method: 'POST', body: form });
+}
+
+/** Teaches the matcher whether a typed word was read right. Never throws. */
+/** Tells us an item was read right but has no rule yet. Never throws. */
+export async function reportMissing(text: string): Promise<void> {
+  try {
+    await fetch('/v1/match/missing', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+  } catch {
+    // Best effort; the card already says we're not sure.
+  }
+}
+
+export async function sendMatchFeedback(
+  text: string,
+  name: string,
+  correct: boolean,
+): Promise<void> {
+  try {
+    await fetch('/v1/match/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, name, correct }),
+    });
+  } catch {
+    // Feedback is best effort; the card already shows the answer.
+  }
 }

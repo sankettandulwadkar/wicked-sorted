@@ -95,6 +95,21 @@ def lookup(item_name: str, town: str) -> Optional[RuleAnswer]:
     )
 
 
+def town_source(town: str) -> tuple[str, str, str]:
+    """Returns the town's name, its rules page and when its rules were checked.
+
+    A town we don't cover gets the statewide date and no page.
+    """
+    overlay = load_town_overlay(town)
+    if overlay is None:
+        return "", "", str(load_state_pack()["last_updated"])
+    return (
+        str(overlay["name"]),
+        overlay.get("links", {}).get("town", ""),
+        str(overlay["last_updated"]),
+    )
+
+
 def statewide_dropoff_link() -> str:
     """Returns MassDEP's Beyond the Bin directory, used when a town has no site."""
     link: str = load_state_pack()["sources"]["ma.src.beyond_the_bin"]

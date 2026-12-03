@@ -56,7 +56,12 @@ def test_broken_textiles_go_to_dropoff_not_trash():
 def test_unknown_condition_asks_question():
     card = judge(ItemIn(name="laptop"), _rules("laptop"), donation_orgs=ORGS)
     assert card.verdict == Stream.SPECIAL_DROPOFF
-    assert card.question == "Does it still work?"
+    assert card.question == "Does the laptop still work?"
+
+
+def test_textiles_question_asks_about_shape():
+    card = judge(ItemIn(name="towel"), _rules("towel"), donation_orgs=ORGS)
+    assert card.question == "Is the towel still in good shape?"
 
 
 def test_hazardous_item_carries_safety_tip():
@@ -177,13 +182,12 @@ def test_site_without_address_has_no_directions():
     assert card.places[0].directions_url == ""
 
 
-def test_greasy_cardboard_goes_to_trash():
+def test_greasy_pizza_box_still_recycles():
     card = orchestrator.sort_items(
-        [ItemIn(name="cardboard box", clean=False)], "Somerville", 20.0
+        [ItemIn(name="pizza box", clean=False)], "Somerville", 20.0
     )[0]
-    assert card.verdict == Stream.TRASH
-    assert card.reason == "Food and grease spoil recycling."
-    assert "Flatten" not in card.next_step
+    assert card.verdict == Stream.RECYCLE
+    assert card.next_step.startswith("Scrape out the food first. Grease is OK.")
 
 
 def test_greasy_can_still_recycles_after_rinse():
@@ -196,9 +200,10 @@ def test_greasy_can_still_recycles_after_rinse():
 
 def test_clean_chip_keeps_normal_answer():
     card = orchestrator.sort_items(
-        [ItemIn(name="cardboard box", clean=True)], "Somerville", 20.0
+        [ItemIn(name="pizza box", clean=True)], "Somerville", 20.0
     )[0]
     assert card.verdict == Stream.RECYCLE
+    assert "Remove all food" in card.next_step
 
 
 def test_greasy_chip_ignored_for_non_food_items():
@@ -206,3 +211,21 @@ def test_greasy_chip_ignored_for_non_food_items():
         [ItemIn(name="newspaper", clean=False)], "Somerville", 20.0
     )[0]
     assert card.verdict == Stream.RECYCLE
+
+
+def test_everyday_items_have_rules():
+    for name in ["socks", "pizza box", "yogurt cup", "paint", "propane tank", "mug"]:
+        assert _card(name, "Somerville").verdict != Stream.NOT_SURE, name
+
+
+def test_hazardous_item_uses_its_own_instruction():
+    card = _card("old medication", "Somerville")
+    assert card.verdict == Stream.SPECIAL_DROPOFF
+    assert card.next_step.startswith("Take it to a medicine drop-off kiosk")
+    assert card.safety_tip.startswith("Never flush")
+
+
+def test_reusable_trash_item_suggests_giving_it_away():
+    card = _card("ceramic mug", "Somerville")
+    assert card.verdict == Stream.TRASH
+    assert card.next_step.startswith("If it's in good shape, donate it")

@@ -2,9 +2,10 @@
    small-caps labels, square-ish corners (spec section 4). */
 :root {
   --blue: #1e73be;
-  --donate: #2c4a85;
-  --dropoff: #bd3039;
-  --recycle: #d99a00;
+  --donate: #2e7d4f;
+  --dropoff: #d9822b;
+  --recycle: #1d5fa8;
+  --trash: #2b2b2b;
   --cream: #fbf6ea;
   --ink: #1d232a;
   --muted: #5b6470;
@@ -25,8 +26,9 @@ body {
   background: var(--blue);
   color: #fff;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 1.4rem;
-  padding: 0.9rem 1rem;
+  font-size: 1.2rem;
+  padding: 0.7rem 1rem;
+  text-align: center;
 }
 
 main {
@@ -108,6 +110,14 @@ form {
 }
 .verdict-special_dropoff {
   border-left-color: var(--dropoff);
+}
+.verdict-trash {
+  border-left-color: var(--trash);
+}
+
+.rules-source {
+  text-align: center;
+  margin: 1rem 0;
 }
 
 .next-step {
@@ -199,4 +209,45 @@ a.button {
 
 .hint {
   color: var(--muted);
+}
+
+.town-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.town-name {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.change-town {
+  margin: 0;
+  min-height: 44px;
+}
+
+button.back {
+  border: none;
+  background: none;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0.6rem 0;
+}
+
+.wide {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 1rem 0;
+  text-align: center;
+}
+
+.match-check {
+  border-top: 1px dashed #d8cfbb;
+  margin-top: 0.6rem;
+  padding-top: 0.4rem;
 }

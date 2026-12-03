@@ -1,6 +1,12 @@
 import { useState } from 'react';
 
-import { ApiError, identifyPhoto, sortItems, sortTyped } from './api/client';
+import {
+  ApiError,
+  identifyPhoto,
+  sendMatchFeedback,
+  sortItems,
+  sortTyped,
+} from './api/client';
 import type { Condition, ItemIn } from './api/client';
 import type { FoundItem, SortResponse } from './api/types';
 import { shrinkPhoto } from './lib/photo';
@@ -43,11 +49,10 @@ export function App() {
     );
   }
 
-  async function answer(index: number, condition: Condition) {
+  async function resort(index: number, item: ItemIn) {
     if (!town || !result) return;
-    const item = result.cards[index].item;
     try {
-      const updated = await sortItems(town, [{ name: item, condition }]);
+      const updated = await sortItems(town, [item]);
       const cards = result.cards.map((card, i) =>
         i === index ? updated.cards[0] : card,
       );
@@ -55,6 +60,11 @@ export function App() {
     } catch {
       // Keep the current card; the user can try again.
     }
+  }
+
+  function answer(index: number, condition: Condition) {
+    if (!result) return;
+    void resort(index, { name: result.cards[index].item, condition });
   }
 
   let screen;
@@ -69,7 +79,15 @@ export function App() {
       />
     );
   } else if (result) {
-    screen = <Results result={result} onBack={() => setResult(null)} onAnswer={answer} />;
+    screen = (
+      <Results
+        result={result}
+        onBack={() => setResult(null)}
+        onAnswer={answer}
+        onSuggest={(index, name) => void resort(index, { name })}
+        onFeedback={(text, name, correct) => void sendMatchFeedback(text, name, correct)}
+      />
+    );
   } else if (found) {
     screen = (
       <Confirm

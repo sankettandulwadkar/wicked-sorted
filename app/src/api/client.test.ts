@@ -1,4 +1,10 @@
-import { ApiError, identifyPhoto, sortPhoto, sortTyped } from './client';
+import {
+  ApiError,
+  identifyPhoto,
+  sendMatchFeedback,
+  sortPhoto,
+  sortTyped,
+} from './client';
 
 const ok = { town_covered: true, cards: [] };
 
@@ -61,4 +67,20 @@ test('network failure says offline', async () => {
   const promise = sortTyped('Somerville', ['x']);
   await expect(promise).rejects.toBeInstanceOf(ApiError);
   await expect(promise).rejects.toThrow("You're offline");
+});
+
+test('match feedback is posted and never throws', async () => {
+  const fetch = mockFetch(async () => new Response(null, { status: 204 }));
+  await sendMatchFeedback('hoodie', 'clothes', true);
+  const [path, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+  expect(path).toBe('/v1/match/feedback');
+  expect(JSON.parse(init.body as string)).toEqual({
+    text: 'hoodie',
+    name: 'clothes',
+    correct: true,
+  });
+  mockFetch(async () => {
+    throw new TypeError('offline');
+  });
+  await expect(sendMatchFeedback('x', 'y', false)).resolves.toBeUndefined();
 });
