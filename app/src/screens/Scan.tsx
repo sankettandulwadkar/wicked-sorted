@@ -45,7 +45,7 @@ export function Scan({ town, busy, error, onPhoto, onTyped, onChangeTown }: Prop
         <label htmlFor="typed">Or type an item</label>
         <input
           id="typed"
-          placeholder="Can I recycle Styrofoam?"
+          placeholder="e.g. jacket, TV, pizza box"
           value={typed}
           disabled={busy}
           onChange={(e) => setTyped(e.target.value)}
