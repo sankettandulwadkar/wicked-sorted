@@ -29,10 +29,10 @@ def _api_key() -> str:
     return str(json.loads(raw)["GOOGLE_MAPS_API_KEY"])
 
 
-def _locate(name: str, address: str, key: str) -> Optional[dict[str, float]]:
+def _locate(query: str, key: str) -> Optional[dict[str, float]]:
     response = httpx.post(
         SEARCH_URL,
-        json={"textQuery": f"{name}, {address}", "pageSize": 1},
+        json={"textQuery": query, "pageSize": 1},
         headers={"X-Goog-Api-Key": key, "X-Goog-FieldMask": "places.location"},
         timeout=10,
     )
@@ -46,14 +46,17 @@ def _locate(name: str, address: str, key: str) -> Optional[dict[str, float]]:
 
 def _fill(places: list[dict[str, Any]], key: str) -> None:
     for place in places:
+        _fill(place.get("locations", []), key)  # A network of bins: one per spot.
         if not place.get("address"):
             continue
-        spot = _locate(place["name"], place["address"], key)
+        name = place.get("name")
+        query = f"{name}, {place['address']}" if name else place["address"]
+        spot = _locate(query, key)
         if spot:
             place.update(spot)
-            print(f"{place['name']}: {spot['lat']}, {spot['lng']}")
+            print(f"{name or place['address']}: {spot['lat']}, {spot['lng']}")
         else:
-            print(f"{place['name']}: not found")
+            print(f"{name or place['address']}: not found")
 
 
 def _rewrite(path: Path, update: Any) -> None:

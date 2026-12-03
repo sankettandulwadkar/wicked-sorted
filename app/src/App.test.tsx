@@ -356,3 +356,21 @@ test('sorts places closest first after the person shares location', async () => 
   expect(screen.getByText('· 0.0 mi')).toBeInTheDocument();
   expect(screen.getByText(/sorted by distance from you/)).toBeInTheDocument();
 });
+
+test('shows only the first three of many bins, with a count', async () => {
+  localStorage.setItem('wicked-sorted.town', 'Boston');
+  const bins = [1, 2, 3, 4, 5].map((n) => ({
+    ...RESULT.cards[0].places[0],
+    name: 'Textile drop-off bin',
+    address: `${n} Main St`,
+    lat: 42.3 + n / 100,
+    lng: -71.1,
+  }));
+  const card = { ...RESULT.cards[0], places: bins };
+  vi.spyOn(client, 'sortTyped').mockResolvedValue({ ...RESULT, cards: [card] });
+  render(<App />);
+  await userEvent.type(screen.getByLabelText('Or type an item'), 'towel');
+  await userEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(screen.getAllByRole('link', { name: 'Textile drop-off bin' })).toHaveLength(3);
+  expect(screen.getByText(/5 places take this/)).toBeInTheDocument();
+});

@@ -15,6 +15,9 @@ interface Props {
   here?: Here | null;
 }
 
+/** A town can have dozens of bins; the card shows the first few (closest, if shared). */
+const SHOWN_PLACES = 3;
+
 export function ResultCard({
   card,
   onAnswer,
@@ -35,39 +38,52 @@ export function ResultCard({
       <p className="next-step">{card.next_step}</p>
       {card.places.length > 0 && (
         <ul className="places">
-          {byDistance(card.places, here ?? null).map(({ place, miles }) => (
-            <li key={place.name}>
-              <a href={place.website} target="_blank" rel="noreferrer">
-                {place.name}
-              </a>
-              {miles != null && <span className="distance"> · {formatMiles(miles)}</span>}
-              {place.address && <p className="address">{place.address}</p>}
-              {place.open_status && (
-                <p className="open-status">
-                  <strong>{place.open_status}</strong>
-                </p>
-              )}
-              {place.hours && <p className="hours">{place.hours}</p>}
-              {place.phone && (
-                <p>
-                  <a href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}>{place.phone}</a>
-                </p>
-              )}
-              {place.note && <p className="place-note">{place.note}</p>}
-              {place.directions_url && (
-                <a
-                  className="button"
-                  href={place.directions_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Directions to ${place.name}`}
-                >
-                  Directions
+          {byDistance(card.places, here ?? null)
+            .slice(0, SHOWN_PLACES)
+            .map(({ place, miles }) => (
+              <li key={`${place.name}-${place.address}`}>
+                <a href={place.website} target="_blank" rel="noreferrer">
+                  {place.name}
                 </a>
-              )}
-            </li>
-          ))}
+                {miles != null && (
+                  <span className="distance"> · {formatMiles(miles)}</span>
+                )}
+                {place.address && <p className="address">{place.address}</p>}
+                {place.open_status && (
+                  <p className="open-status">
+                    <strong>{place.open_status}</strong>
+                  </p>
+                )}
+                {place.hours && <p className="hours">{place.hours}</p>}
+                {place.phone && (
+                  <p>
+                    <a href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}>
+                      {place.phone}
+                    </a>
+                  </p>
+                )}
+                {place.note && <p className="place-note">{place.note}</p>}
+                {place.directions_url && (
+                  <a
+                    className="button"
+                    href={place.directions_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Directions to ${place.name}`}
+                  >
+                    Directions
+                  </a>
+                )}
+              </li>
+            ))}
         </ul>
+      )}
+      {card.places.length > SHOWN_PLACES && (
+        <p className="hint">
+          {here
+            ? `The ${SHOWN_PLACES} closest of ${card.places.length} places.`
+            : `${card.places.length} places take this. Tap "Show closest places first" to see the ones near you.`}
+        </p>
       )}
       {card.safety_tip && <p className="tip">Safety: {card.safety_tip}</p>}
       <MatchCheck card={card} onPick={onSuggest} onFeedback={onFeedback} />
