@@ -17,6 +17,7 @@ from wicked_sorted.models import FoundItem
 from wicked_sorted.models import ItemIn
 from wicked_sorted.skills import donation_list
 from wicked_sorted.skills import dropoff_finder
+from wicked_sorted.skills import place_hours
 from wicked_sorted.skills import rules_pack
 
 
@@ -33,7 +34,7 @@ def sort_items(items: list[ItemIn], town: str, sell_cutoff: float) -> list[Card]
         cards.append(
             judge(item, rules, orgs, dropoff_sites=sites, sell_cutoff=sell_cutoff)
         )
-    return cards
+    return place_hours.add_live_hours(cards)
 
 
 def _to_item(found: VisionItem) -> ItemIn:
