@@ -15,6 +15,7 @@ from wicked_sorted.models import Place
 from wicked_sorted.models import RuleAnswer
 from wicked_sorted.models import Stream
 from wicked_sorted.skills.hazard_check import trash_forbidden
+from wicked_sorted.skills.rules_pack import statewide_dropoff_link
 
 DEFAULT_SELL_CUTOFF = 20.0
 NOT_COVERED_NOTE = " Local details for your town aren't covered yet."
@@ -51,25 +52,60 @@ def _join_names(places: list[Place]) -> str:
     return ", ".join(names[:-1]) + " or " + names[-1]
 
 
-def _next_step(verdict: Stream, rules: RuleAnswer, orgs: list[Place]) -> str:
+def _join(*parts: str) -> str:
+    return " ".join(p for p in parts if p)
+
+
+def _dropoff_step(rules: RuleAnswer, sites: list[Place]) -> str:
+    category = rules.category
+    if category.bulky:
+        instruction = rules.bulky_instruction or (
+            "Book your town's bulky-item pickup; your town's page has the details."
+        )
+        return _join(instruction, category.prep)
+    if sites:
+        return _join(f"Take it to {_join_names(sites)}.", category.prep)
+    return _join(
+        "Take it to a special drop-off site; MassDEP's Beyond the Bin lists them.",
+        category.prep,
+    )
+
+
+def _next_step(
+    verdict: Stream, rules: RuleAnswer, orgs: list[Place], sites: list[Place]
+) -> str:
     category = rules.category
     if verdict == Stream.DONATE:
         return f"Donate it to {_join_names(orgs)}."
     if verdict == Stream.RECYCLE:
-        bin_name = rules.recycling_bin or "curbside recycling bin"
-        return f"Put it in your {bin_name}. {category.prep}".strip()
+        instruction = (
+            rules.recycle_instruction or "Put it in your curbside recycling bin."
+        )
+        return _join(instruction, category.prep)
     if verdict == Stream.SPECIAL_DROPOFF:
-        where = "Book a bulky-item pickup or take it" if category.bulky else "Take it"
-        return f"{where} to a special drop-off site. {category.prep}".strip()
-    return f"Put it in the trash. {category.prep}".strip()
+        return _dropoff_step(rules, sites)
+    return _join("Put it in the trash.", category.prep, rules.trash_rule)
+
+
+def _places(verdict: Stream, orgs: list[Place], sites: list[Place]) -> list[Place]:
+    if verdict == Stream.DONATE:
+        return orgs
+    return sites if verdict == Stream.SPECIAL_DROPOFF else []
+
+
+def _link(verdict: Stream, rules: RuleAnswer, sites: list[Place]) -> str:
+    needs_directory = verdict == Stream.SPECIAL_DROPOFF and not sites
+    if needs_directory and not rules.category.bulky:
+        return statewide_dropoff_link()
+    return rules.town_link
 
 
 def _reason(verdict: Stream, rules: RuleAnswer) -> str:
     category = rules.category
     reasons = {
         Stream.DONATE: "It still has use, and local groups accept it.",
-        Stream.RECYCLE: "Massachusetts curbside recycling accepts it.",
-        Stream.SPECIAL_DROPOFF: "It doesn't belong in the curbside cart.",
+        Stream.RECYCLE: "Massachusetts recycling accepts it.",
+        Stream.SPECIAL_DROPOFF: "It doesn't belong in regular recycling.",
         Stream.TRASH: "It can't be recycled or donated here.",
     }
     reason = reasons[verdict]
@@ -86,6 +122,8 @@ def judge(
     item: ItemIn,
     rules: Optional[RuleAnswer],
     donation_orgs: list[Place],
+    *,
+    dropoff_sites: Optional[list[Place]] = None,
     price_low: Optional[float] = None,
     sell_cutoff: float = DEFAULT_SELL_CUTOFF,
 ) -> Card:
@@ -96,17 +134,18 @@ def judge(
     if verdict == Stream.NOT_SURE:
         return _not_sure(item, rules)
     category = rules.category
+    sites = dropoff_sites or []
     needs_condition = category.donatable and item.condition is None
     return Card(
         item=item.name,
         verdict=verdict,
         reason=_reason(verdict, rules),
-        next_step=_next_step(verdict, rules, donation_orgs),
+        next_step=_next_step(verdict, rules, donation_orgs, sites),
         rule_ids=[category.rule_id],
         safety_tip=category.safety_tip,
         question="Does it still work?" if needs_condition else "",
-        places=donation_orgs if verdict == Stream.DONATE else [],
+        places=_places(verdict, donation_orgs, sites),
         sell=_usable(item) and price_low is not None and price_low >= sell_cutoff,
         last_updated=rules.last_updated,
-        link=rules.town_link,
+        link=_link(verdict, rules, sites),
     )

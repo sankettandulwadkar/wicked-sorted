@@ -1,0 +1,44 @@
+{
+  "town": "milton",
+  "name": "Milton",
+  "version": "2026-12-03",
+  "last_updated": "2026-12-03",
+  "service": "curbside",
+  "recycling_bin": "recycling cart",
+  "recycle_instruction": "Put it in your recycling cart.",
+  "pickup": "Curbside, weekly, on the same day as trash. Out by 7 a.m.",
+  "holiday_rule": "After a holiday, that day's and the rest of the week's pickups are one day late. Friday's pickup moves to Saturday.",
+  "trash_rule": "Put it in your town trash cart. Anything outside the cart needs a $4 trash sticker.",
+  "bulky": {
+    "default": "Buy a $35 large-item sticker at the Treasurer's Office in Town Hall, then call Sunrise Scavenger (617-361-8000) to schedule pickup.",
+    "ma.bulky.mattress": "DPW picks up mattresses on Tuesdays by appointment for $35 (book by Friday noon, 617-898-4900). Use a mattress bag."
+  },
+  "dropoff_sites": [
+    {
+      "name": "Milton Recycling Center",
+      "address": "629 Randolph Ave, Milton, MA 02186",
+      "hours": "First Saturday of each month, 9 a.m.–noon",
+      "note": "Pay with town trash stickers: TVs, computers, monitors and fridges $12 each; car batteries $4; rechargeable batteries and plastic film free.",
+      "accepts": [
+        "ma.dropoff.small_electronics",
+        "ma.dropoff.crt",
+        "ma.dropoff.lithium_battery",
+        "ma.dropoff.lead_acid_battery",
+        "ma.bulky.white_goods",
+        "ma.dropoff.plastic_bag"
+      ],
+      "website": "https://miltonma.gov/452/Milton-Recycling-Center"
+    }
+  ],
+  "links": {
+    "town": "https://miltonma.gov/354/Recycling"
+  },
+  "sources": [
+    "https://miltonma.gov/354/Recycling",
+    "https://miltonma.gov/452/Milton-Recycling-Center",
+    "https://miltonma.gov/451/How-Do-I-Dispose-of",
+    "https://miltonma.gov/360/Holiday-Schedule",
+    "https://miltonma.gov/432/Curbside-Collection-Information"
+  ],
+  "overrides": {}
+}

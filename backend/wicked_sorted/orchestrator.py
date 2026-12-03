@@ -15,6 +15,7 @@ from wicked_sorted.agents.vision import VisionItem
 from wicked_sorted.models import Card
 from wicked_sorted.models import ItemIn
 from wicked_sorted.skills import donation_list
+from wicked_sorted.skills import dropoff_finder
 from wicked_sorted.skills import rules_pack
 
 
@@ -23,10 +24,14 @@ def sort_items(items: list[ItemIn], town: str, sell_cutoff: float) -> list[Card]
     cards = []
     for item in items:
         rules = rules_pack.lookup(item.name, town)
-        orgs = []
+        orgs, sites = [], []
         if rules and rules.category.donatable:
             orgs = donation_list.orgs_for(rules.category.rule_id, town)
-        cards.append(judge(item, rules, orgs, sell_cutoff=sell_cutoff))
+        if rules:
+            sites = dropoff_finder.sites_for(rules.category.rule_id, town)
+        cards.append(
+            judge(item, rules, orgs, dropoff_sites=sites, sell_cutoff=sell_cutoff)
+        )
     return cards
 
 

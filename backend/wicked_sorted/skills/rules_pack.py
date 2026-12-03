@@ -78,10 +78,24 @@ def lookup(item_name: str, town: str) -> Optional[RuleAnswer]:
     override = overlay.get("overrides", {}).get(category.rule_id, {})
     if override:
         category = category.model_copy(update=override)
+    bulky = overlay.get("bulky", {})
     return RuleAnswer(
         category=category,
         town_covered=True,
         last_updated=overlay["last_updated"],
         recycling_bin=overlay.get("recycling_bin", ""),
+        recycle_instruction=overlay.get("recycle_instruction", ""),
+        trash_rule=overlay.get("trash_rule", ""),
+        bulky_instruction=(
+            bulky.get(category.rule_id, bulky.get("default", ""))
+            if category.bulky
+            else ""
+        ),
         town_link=overlay.get("links", {}).get("town", ""),
     )
+
+
+def statewide_dropoff_link() -> str:
+    """Returns MassDEP's Beyond the Bin directory, used when a town has no site."""
+    link: str = load_state_pack()["sources"]["ma.src.beyond_the_bin"]
+    return link

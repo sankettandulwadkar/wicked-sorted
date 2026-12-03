@@ -47,6 +47,9 @@ class RuleAnswer(BaseModel):
     town_covered: bool
     last_updated: str
     recycling_bin: str = ""
+    recycle_instruction: str = ""
+    trash_rule: str = ""
+    bulky_instruction: str = ""
     town_link: str = ""
 
 
@@ -63,6 +66,9 @@ class Place(BaseModel):
     name: str
     note: str = ""
     website: str = ""
+    address: str = ""
+    hours: str = ""
+    directions_url: str = ""
 
 
 class Card(BaseModel):

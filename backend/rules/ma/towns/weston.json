@@ -1,0 +1,41 @@
+{
+  "town": "weston",
+  "name": "Weston",
+  "version": "2026-12-03",
+  "last_updated": "2026-12-03",
+  "service": "transfer_station",
+  "recycling_bin": "",
+  "recycle_instruction": "Bring it to the recycling area at the Weston Transfer Station (195 Church St). You need a transfer station permit.",
+  "pickup": "No curbside pickup. Use the Transfer Station, Tue, Wed, Fri and Sat 7 a.m.–5:30 p.m.",
+  "holiday_rule": "",
+  "trash_rule": "Bring it to the Transfer Station in Weston pay-as-you-throw bags (15 gallons $2, 30 gallons $4). You need a permit sticker.",
+  "bulky": {
+    "default": "Bring it to the Transfer Station bulky-waste area. Fees apply; pay by card online or with the attendant.",
+    "ma.bulky.mattress": "The Transfer Station no longer takes mattresses. The town recycles them for a fee; check the town's bulky-waste page."
+  },
+  "dropoff_sites": [
+    {
+      "name": "Weston Transfer Station",
+      "address": "195 Church St, Weston, MA 02493",
+      "hours": "Tue, Wed, Fri and Sat 7 a.m.–5:30 p.m.",
+      "note": "Weston residents with a permit. Electronics, TVs, batteries, textiles and shoes; scrap metal and appliances (fee).",
+      "accepts": [
+        "ma.dropoff.small_electronics",
+        "ma.dropoff.crt",
+        "ma.dropoff.lithium_battery",
+        "ma.dropoff.textiles",
+        "ma.bulky.white_goods"
+      ],
+      "website": "https://www.westonma.gov/305/Transfer-Station-Documents"
+    }
+  ],
+  "links": {
+    "town": "https://www.westonma.gov/305/Transfer-Station-Documents"
+  },
+  "sources": [
+    "https://www.westonma.gov/305/Transfer-Station-Documents",
+    "https://www.westonma.gov/TSPermits",
+    "https://www.westonma.gov/1594/Bulk-Waste"
+  ],
+  "overrides": {}
+}
