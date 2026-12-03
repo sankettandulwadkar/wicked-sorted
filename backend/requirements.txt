@@ -1,2 +1,4 @@
 fastapi==0.162.5
 pydantic==2.14.4
+anthropic==2.16.0
+python-multipart==0.0.32

@@ -1,11 +1,22 @@
 """FastAPI app: versioned /v1 endpoints."""
 
+from functools import lru_cache
+from typing import Annotated
+
+import anthropic
+from fastapi import Depends
 from fastapi import FastAPI
+from fastapi import File
+from fastapi import Form
+from fastapi import HTTPException
+from fastapi import UploadFile
 from pydantic import BaseModel
 from pydantic import Field
 
+from wicked_sorted import config
+from wicked_sorted import orchestrator
 from wicked_sorted.agents.judge import DEFAULT_SELL_CUTOFF
-from wicked_sorted.agents.judge import judge
+from wicked_sorted.agents.vision import VisionError
 from wicked_sorted.models import Card
 from wicked_sorted.models import ItemIn
 from wicked_sorted.skills import rules_pack
@@ -30,6 +41,16 @@ class SortResponse(BaseModel):
     cards: list[Card]
 
 
+@lru_cache(maxsize=1)
+def vision_client() -> anthropic.AsyncAnthropic:
+    """Returns the shared Claude client; credentials come from the environment."""
+    return anthropic.AsyncAnthropic()
+
+
+def _covered(town: str) -> bool:
+    return rules_pack.load_town_overlay(town) is not None
+
+
 @app.get("/v1/health")
 def health() -> dict[str, str]:
     """Liveness check used by the post-deploy smoke test."""
@@ -38,13 +59,30 @@ def health() -> dict[str, str]:
 
 @app.post("/v1/sort")
 def sort_items(request: SortRequest) -> SortResponse:
-    """Returns a verdict card for each named item."""
-    cards = []
-    for item in request.items:
-        rules = rules_pack.lookup(item.name, request.town)
-        # Until the Donation finder lands, a donatable category counts as
-        # accepted by the approved organization list.
-        accepted = bool(rules and rules.category.donatable)
-        cards.append(judge(item, rules, accepted, sell_cutoff=request.sell_cutoff))
-    covered = rules_pack.load_town_overlay(request.town) is not None
-    return SortResponse(town_covered=covered, cards=cards)
+    """Returns a verdict card for each named (typed) item."""
+    cards = orchestrator.sort_items(request.items, request.town, request.sell_cutoff)
+    return SortResponse(town_covered=_covered(request.town), cards=cards)
+
+
+@app.post("/v1/sort/photo")
+async def sort_photo(
+    photo: Annotated[UploadFile, File()],
+    town: Annotated[str, Form(min_length=1, max_length=60)],
+    client: Annotated[anthropic.AsyncAnthropic, Depends(vision_client)],
+    sell_cutoff: Annotated[float, Form(ge=0)] = DEFAULT_SELL_CUTOFF,
+) -> SortResponse:
+    """Names the items in a photo and returns a verdict card for each."""
+    if photo.content_type not in config.PHOTO_TYPES:
+        raise HTTPException(415, "Send a JPEG, PNG or WebP photo.")
+    data = await photo.read(config.MAX_PHOTO_BYTES + 1)
+    if len(data) > config.MAX_PHOTO_BYTES:
+        raise HTTPException(413, "That photo is too large.")
+    try:
+        cards = await orchestrator.sort_photo(
+            client, data, photo.content_type, town, sell_cutoff
+        )
+    except VisionError as error:
+        raise HTTPException(
+            502, "We couldn't read that photo. Please retake it."
+        ) from error
+    return SortResponse(town_covered=_covered(town), cards=cards)

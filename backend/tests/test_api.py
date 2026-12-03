@@ -37,3 +37,65 @@ def test_sort_outside_pilot_towns():
 def test_sort_rejects_empty_items():
     response = client.post("/v1/sort", json={"town": "Somerville", "items": []})
     assert response.status_code == 422
+
+
+def _photo_client(fake):
+    from wicked_sorted.api.app import vision_client
+
+    app.dependency_overrides[vision_client] = lambda: fake
+
+
+def _post_photo(content_type="image/jpeg", data=b"img", town="Somerville"):
+    return client.post(
+        "/v1/sort/photo",
+        files={"photo": ("pile.jpg", data, content_type)},
+        data={"town": town},
+    )
+
+
+def test_photo_endpoint_returns_cards():
+    from tests.fakes import FakeClient
+    from wicked_sorted.agents.vision import VisionItem
+    from wicked_sorted.agents.vision import VisionResult
+
+    _photo_client(FakeClient(parsed=VisionResult(items=[VisionItem(name="paper")])))
+    try:
+        body = _post_photo().json()
+    finally:
+        app.dependency_overrides.clear()
+    assert body["town_covered"] is True
+    assert body["cards"][0]["verdict"] == "recycle"
+
+
+def test_photo_endpoint_vision_failure_asks_retake():
+    from tests.fakes import FakeClient
+
+    _photo_client(FakeClient(stop_reason="refusal"))
+    try:
+        response = _post_photo()
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 502
+    assert "retake" in response.json()["detail"]
+
+
+def test_photo_endpoint_rejects_wrong_type():
+    assert _post_photo(content_type="application/pdf").status_code == 415
+
+
+def test_photo_endpoint_rejects_large_photo(monkeypatch):
+    from wicked_sorted import config
+
+    monkeypatch.setattr(config, "MAX_PHOTO_BYTES", 4)
+    assert _post_photo(data=b"too big").status_code == 413
+
+
+def test_vision_client_is_shared(monkeypatch):
+    from wicked_sorted.api.app import vision_client
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    vision_client.cache_clear()
+    try:
+        assert vision_client() is vision_client()
+    finally:
+        vision_client.cache_clear()
