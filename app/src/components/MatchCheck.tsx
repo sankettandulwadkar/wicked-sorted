@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { reportMissing } from '../api/client';
 import type { Card } from '../api/types';
 
 interface Props {
@@ -11,6 +12,27 @@ interface Props {
 }
 
 function Choices({ card, onPick, onFeedback }: Props) {
+  const [missing, setMissing] = useState(false);
+  if (missing) {
+    return (
+      <p className="hint">
+        Thanks! We don&apos;t have a rule for {card.item} yet, so we&apos;ve added it to
+        our list. Until then, check your town&apos;s rules below.
+      </p>
+    );
+  }
+  const itsThis = (
+    <button
+      type="button"
+      className="chip"
+      onClick={() => {
+        void reportMissing(card.item);
+        setMissing(true);
+      }}
+    >
+      None of these, it&apos;s a {card.item}
+    </button>
+  );
   if (card.suggestions.length === 0) {
     return <p className="hint">Try typing it a different way.</p>;
   }
@@ -29,6 +51,7 @@ function Choices({ card, onPick, onFeedback }: Props) {
           {name}
         </button>
       ))}
+      {itsThis}
     </div>
   );
 }

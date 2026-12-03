@@ -296,6 +296,18 @@ test('rejecting a match offers other names', async () => {
   expect(screen.getByRole('button', { name: 'shirt' })).toBeInTheDocument();
 });
 
+test('saying none of the names fit flags the missing rule', async () => {
+  vi.spyOn(client, 'sendMatchFeedback').mockResolvedValue();
+  const missing = vi.spyOn(client, 'reportMissing').mockResolvedValue();
+  await typeAndCheck(matchedCard());
+  await userEvent.click(screen.getByRole('button', { name: 'Not this' }));
+  await userEvent.click(
+    screen.getByRole('button', { name: "None of these, it's a hoodie" }),
+  );
+  expect(missing).toHaveBeenCalledWith('hoodie');
+  expect(screen.getByText(/added it to our list/)).toBeInTheDocument();
+});
+
 test('rejecting a match with no other names asks to retype', async () => {
   vi.spyOn(client, 'sendMatchFeedback').mockResolvedValue();
   await typeAndCheck(matchedCard({ suggestions: [] }));

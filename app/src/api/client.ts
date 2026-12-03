@@ -72,6 +72,19 @@ export function identifyPhoto(photo: Blob): Promise<IdentifyResponse> {
 }
 
 /** Teaches the matcher whether a typed word was read right. Never throws. */
+/** Tells us an item was read right but has no rule yet. Never throws. */
+export async function reportMissing(text: string): Promise<void> {
+  try {
+    await fetch('/v1/match/missing', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+  } catch {
+    // Best effort; the card already says we're not sure.
+  }
+}
+
 export async function sendMatchFeedback(
   text: string,
   name: string,

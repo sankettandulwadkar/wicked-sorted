@@ -162,3 +162,10 @@ def log_match(text: str, found: Match) -> None:
             }
         )
     )
+
+
+def log_missing(text: str) -> None:
+    """Logs an item someone confirmed but we have no rule for, as a JSON line."""
+    MATCH_LOG.info(
+        json.dumps({"event": "missing_rule", "text": match_memory.key(text) or text})
+    )

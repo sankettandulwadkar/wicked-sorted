@@ -180,3 +180,13 @@ def test_match_feedback_rejects_unknown_names_and_skips_known_words():
     known = {"text": "soda can", "name": "clothes", "correct": True}
     assert client.post("/v1/match/feedback", json=known).status_code == 204
     assert match_memory.learned_confidence("soda can", "clothes") is None
+
+
+def test_missing_item_is_logged(caplog):
+    import logging
+
+    with caplog.at_level(logging.INFO, logger="wicked_sorted.match"):
+        response = client.post("/v1/match/missing", json={"text": "Coaster"})
+    assert response.status_code == 204
+    assert '"missing_rule"' in caplog.records[-1].getMessage()
+    assert '"coaster"' in caplog.records[-1].getMessage()

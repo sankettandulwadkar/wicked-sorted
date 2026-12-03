@@ -19,6 +19,7 @@ from pydantic import Field
 from wicked_sorted import config
 from wicked_sorted import orchestrator
 from wicked_sorted.agents.item_matcher import cached_matcher
+from wicked_sorted.agents.item_matcher import log_missing
 from wicked_sorted.agents.item_matcher import Matcher
 from wicked_sorted.agents.judge import DEFAULT_SELL_CUTOFF
 from wicked_sorted.agents.vision import VisionError
@@ -120,6 +121,18 @@ def match_feedback(feedback: MatchFeedback) -> None:
     if rules_pack.lookup(feedback.text, "") is not None:
         return  # The rules already know this word; nothing to learn.
     match_memory.record(feedback.text, feedback.name, feedback.correct)
+
+
+class MissingItem(BaseModel):
+    """A word someone says we read right, but have no rule for yet."""
+
+    text: str = Field(min_length=1, max_length=60)
+
+
+@app.post("/v1/match/missing", status_code=204)
+def missing_item(missing: MissingItem) -> None:
+    """Logs an item we have no rule for, so we know which rules to add next."""
+    log_missing(missing.text)
 
 
 async def _read_photo(photo: UploadFile) -> tuple[bytes, str]:
