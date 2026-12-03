@@ -25,6 +25,13 @@ class Condition(str, Enum):
     BROKEN = "broken"
 
 
+class Greasy(str, Enum):
+    """What happens to food packaging the user marks Greasy."""
+
+    RINSE = "rinse"
+    TRASH = "trash"
+
+
 class Category(BaseModel):
     """One item category from the rules pack."""
 
@@ -38,6 +45,7 @@ class Category(BaseModel):
     bulky: bool = False
     safety_tip: str = ""
     source: str = ""
+    when_greasy: Optional[Greasy] = None
 
 
 class RuleAnswer(BaseModel):
@@ -58,6 +66,19 @@ class ItemIn(BaseModel):
 
     name: str = Field(min_length=1, max_length=120)
     condition: Optional[Condition] = None
+    clean: Optional[bool] = Field(
+        default=None, description="False when the user marks food packaging Greasy"
+    )
+
+
+class FoundItem(BaseModel):
+    """An item from a photo, shown on the Confirm items screen."""
+
+    name: str
+    condition: Optional[Condition] = None
+    food_packaging: bool = Field(
+        default=False, description="True when Clean / Greasy chips apply"
+    )
 
 
 class Place(BaseModel):

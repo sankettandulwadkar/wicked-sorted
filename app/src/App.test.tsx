@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as client from './api/client';
@@ -74,19 +74,75 @@ test('picks a town, types an item, and shows the card', async () => {
   expect(localStorage.getItem('wicked-sorted.town')).toBe('Somerville');
 });
 
-test('sends a shrunken photo', async () => {
+test('confirms photo items before sorting', async () => {
   localStorage.setItem('wicked-sorted.town', 'Somerville');
   const small = new Blob(['s']);
   vi.spyOn(photo, 'shrinkPhoto').mockResolvedValue(small);
-  const sortPhoto = vi
-    .spyOn(client, 'sortPhoto')
+  const identify = vi.spyOn(client, 'identifyPhoto').mockResolvedValue({
+    items: [
+      { name: 'cardbord box', condition: null, food_packaging: true },
+      { name: 'lamp', condition: 'works', food_packaging: false },
+      { name: 'shadow', condition: null, food_packaging: false },
+    ],
+  });
+  const sortItems = vi
+    .spyOn(client, 'sortItems')
     .mockResolvedValue({ town_covered: false, cards: [] });
   render(<App />);
   const file = new File(['img'], 'pile.jpg', { type: 'image/jpeg' });
   await userEvent.upload(screen.getByLabelText('Take or choose a photo'), file);
-  expect(sortPhoto).toHaveBeenCalledWith('Somerville', small);
+  expect(identify).toHaveBeenCalledWith(small);
+
+  const name = screen.getByLabelText('Item 1 name');
+  await userEvent.clear(name);
+  await userEvent.type(name, 'cardboard box');
+  const cardboardClean = screen.getByRole('group', { name: 'Is cardboard box clean?' });
+  await userEvent.click(within(cardboardClean).getByRole('button', { name: 'Greasy' }));
+  expect(within(cardboardClean).getByRole('button', { name: 'Greasy' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await userEvent.click(within(cardboardClean).getByRole('button', { name: 'Clean' }));
+  await userEvent.click(within(cardboardClean).getByRole('button', { name: 'Clean' }));
+  await userEvent.click(within(cardboardClean).getByRole('button', { name: 'Greasy' }));
+  expect(screen.queryByRole('group', { name: 'Is lamp clean?' })).toBeNull();
+
+  const lamp = screen.getByRole('group', { name: 'Condition of lamp' });
+  await userEvent.click(within(lamp).getByRole('button', { name: 'Broken' }));
+  const box = screen.getByRole('group', { name: 'Condition of cardboard box' });
+  await userEvent.click(within(box).getByRole('button', { name: 'Worn' }));
+  await userEvent.click(within(box).getByRole('button', { name: 'Worn' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Remove shadow' }));
+  await userEvent.type(screen.getByLabelText('Add a missed item'), 'pizza box');
+  await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+
+  await userEvent.click(screen.getByRole('button', { name: 'Sort 3 items' }));
+  expect(sortItems).toHaveBeenCalledWith('Somerville', [
+    { name: 'cardboard box', condition: undefined, clean: false },
+    { name: 'lamp', condition: 'broken', clean: undefined },
+    { name: 'pizza box', condition: undefined, clean: undefined },
+  ]);
   expect(screen.getByText(/aren't covered yet/)).toBeInTheDocument();
   expect(screen.getByText(/didn't find any items/)).toBeInTheDocument();
+});
+
+test('empty photo can be filled in by hand or retaken', async () => {
+  localStorage.setItem('wicked-sorted.town', 'Somerville');
+  vi.spyOn(photo, 'shrinkPhoto').mockResolvedValue(new Blob(['s']));
+  vi.spyOn(client, 'identifyPhoto').mockResolvedValue({ items: [] });
+  vi.spyOn(client, 'sortItems').mockRejectedValue(new client.ApiError('Try again.'));
+  render(<App />);
+  const file = new File(['img'], 'pile.jpg', { type: 'image/jpeg' });
+  await userEvent.upload(screen.getByLabelText('Take or choose a photo'), file);
+  expect(screen.getByText(/Add one below/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Sort 0 items' })).toBeDisabled();
+  await userEvent.type(screen.getByLabelText('Add a missed item'), 'lamp');
+  await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Sort 1 item' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Try again.');
+  await userEvent.click(screen.getByRole('button', { name: '← Retake photo' }));
+  expect(screen.getByText('What are you getting rid of?')).toBeInTheDocument();
 });
 
 test('shows the server message on failure', async () => {

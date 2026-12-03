@@ -1,12 +1,12 @@
-import type { SortResponse } from './types';
+import type { IdentifyResponse, SortResponse } from './types';
 
 export class ApiError extends Error {}
 
 const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';
 
-async function readResponse(response: Response): Promise<SortResponse> {
+async function readResponse<T>(response: Response): Promise<T> {
   if (response.ok) {
-    return (await response.json()) as SortResponse;
+    return (await response.json()) as T;
   }
   let message = FALLBACK_MESSAGE;
   try {
@@ -20,14 +20,14 @@ async function readResponse(response: Response): Promise<SortResponse> {
   throw new ApiError(message);
 }
 
-async function send(path: string, init: RequestInit): Promise<SortResponse> {
+async function send<T = SortResponse>(path: string, init: RequestInit): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, init);
   } catch {
     throw new ApiError("You're offline. Try again when you have a connection.");
   }
-  return readResponse(response);
+  return readResponse<T>(response);
 }
 
 export type Condition = 'works' | 'worn' | 'broken';
@@ -35,6 +35,8 @@ export type Condition = 'works' | 'worn' | 'broken';
 export interface ItemIn {
   name: string;
   condition?: Condition;
+  /** False when the user marks food packaging Greasy. */
+  clean?: boolean;
 }
 
 /** Sorts named items (typed, or answered "Does it still work?") for a town. */
@@ -60,4 +62,11 @@ export function sortPhoto(town: string, photo: Blob): Promise<SortResponse> {
   form.append('photo', photo, 'scan.jpg');
   form.append('town', town);
   return send('/v1/sort/photo', { method: 'POST', body: form });
+}
+
+/** Names the items in a photo so the user can confirm them before sorting. */
+export function identifyPhoto(photo: Blob): Promise<IdentifyResponse> {
+  const form = new FormData();
+  form.append('photo', photo, 'scan.jpg');
+  return send<IdentifyResponse>('/v1/identify', { method: 'POST', body: form });
 }
