@@ -1,4 +1,3 @@
-[SPEC.md](https://github.com/user-attachments/files/35708448/SPEC.md)
 # Wicked Sorted — Final spec (MA pilot)
 
 This tab is the single source of truth for building Wicked Sorted. Where it differs from the original design tab, this tab wins. Export this tab as Markdown into the repo for implementation.
@@ -122,6 +121,8 @@ Background agents never merge or deploy. They use a GitHub token limited to the 
 | eBay Browse API | Used asking prices (estimate) | Per request, cached 7 days |
 | Walmart affiliate product API | New-price ceiling | Per request, cached 7 days |
 
+**Price fallback for Phase 1.** If eBay and Walmart access is still pending at the end of the week of Dec 1, 2026, Phase 1 gets prices from [SoldComps.io](https://soldcomps.io) instead. It returns actual sold prices, and its free tier (2,000 credits a month) covers the pilot with the 7-day cache. It sits behind the same price-lookup skill, so switching to eBay and Walmart once they're approved only means changing that skill. Note: SoldComps is a third-party service that collects eBay data itself, so it's less official and could change or shut down.
+
 No MA source has a public API, so the **rules pack** is our own versioned JSON (state pack + one overlay per town), stored in S3 with versioning on and tested by rules tests. Sold-price data isn't needed: prices are always labeled "Estimate".
 
 **Approved donation organizations:** Boomerangs (Boston; free furniture pickup) · Furnishing Hope of Massachusetts (Cambridge-based) · New Life Furniture Bank of MA · Boston Building Resources · Sister Thrift (Watertown, Framingham) · Community Music Center of Boston (instruments) · Second Chances (bins in Boston, Cambridge, Somerville) · Cradles to Crayons (children's items; no toys or baby gear) · Solutions at Work (Cambridge) · DonateStuff (free pickup). Donation-specific hours override general store hours when they differ.
@@ -144,7 +145,7 @@ No MA source has a public API, so the **rules pack** is our own versioned JSON (
 | Scheduled jobs | EventBridge Scheduler running Lambda |
 | Logs and crashes | CloudWatch; logs kept 30 days. App errors go to a crash endpoint on our backend; after a hard crash the report is sent on next launch |
 | Infrastructure | AWS CDK, separate dev and prod stacks; region us-east-1 |
-| Secrets | AWS Secrets Manager: wicked-sorted/dev and wicked-sorted/prod, keys ANTHROPIC\_API\_KEY, EBAY\_CLIENT\_ID, EBAY\_CLIENT\_SECRET, WALMART\_API\_KEY, GOOGLE\_MAPS\_API\_KEY, GITHUB\_TOKEN. Local development uses a .env file excluded by .gitignore |
+| Secrets | AWS Secrets Manager: wicked-sorted/dev and wicked-sorted/prod, keys ANTHROPIC\_API\_KEY, EBAY\_CLIENT\_ID, EBAY\_CLIENT\_SECRET, WALMART\_API\_KEY, GOOGLE\_MAPS\_API\_KEY, SOLDCOMPS\_API\_KEY, GITHUB\_TOKEN. Local development uses a .env file excluded by .gitignore |
 | Feature switches | On/off flags in an S3 config file (e.g., hide selling until eBay keys work) |
 | Maps | Google Maps Platform on all platforms |
 | Hosting | Web app and privacy page on S3 + CloudFront at wickedsorted.sankettandulwadkar.com (privacy at /privacy); one DNS record in Squarespace; free AWS certificate |
@@ -171,13 +172,15 @@ Repo: public, github.com/sankettandulwadkar/wicked-sorted. All checks live in th
 
 **Where checks run (layered):** (1) pre-commit hooks on every commit; (2) pre-push agent shows Sanket a summary of what's going out and pushes only after approval; (3) GitHub secret scanning and push protection; (4) CI on every pull request, from any source (Sanket's requests or background agents). A pull request below any threshold can't merge. Household test photos never enter the repo; they stay in a private S3 bucket.
 
+**One commit per pull request:** the repo allows squash merging only, so every pull request lands on main as a single commit titled with the PR title and description. Main also requires linear history.
+
 **If a secret leaks:** revoke and replace it immediately; removing it from Git history is not enough.
 
 **Testing plan:** unit tests for every agent and skill; rules-pack tests; a labeled accuracy test set of about 200 photos (Google's Open Images plus Sanket's household photos) that must reach at least 90% accuracy, aiming for 95%; a smoke test after every deploy.
 
 ## 9. Privacy
 
-The privacy policy (draft on the original design tab) is published at /privacy on the app's domain. Key points: no accounts; photos go to Anthropic for analysis and are not stored; location is approximate and not stored; history and settings stay on the phone; crash reports carry no photos or names; wrong-answer and place reports are stored and emailed to wickedsorted@gmail.com; anonymous usage totals only (scans per day, thumbs ratings, chosen actions), never linked to a person or device; no selling of data, no advertisers, no cross-app tracking. Services named: Anthropic, AWS, Google Maps, eBay, Walmart. Use as is for the family pilot. Before public launch: a free review if possible (e.g., a law school clinic), re-check against the app, match Apple's privacy labels and Google's Data safety form, and set the effective date.
+The privacy policy (draft on the original design tab) is published at /privacy on the app's domain. Key points: no accounts; photos go to Anthropic for analysis and are not stored; location is approximate and not stored; history and settings stay on the phone; crash reports carry no photos or names; wrong-answer and place reports are stored and emailed to wickedsorted@gmail.com; anonymous usage totals only (scans per day, thumbs ratings, chosen actions), never linked to a person or device; no selling of data, no advertisers, no cross-app tracking. Services named: Anthropic, AWS, Google Maps, eBay, Walmart, SoldComps.io (item names only, never photos or user details). Use as is for the family pilot. Before public launch: a free review if possible (e.g., a law school clinic), re-check against the app, match Apple's privacy labels and Google's Data safety form, and set the effective date.
 
 ## 10. Weekly milestones
 
@@ -215,3 +218,10 @@ Account note: the Google Cloud project and the Anthropic account are on Sanket's
 - **Server push alerts for surprise pickup changes** (e.g., snowstorms). Needs an anonymous device ID and town stored on our servers, and the paid Apple account.
 - **Buy wickedsorted.com** if the app takes off.
 - **Tighten AWS permissions** from the broad pilot policies before public launch.
+
+**Ways to cover running costs (goal: about $50/month):**
+
+- **Affiliate links:** earn a small commission through the Walmart affiliate program and the eBay Partner Network when users buy or sell through the app's links.
+- **Local sponsors:** labeled "Sponsored" spots, as above.
+- **Towns:** offer towns a paid plan for full local coverage, as cities do with Recycle Coach.
+- **Tip jar:** an optional "Support Wicked Sorted" button.
