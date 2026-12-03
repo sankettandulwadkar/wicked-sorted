@@ -8,6 +8,7 @@ import os
 from typing import Any
 
 SECRET_ID_VAR = "WS_SECRET_ID"
+SECRET_REGION_VAR = "WS_SECRET_REGION"
 KEYS = ("ANTHROPIC_API_KEY",)
 
 
@@ -16,7 +17,7 @@ def _secretsmanager() -> Any:  # pragma: no cover - needs AWS
     # pylint: disable-next=import-outside-toplevel
     import boto3  # type: ignore[import-untyped]
 
-    return boto3.client("secretsmanager")
+    return boto3.client("secretsmanager", region_name=os.environ.get(SECRET_REGION_VAR))
 
 
 def load_keys(client: Any = None) -> None:

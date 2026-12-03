@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parent
 LAMBDA_BUILD = ROOT / "build" / "lambda"
 WEB_BUILD = ROOT.parent / "app" / "dist"
 ALERT_EMAIL = "wickedsorted@gmail.com"
+# The keys were created in us-east-2; the app runs in us-east-1 and reads them there.
+SECRET_REGION = "us-east-2"
 MONTHLY_BUDGET_USD = 50
 
 
@@ -38,8 +40,11 @@ class WickedSortedStack(cdk.Stack):
         cdk.CfnOutput(self, "SiteUrl", value=f"https://{site.distribution_domain_name}")
 
     def _api(self, stage: str) -> apigw.HttpApi:
-        secret = secretsmanager.Secret.from_secret_name_v2(
-            self, "Keys", f"wicked-sorted/{stage}"
+        secret = secretsmanager.Secret.from_secret_partial_arn(
+            self,
+            "Keys",
+            f"arn:aws:secretsmanager:{SECRET_REGION}:{self.account}"
+            f":secret:wicked-sorted/{stage}",
         )
         log_group = logs.LogGroup(
             self,
@@ -57,7 +62,10 @@ class WickedSortedStack(cdk.Stack):
             memory_size=1024,
             timeout=cdk.Duration.seconds(29),
             log_group=log_group,
-            environment={"WS_SECRET_ID": f"wicked-sorted/{stage}"},
+            environment={
+                "WS_SECRET_ID": f"wicked-sorted/{stage}",
+                "WS_SECRET_REGION": SECRET_REGION,
+            },
         )
         secret.grant_read(function)
         api = apigw.HttpApi(self, "Api", create_default_stage=False)

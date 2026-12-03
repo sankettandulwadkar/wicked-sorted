@@ -33,7 +33,7 @@ The site address is printed as `SiteUrl` and saved in `build/outputs-dev.json`.
 
 ## Notes
 
-- The API reads `ANTHROPIC_API_KEY` from Secrets Manager (`wicked-sorted/<stage>`).
+- The API reads `ANTHROPIC_API_KEY` from Secrets Manager (`wicked-sorted/<stage>`, in us-east-2).
 - API Gateway is limited to 2 requests a second (bursts of 5) until per-phone limits land.
 - The dev stack adds a $50 monthly AWS budget that emails wickedsorted@gmail.com at 80%.
 - The rules pack ships inside the Lambda for now; moving it to S3 comes later.
