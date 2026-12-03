@@ -37,6 +37,9 @@ class CounterStore(Protocol):
     def claim(self, once: str) -> bool:
         """True the first time this key is claimed, False after that."""
 
+    def give_back(self, counter: str) -> None:
+        """Takes back one counted use, never going below zero."""
+
 
 class MemoryCounters:
     """Counters kept in memory, for local runs and tests."""
@@ -59,6 +62,11 @@ class MemoryCounters:
             return False
         self._claimed.add(once)
         return True
+
+    def give_back(self, counter: str) -> None:
+        """Takes back one counted use, never going below zero."""
+        if self._counts.get(counter, 0) > 0:
+            self._counts[counter] -= 1
 
 
 class DynamoCounters:
@@ -95,6 +103,19 @@ class DynamoCounters:
         except self._table.meta.client.exceptions.ConditionalCheckFailedException:
             return False
         return True
+
+    def give_back(self, counter: str) -> None:
+        """Takes back one counted use, never going below zero."""
+        try:
+            self._table.update_item(
+                Key={"pk": counter},
+                UpdateExpression="ADD #count :minus",
+                ConditionExpression="#count > :zero",
+                ExpressionAttributeNames={"#count": "count"},
+                ExpressionAttributeValues={":minus": -1, ":zero": 0},
+            )
+        except self._table.meta.client.exceptions.ConditionalCheckFailedException:
+            pass
 
 
 _STORES: dict[str, CounterStore] = {}
@@ -141,6 +162,14 @@ def check(kind: str, install_id: str, network: str) -> Optional[str]:
     if not store().take(f"{kind}#{day}#net#{_hash(network)}", per_network):
         return message if install_id else BUSY_MESSAGE
     return None
+
+
+def refund(kind: str, install_id: str, network: str) -> None:
+    """Gives back a use counted by check(), such as a photo that couldn't be read."""
+    day = _today()
+    if install_id:
+        store().give_back(f"{kind}#{day}#{_hash(install_id)}")
+    store().give_back(f"{kind}#{day}#net#{_hash(network)}")
 
 
 def check_sort_call(network: str) -> Optional[str]:

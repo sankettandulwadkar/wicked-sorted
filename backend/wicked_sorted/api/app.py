@@ -128,9 +128,14 @@ def _limit(message: Optional[str]) -> None:
         raise HTTPException(429, message)
 
 
-def scan_limit(who: Annotated[Caller, Depends(caller)]) -> None:
+def _start_scan(who: Caller) -> None:
     """Counts one photo scan; 429 at the daily limit."""
     _limit(usage_limits.check("scan", who.install_id, who.network))
+
+
+def _refund_scan(who: Caller) -> None:
+    """Gives a scan back when the photo couldn't be read or showed no items."""
+    usage_limits.refund("scan", who.install_id, who.network)
 
 
 @app.post("/v1/sort")
@@ -192,35 +197,49 @@ def _retake() -> HTTPException:
     return HTTPException(502, "We couldn't read that photo. Please retake it.")
 
 
-@app.post("/v1/identify", dependencies=[Depends(scan_limit)])
+@app.post("/v1/identify")
 async def identify(
     photo: Annotated[UploadFile, File()],
     client: Annotated[anthropic.AsyncAnthropic, Depends(vision_client)],
+    who: Annotated[Caller, Depends(caller)],
 ) -> IdentifyResponse:
-    """Names the items in a photo so the user can confirm them before sorting."""
+    """Names the items in a photo so the user can confirm them before sorting.
+
+    A photo of the wrong type or size never counts as a scan, and a scan that
+    fails or finds nothing is given back.
+    """
     data, content_type = await _read_photo(photo)
+    _start_scan(who)
     try:
         items = await orchestrator.identify_photo(client, data, content_type)
     except VisionError as error:
+        _refund_scan(who)
         raise _retake() from error
+    if not items:
+        _refund_scan(who)
     return IdentifyResponse(items=items)
 
 
-@app.post("/v1/sort/photo", dependencies=[Depends(scan_limit)])
+@app.post("/v1/sort/photo")
 async def sort_photo(
     photo: Annotated[UploadFile, File()],
     town: Annotated[str, Form(min_length=1, max_length=60)],
     client: Annotated[anthropic.AsyncAnthropic, Depends(vision_client)],
+    who: Annotated[Caller, Depends(caller)],
     sell_cutoff: Annotated[float, Form(ge=0)] = DEFAULT_SELL_CUTOFF,
 ) -> SortResponse:
     """Names the items in a photo and returns a verdict card for each."""
     data, content_type = await _read_photo(photo)
+    _start_scan(who)
     try:
         cards = await orchestrator.sort_photo(
             client, data, content_type, town, sell_cutoff
         )
     except VisionError as error:
+        _refund_scan(who)
         raise _retake() from error
+    if not cards:
+        _refund_scan(who)
     return _response(town, cards)
 
 

@@ -211,16 +211,58 @@ def test_typed_searches_stop_at_the_daily_limit():
     assert other.status_code == 200
 
 
-def test_scans_stop_at_the_daily_limit():
+def _fake_vision(found):
+    from wicked_sorted.api.app import vision_client
+
+    async def identify(*_):
+        if isinstance(found, Exception):
+            raise found
+        return found
+
+    app.dependency_overrides[vision_client] = lambda: None
+    return identify
+
+
+def test_scans_stop_at_the_daily_limit(monkeypatch):
+    from wicked_sorted import orchestrator
+    from wicked_sorted.models import FoundItem
+
+    identify = _fake_vision([FoundItem(name="jar")])
+    monkeypatch.setattr(orchestrator, "identify_photo", identify)
     phone = {"X-Install-Id": "phone-1"}
-    photo = {"photo": ("scan.gif", b"x", "image/gif")}
-    for _ in range(10):  # Wrong photo type, but the scan still counts.
-        assert (
-            client.post("/v1/identify", files=photo, headers=phone).status_code == 415
-        )
-    blocked = client.post("/v1/identify", files=photo, headers=phone)
-    assert blocked.status_code == 429
-    assert "10 scans" in blocked.json()["detail"]
+    photo = {"photo": ("scan.jpg", b"x", "image/jpeg")}
+    try:
+        for _ in range(10):
+            ok = client.post("/v1/identify", files=photo, headers=phone)
+            assert ok.status_code == 200
+        blocked = client.post("/v1/identify", files=photo, headers=phone)
+        assert blocked.status_code == 429
+        assert "10 scans" in blocked.json()["detail"]
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_failed_empty_and_wrong_type_scans_are_free(monkeypatch):
+    from wicked_sorted import orchestrator
+    from wicked_sorted.agents.vision import VisionError
+
+    phone = {"X-Install-Id": "phone-1"}
+    gif = {"photo": ("scan.gif", b"x", "image/gif")}
+    jpeg = {"photo": ("scan.jpg", b"x", "image/jpeg")}
+    try:
+        monkeypatch.setattr(orchestrator, "identify_photo", _fake_vision([]))
+        for _ in range(12):
+            wrong = client.post("/v1/identify", files=gif, headers=phone)
+            assert wrong.status_code == 415
+            empty = client.post("/v1/identify", files=jpeg, headers=phone)
+            assert empty.status_code == 200
+        failing = _fake_vision(VisionError("blurry"))
+        monkeypatch.setattr(orchestrator, "identify_photo", failing)
+        for _ in range(12):
+            failed = client.post("/v1/identify", files=jpeg, headers=phone)
+            assert failed.status_code == 502
+    finally:
+        app.dependency_overrides.clear()
 
 
 def test_match_feedback_rejects_unknown_names_and_skips_known_words():
@@ -241,3 +283,23 @@ def test_missing_item_is_logged(caplog):
     assert response.status_code == 204
     assert '"missing_rule"' in caplog.records[-1].getMessage()
     assert '"coaster"' in caplog.records[-1].getMessage()
+
+
+def test_photo_sort_gives_failed_and_empty_scans_back(monkeypatch):
+    from wicked_sorted import orchestrator
+    from wicked_sorted.agents.vision import VisionError
+
+    phone = {"X-Install-Id": "phone-1"}
+    form = {"town": "Somerville"}
+    jpeg = {"photo": ("scan.jpg", b"x", "image/jpeg")}
+    try:
+        monkeypatch.setattr(orchestrator, "sort_photo", _fake_vision([]))
+        for _ in range(11):
+            empty = client.post("/v1/sort/photo", files=jpeg, data=form, headers=phone)
+            assert empty.status_code == 200
+        failing = _fake_vision(VisionError("blurry"))
+        monkeypatch.setattr(orchestrator, "sort_photo", failing)
+        failed = client.post("/v1/sort/photo", files=jpeg, data=form, headers=phone)
+        assert failed.status_code == 502
+    finally:
+        app.dependency_overrides.clear()

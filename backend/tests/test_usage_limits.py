@@ -22,6 +22,11 @@ class FakeTable:
 
     def update_item(self, Key, ExpressionAttributeValues, **_):  # noqa: N803
         count = self.items.get(Key["pk"], {}).get("count", 0)
+        if ":minus" in ExpressionAttributeValues:
+            if count <= 0:
+                raise ConditionFailed
+            self.items[Key["pk"]]["count"] = count - 1
+            return
         if count >= ExpressionAttributeValues[":limit"]:
             raise ConditionFailed
         self.items[Key["pk"]] = {
@@ -77,3 +82,22 @@ def test_store_defaults_to_memory(monkeypatch):
     monkeypatch.delenv(usage_limits.TABLE_VAR, raising=False)
     usage_limits.use_store(None)
     assert isinstance(usage_limits.store(), usage_limits.MemoryCounters)
+
+
+def test_dynamo_give_back_never_goes_below_zero():
+    table = FakeTable()
+    counters = usage_limits.DynamoCounters(table)
+    counters.give_back("scan#x")
+    assert "scan#x" not in table.items
+    counters.take("scan#x", 2)
+    counters.give_back("scan#x")
+    counters.give_back("scan#x")
+    assert table.items["scan#x"]["count"] == 0
+
+
+def test_refund_gives_a_scan_back():
+    for _ in range(10):
+        assert usage_limits.check("scan", "phone", "net") is None
+    assert usage_limits.check("scan", "phone", "net")
+    usage_limits.refund("scan", "phone", "net")
+    assert usage_limits.check("scan", "phone", "net") is None
