@@ -1,4 +1,4 @@
-import { ApiError, sortPhoto, sortTyped } from './client';
+import { ApiError, identifyPhoto, sortPhoto, sortTyped } from './client';
 
 const ok = { town_covered: true, cards: [] };
 
@@ -29,6 +29,16 @@ test('photo is posted as a form', async () => {
   const [path, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
   expect(path).toBe('/v1/sort/photo');
   expect((init.body as FormData).get('town')).toBe('Somerville');
+});
+
+test('identify posts only the photo', async () => {
+  const fetch = mockFetch(async () => new Response(JSON.stringify({ items: [] })));
+  expect(await identifyPhoto(new Blob(['x'], { type: 'image/jpeg' }))).toEqual({
+    items: [],
+  });
+  const [path, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+  expect(path).toBe('/v1/identify');
+  expect((init.body as FormData).get('town')).toBeNull();
 });
 
 test('server error message is shown', async () => {

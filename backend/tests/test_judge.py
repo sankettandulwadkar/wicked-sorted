@@ -1,3 +1,4 @@
+from wicked_sorted import orchestrator
 from wicked_sorted.agents.judge import judge
 from wicked_sorted.models import Category
 from wicked_sorted.models import Condition
@@ -174,3 +175,34 @@ def test_site_without_address_has_no_directions():
     card = _card("old laptop", "Boston", Condition.BROKEN)
     assert card.places[0].name == "Boston Zero Waste Days"
     assert card.places[0].directions_url == ""
+
+
+def test_greasy_cardboard_goes_to_trash():
+    card = orchestrator.sort_items(
+        [ItemIn(name="cardboard box", clean=False)], "Somerville", 20.0
+    )[0]
+    assert card.verdict == Stream.TRASH
+    assert card.reason == "Food and grease spoil recycling."
+    assert "Flatten" not in card.next_step
+
+
+def test_greasy_can_still_recycles_after_rinse():
+    card = orchestrator.sort_items(
+        [ItemIn(name="soda can", clean=False)], "Somerville", 20.0
+    )[0]
+    assert card.verdict == Stream.RECYCLE
+    assert card.next_step.startswith("Scrape out the food and rinse it first.")
+
+
+def test_clean_chip_keeps_normal_answer():
+    card = orchestrator.sort_items(
+        [ItemIn(name="cardboard box", clean=True)], "Somerville", 20.0
+    )[0]
+    assert card.verdict == Stream.RECYCLE
+
+
+def test_greasy_chip_ignored_for_non_food_items():
+    card = orchestrator.sort_items(
+        [ItemIn(name="newspaper", clean=False)], "Somerville", 20.0
+    )[0]
+    assert card.verdict == Stream.RECYCLE

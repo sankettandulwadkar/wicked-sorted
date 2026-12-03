@@ -100,3 +100,47 @@ def test_vision_client_is_shared(monkeypatch):
         assert vision_client() is vision_client()
     finally:
         vision_client.cache_clear()
+
+
+def test_identify_lists_items_with_food_packaging_flag():
+    from tests.fakes import FakeClient
+    from wicked_sorted.agents.vision import VisionItem
+    from wicked_sorted.agents.vision import VisionResult
+
+    found = VisionResult(
+        items=[
+            VisionItem(name="soda can", count=2),
+            VisionItem(name="jacket", condition="worn"),
+        ]
+    )
+    _photo_client(FakeClient(parsed=found))
+    try:
+        response = client.post(
+            "/v1/identify", files={"photo": ("pile.jpg", b"img", "image/jpeg")}
+        )
+    finally:
+        app.dependency_overrides.clear()
+    assert response.json()["items"] == [
+        {"name": "soda can (x2)", "condition": None, "food_packaging": True},
+        {"name": "jacket", "condition": "worn", "food_packaging": False},
+    ]
+
+
+def test_identify_vision_failure_asks_retake():
+    from tests.fakes import FakeClient
+
+    _photo_client(FakeClient(stop_reason="refusal"))
+    try:
+        response = client.post(
+            "/v1/identify", files={"photo": ("pile.jpg", b"img", "image/jpeg")}
+        )
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 502
+
+
+def test_identify_rejects_wrong_type():
+    response = client.post(
+        "/v1/identify", files={"photo": ("a.pdf", b"x", "application/pdf")}
+    )
+    assert response.status_code == 415
