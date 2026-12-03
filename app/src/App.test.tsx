@@ -349,12 +349,10 @@ test('sorts places closest first after the person shares location', async () => 
       .getAllByRole('link', { name: /^(Far Thrift|Second Chances)$/ })
       .map((a) => a.textContent);
   expect(names()).toEqual(['Far Thrift', 'Second Chances']);
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Show closest places first' }),
-  );
+  await userEvent.click(screen.getByRole('button', { name: 'Use location' }));
   expect(names()).toEqual(['Second Chances', 'Far Thrift']);
   expect(screen.getByText('· 0.0 mi')).toBeInTheDocument();
-  expect(screen.getByText(/sorted by distance from you/)).toBeInTheDocument();
+  expect(screen.getByText('Closest first')).toBeInTheDocument();
 });
 
 test('shows only the first three of many bins, with a count', async () => {

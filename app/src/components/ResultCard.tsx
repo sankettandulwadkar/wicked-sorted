@@ -82,7 +82,7 @@ export function ResultCard({
         <p className="hint">
           {here
             ? `The ${SHOWN_PLACES} closest of ${card.places.length} places.`
-            : `${card.places.length} places take this. Tap "Show closest places first" to see the ones near you.`}
+            : `${card.places.length} places take this. Tap "Use location" to see the closest.`}
         </p>
       )}
       {card.safety_tip && <p className="tip">Safety: {card.safety_tip}</p>}

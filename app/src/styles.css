@@ -256,3 +256,8 @@ button.back {
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+.near-me {
+  margin: 0;
+  font-weight: 600;
+}
