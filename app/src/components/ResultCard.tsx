@@ -1,5 +1,6 @@
 import type { Condition } from '../api/client';
 import type { Card } from '../api/types';
+import { byDistance, formatMiles, type Here } from '../lib/distance';
 import { VERDICT_LABELS } from '../lib/verdict';
 import { MatchCheck } from './MatchCheck';
 
@@ -10,9 +11,18 @@ interface Props {
   onFeedback: (text: string, name: string, correct: boolean) => void;
   /** The town's rules page, shown once under all the cards, not on each one. */
   townLink?: string;
+  /** The phone's position, if the person shared it; places are then sorted by distance. */
+  here?: Here | null;
 }
 
-export function ResultCard({ card, onAnswer, onSuggest, onFeedback, townLink }: Props) {
+export function ResultCard({
+  card,
+  onAnswer,
+  onSuggest,
+  onFeedback,
+  townLink,
+  here,
+}: Props) {
   const label = VERDICT_LABELS[card.verdict];
   return (
     <article
@@ -25,11 +35,12 @@ export function ResultCard({ card, onAnswer, onSuggest, onFeedback, townLink }: 
       <p className="next-step">{card.next_step}</p>
       {card.places.length > 0 && (
         <ul className="places">
-          {card.places.map((place) => (
+          {byDistance(card.places, here ?? null).map(({ place, miles }) => (
             <li key={place.name}>
               <a href={place.website} target="_blank" rel="noreferrer">
                 {place.name}
               </a>
+              {miles != null && <span className="distance"> · {formatMiles(miles)}</span>}
               {place.address && <p className="address">{place.address}</p>}
               {place.open_status && (
                 <p className="open-status">

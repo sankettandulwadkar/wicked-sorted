@@ -1,6 +1,9 @@
 import type { Condition } from '../api/client';
 import type { SortResponse } from '../api/types';
+import { useState } from 'react';
+
 import { ResultCard } from '../components/ResultCard';
+import { locate, type Here } from '../lib/distance';
 
 /** Turns "2026-12-03" into "Dec 3, 2026". */
 export function formatDate(iso: string): string {
@@ -19,9 +22,48 @@ interface Props {
   onAnswer: (index: number, condition: Condition) => void;
   onSuggest: (index: number, name: string) => void;
   onFeedback: (text: string, name: string, correct: boolean) => void;
+  /** The phone's position for this visit, if shared. Never saved or sent anywhere. */
+  here: Here | null;
+  onHere: (here: Here) => void;
 }
 
-export function Results({ result, onBack, onAnswer, onSuggest, onFeedback }: Props) {
+function NearMe({ here, onHere }: Pick<Props, 'here' | 'onHere'>) {
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  if (here) {
+    return <p className="hint">Places are sorted by distance from you.</p>;
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="button"
+        disabled={state === 'busy'}
+        onClick={() => {
+          setState('busy');
+          locate().then(onHere, () => setState('failed'));
+        }}
+      >
+        {state === 'busy' ? 'Finding you…' : 'Show closest places first'}
+      </button>
+      <p className="hint">
+        {state === 'failed'
+          ? "We couldn't get your location. Check location access for this site."
+          : 'Your location stays on your phone.'}
+      </p>
+    </>
+  );
+}
+
+export function Results({
+  result,
+  onBack,
+  onAnswer,
+  onSuggest,
+  onFeedback,
+  here,
+  onHere,
+}: Props) {
+  const mapped = result.cards.some((card) => card.places.some((p) => p.lat != null));
   return (
     <section>
       <button type="button" className="back" onClick={onBack}>
@@ -33,6 +75,7 @@ export function Results({ result, onBack, onAnswer, onSuggest, onFeedback }: Pro
           answers.
         </p>
       )}
+      {mapped && <NearMe here={here} onHere={onHere} />}
       {result.cards.length === 0 && (
         <p>We didn&apos;t find any items. Try another photo.</p>
       )}
@@ -44,6 +87,7 @@ export function Results({ result, onBack, onAnswer, onSuggest, onFeedback }: Pro
           onSuggest={(name) => onSuggest(index, name)}
           onFeedback={onFeedback}
           townLink={result.rules_link}
+          here={here}
         />
       ))}
       {result.cards.length > 0 && result.rules_checked && (

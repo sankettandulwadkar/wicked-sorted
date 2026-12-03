@@ -23,7 +23,9 @@
         "ma.dropoff.small_electronics",
         "ma.dropoff.lithium_battery"
       ],
-      "website": "https://www.cambridgema.gov/services/recyclingcenter"
+      "website": "https://www.cambridgema.gov/services/recyclingcenter",
+      "lat": 42.37221,
+      "lng": -71.09648
     }
   ],
   "links": {

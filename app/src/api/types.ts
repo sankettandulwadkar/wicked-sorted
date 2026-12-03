@@ -12,6 +12,9 @@ export interface Place {
   /** Live from Google, e.g. "Open now · closes 3 p.m."; empty if unknown. */
   open_status: string;
   phone: string;
+  /** Map position, for sorting by distance on the phone; missing for bins and pickups. */
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface Card {

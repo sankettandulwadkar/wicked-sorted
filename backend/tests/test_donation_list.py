@@ -47,3 +47,12 @@ def test_every_org_address_has_hours():
     for org in donation_list.organizations():
         if org.address:
             assert org.hours and org.source.startswith("https://")
+
+
+def test_places_with_an_address_carry_a_map_position():
+    from wicked_sorted.skills import dropoff_finder
+
+    orgs = [o for o in donation_list.organizations() if o.address]
+    assert orgs and all(o.lat and o.lng for o in orgs)
+    sites = dropoff_finder.sites_for("ma.dropoff.small_electronics", "Cambridge")
+    assert sites[0].lat and sites[0].lng

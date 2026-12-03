@@ -90,6 +90,10 @@ class Place(BaseModel):
     directions_url: str = ""
     open_status: str = ""
     phone: str = ""
+    lat: Optional[float] = Field(
+        default=None, description="Map position, so the phone can sort by distance"
+    )
+    lng: Optional[float] = None
 
 
 class Card(BaseModel):

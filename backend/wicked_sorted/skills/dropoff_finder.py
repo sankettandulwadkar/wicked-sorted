@@ -31,6 +31,8 @@ def sites_for(rule_id: str, town: str) -> list[Place]:
             address=s.get("address", ""),
             hours=s.get("hours", ""),
             directions_url=directions_url(s.get("address", "")),
+            lat=s.get("lat"),
+            lng=s.get("lng"),
         )
         for s in sites[:MAX_SITES]
     ]
