@@ -1,5 +1,6 @@
 -r requirements.txt
 black==26.10.1
+boto3
 diff-cover
 flake8==7.4.1
 flake8-docstrings

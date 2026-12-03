@@ -1,0 +1,151 @@
+"""Web app on S3 + CloudFront, API on Lambda behind API Gateway.
+
+CloudFront serves both from one address: /v1/* goes to the API and the rest to
+the web app, so the browser needs no cross-origin setup.
+"""
+
+from pathlib import Path
+
+import aws_cdk as cdk
+from aws_cdk import aws_apigatewayv2 as apigw
+from aws_cdk import aws_apigatewayv2_integrations as integrations
+from aws_cdk import aws_budgets as budgets
+from aws_cdk import aws_cloudfront as cloudfront
+from aws_cdk import aws_cloudfront_origins as origins
+from aws_cdk import aws_lambda as lambda_
+from aws_cdk import aws_logs as logs
+from aws_cdk import aws_s3 as s3
+from aws_cdk import aws_s3_deployment as s3deploy
+from aws_cdk import aws_secretsmanager as secretsmanager
+from constructs import Construct
+
+ROOT = Path(__file__).resolve().parent
+LAMBDA_BUILD = ROOT / "build" / "lambda"
+WEB_BUILD = ROOT.parent / "app" / "dist"
+ALERT_EMAIL = "wickedsorted@gmail.com"
+MONTHLY_BUDGET_USD = 50
+
+
+class WickedSortedStack(cdk.Stack):
+    """Everything one stage of Wicked Sorted needs."""
+
+    def __init__(self, scope: Construct, stack_id: str, *, stage: str, **kwargs):
+        super().__init__(scope, stack_id, **kwargs)
+        api = self._api(stage)
+        site = self._site(api)
+        if stage == "dev":
+            self._budget()
+        cdk.CfnOutput(self, "SiteUrl", value=f"https://{site.distribution_domain_name}")
+
+    def _api(self, stage: str) -> apigw.HttpApi:
+        secret = secretsmanager.Secret.from_secret_name_v2(
+            self, "Keys", f"wicked-sorted/{stage}"
+        )
+        log_group = logs.LogGroup(
+            self,
+            "ApiLogs",
+            retention=logs.RetentionDays.ONE_MONTH,
+            removal_policy=cdk.RemovalPolicy.DESTROY,
+        )
+        function = lambda_.Function(
+            self,
+            "ApiFunction",
+            runtime=lambda_.Runtime.PYTHON_3_12,
+            architecture=lambda_.Architecture.ARM_64,
+            handler="wicked_sorted.lambda_handler.handler",
+            code=lambda_.Code.from_asset(str(LAMBDA_BUILD)),
+            memory_size=1024,
+            timeout=cdk.Duration.seconds(29),
+            log_group=log_group,
+            environment={"WS_SECRET_ID": f"wicked-sorted/{stage}"},
+        )
+        secret.grant_read(function)
+        api = apigw.HttpApi(self, "Api", create_default_stage=False)
+        apigw.HttpStage(
+            self,
+            "ApiStage",
+            http_api=api,
+            stage_name="$default",
+            auto_deploy=True,
+            throttle=apigw.ThrottleSettings(rate_limit=2, burst_limit=5),
+        )
+        api.add_routes(
+            path="/v1/{proxy+}",
+            methods=[apigw.HttpMethod.ANY],
+            integration=integrations.HttpLambdaIntegration("ApiIntegration", function),
+        )
+        return api
+
+    def _site(self, api: apigw.HttpApi) -> cloudfront.Distribution:
+        bucket = s3.Bucket(
+            self,
+            "WebBucket",
+            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            enforce_ssl=True,
+            removal_policy=cdk.RemovalPolicy.DESTROY,
+            auto_delete_objects=True,
+        )
+        api_origin = origins.HttpOrigin(
+            f"{api.api_id}.execute-api.{self.region}.amazonaws.com"
+        )
+        distribution = cloudfront.Distribution(
+            self,
+            "Site",
+            default_root_object="index.html",
+            price_class=cloudfront.PriceClass.PRICE_CLASS_100,
+            default_behavior=cloudfront.BehaviorOptions(
+                origin=origins.S3BucketOrigin.with_origin_access_control(bucket),
+                viewer_protocol_policy=(
+                    cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS
+                ),
+            ),
+            additional_behaviors={
+                "/v1/*": cloudfront.BehaviorOptions(
+                    origin=api_origin,
+                    viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
+                    allowed_methods=cloudfront.AllowedMethods.ALLOW_ALL,
+                    cache_policy=cloudfront.CachePolicy.CACHING_DISABLED,
+                    origin_request_policy=(
+                        cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER
+                    ),
+                )
+            },
+        )
+        s3deploy.BucketDeployment(
+            self,
+            "WebDeploy",
+            sources=[s3deploy.Source.asset(str(WEB_BUILD))],
+            destination_bucket=bucket,
+            distribution=distribution,
+            distribution_paths=["/*"],
+        )
+        return distribution
+
+    def _budget(self) -> None:
+        budgets.CfnBudget(
+            self,
+            "MonthlyBudget",
+            budget=budgets.CfnBudget.BudgetDataProperty(
+                budget_type="COST",
+                time_unit="MONTHLY",
+                budget_limit=budgets.CfnBudget.SpendProperty(
+                    amount=MONTHLY_BUDGET_USD, unit="USD"
+                ),
+            ),
+            notifications_with_subscribers=[
+                budgets.CfnBudget.NotificationWithSubscribersProperty(
+                    notification=budgets.CfnBudget.NotificationProperty(
+                        comparison_operator="GREATER_THAN",
+                        notification_type=kind,
+                        threshold=80,
+                        threshold_type="PERCENTAGE",
+                    ),
+                    subscribers=[
+                        budgets.CfnBudget.SubscriberProperty(
+                            address=ALERT_EMAIL, subscription_type="EMAIL"
+                        )
+                    ],
+                )
+                for kind in ("ACTUAL", "FORECASTED")
+            ],
+        )
