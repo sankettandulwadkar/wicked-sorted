@@ -9,6 +9,9 @@ export interface Place {
   address: string;
   hours: string;
   directions_url: string;
+  /** Live from Google, e.g. "Open now · closes 3 p.m."; empty if unknown. */
+  open_status: string;
+  phone: string;
 }
 
 export interface Card {
@@ -28,4 +31,15 @@ export interface Card {
 export interface SortResponse {
   town_covered: boolean;
   cards: Card[];
+}
+
+/** An item from a photo, shown on the Confirm items screen. */
+export interface FoundItem {
+  name: string;
+  condition: 'works' | 'worn' | 'broken' | null;
+  food_packaging: boolean;
+}
+
+export interface IdentifyResponse {
+  items: FoundItem[];
 }

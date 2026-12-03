@@ -30,3 +30,20 @@ def test_every_accepted_rule_id_exists():
     for org in donation_list.organizations():
         for rule_id in org.accepts:
             assert rule_id in rule_ids, (org.id, rule_id)
+
+
+def test_org_with_dropoff_site_gets_directions():
+    from wicked_sorted.skills import donation_list
+
+    place = donation_list.orgs_for("ma.bulky.white_goods", "boston")[0]
+    assert place.name == "Boston Building Resources"
+    assert place.hours.startswith("Donation drop-off Tue and Sat")
+    assert place.directions_url.endswith("100+Terrace+St%2C+Boston%2C+MA+02120")
+
+
+def test_every_org_address_has_hours():
+    from wicked_sorted.skills import donation_list
+
+    for org in donation_list.organizations():
+        if org.address:
+            assert org.hours and org.source.startswith("https://")

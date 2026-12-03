@@ -19,6 +19,7 @@ from wicked_sorted import orchestrator
 from wicked_sorted.agents.judge import DEFAULT_SELL_CUTOFF
 from wicked_sorted.agents.vision import VisionError
 from wicked_sorted.models import Card
+from wicked_sorted.models import FoundItem
 from wicked_sorted.models import ItemIn
 from wicked_sorted.skills import rules_pack
 
@@ -40,6 +41,12 @@ class SortResponse(BaseModel):
 
     town_covered: bool
     cards: list[Card]
+
+
+class IdentifyResponse(BaseModel):
+    """Items found in a photo, for the user to confirm before sorting."""
+
+    items: list[FoundItem]
 
 
 @lru_cache(maxsize=1)
@@ -65,6 +72,34 @@ def sort_items(request: SortRequest) -> SortResponse:
     return SortResponse(town_covered=_covered(request.town), cards=cards)
 
 
+async def _read_photo(photo: UploadFile) -> tuple[bytes, str]:
+    content_type = photo.content_type or ""
+    if content_type not in config.PHOTO_TYPES:
+        raise HTTPException(415, "Send a JPEG, PNG or WebP photo.")
+    data = await photo.read(config.MAX_PHOTO_BYTES + 1)
+    if len(data) > config.MAX_PHOTO_BYTES:
+        raise HTTPException(413, "That photo is too large.")
+    return data, content_type
+
+
+def _retake() -> HTTPException:
+    return HTTPException(502, "We couldn't read that photo. Please retake it.")
+
+
+@app.post("/v1/identify")
+async def identify(
+    photo: Annotated[UploadFile, File()],
+    client: Annotated[anthropic.AsyncAnthropic, Depends(vision_client)],
+) -> IdentifyResponse:
+    """Names the items in a photo so the user can confirm them before sorting."""
+    data, content_type = await _read_photo(photo)
+    try:
+        items = await orchestrator.identify_photo(client, data, content_type)
+    except VisionError as error:
+        raise _retake() from error
+    return IdentifyResponse(items=items)
+
+
 @app.post("/v1/sort/photo")
 async def sort_photo(
     photo: Annotated[UploadFile, File()],
@@ -73,19 +108,13 @@ async def sort_photo(
     sell_cutoff: Annotated[float, Form(ge=0)] = DEFAULT_SELL_CUTOFF,
 ) -> SortResponse:
     """Names the items in a photo and returns a verdict card for each."""
-    if photo.content_type not in config.PHOTO_TYPES:
-        raise HTTPException(415, "Send a JPEG, PNG or WebP photo.")
-    data = await photo.read(config.MAX_PHOTO_BYTES + 1)
-    if len(data) > config.MAX_PHOTO_BYTES:
-        raise HTTPException(413, "That photo is too large.")
+    data, content_type = await _read_photo(photo)
     try:
         cards = await orchestrator.sort_photo(
-            client, data, photo.content_type, town, sell_cutoff
+            client, data, content_type, town, sell_cutoff
         )
     except VisionError as error:
-        raise HTTPException(
-            502, "We couldn't read that photo. Please retake it."
-        ) from error
+        raise _retake() from error
     return SortResponse(town_covered=_covered(town), cards=cards)
 
 
