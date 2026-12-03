@@ -1,0 +1,14 @@
+{
+  "town": "somerville",
+  "name": "Somerville",
+  "version": "2026-12-01",
+  "last_updated": "2026-12-01",
+  "recycling_bin": "City Zero-Sort recycling cart",
+  "pickup": "Curbside, weekly, on the same day as trash",
+  "holiday_rule": "Collection is one day late after a City holiday.",
+  "links": {
+    "town": "https://www.somervillema.gov/trash",
+    "waste_wizard": "https://www.somervillema.gov/wastewizard"
+  },
+  "overrides": {}
+}
