@@ -139,6 +139,7 @@ class WebFiles(StaticFiles):
     """Static files where the page is always re-checked but hashed assets cache."""
 
     async def get_response(self, path: str, scope: Any) -> Response:
+        """Serves one file with a cache rule that fits it."""
         response = await super().get_response(path, scope)
         if path.startswith("assets/"):
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
