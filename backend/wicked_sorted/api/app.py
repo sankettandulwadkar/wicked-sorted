@@ -46,6 +46,8 @@ class SortResponse(BaseModel):
 
     town_covered: bool
     cards: list[Card]
+    rules_link: str = ""
+    rules_checked: str = ""
 
 
 class MatchFeedback(BaseModel):
@@ -76,6 +78,16 @@ def item_matcher() -> Optional[Matcher]:
     return cached_matcher(anthropic.Anthropic())
 
 
+def _response(town: str, cards: list[Card]) -> SortResponse:
+    link, checked = rules_pack.town_source(town)
+    return SortResponse(
+        town_covered=_covered(town),
+        cards=cards,
+        rules_link=link,
+        rules_checked=checked,
+    )
+
+
 def _covered(town: str) -> bool:
     return rules_pack.load_town_overlay(town) is not None
 
@@ -95,7 +107,7 @@ def sort_items(
     cards = orchestrator.sort_items(
         request.items, request.town, request.sell_cutoff, matcher
     )
-    return SortResponse(town_covered=_covered(request.town), cards=cards)
+    return _response(request.town, cards)
 
 
 @app.post("/v1/match/feedback", status_code=204)
@@ -151,7 +163,7 @@ async def sort_photo(
         )
     except VisionError as error:
         raise _retake() from error
-    return SortResponse(town_covered=_covered(town), cards=cards)
+    return _response(town, cards)
 
 
 class WebFiles(StaticFiles):

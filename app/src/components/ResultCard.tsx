@@ -8,9 +8,11 @@ interface Props {
   onAnswer: (condition: Condition) => void;
   onSuggest: (name: string) => void;
   onFeedback: (text: string, name: string, correct: boolean) => void;
+  /** The town's rules page, shown once under all the cards, not on each one. */
+  townLink?: string;
 }
 
-export function ResultCard({ card, onAnswer, onSuggest, onFeedback }: Props) {
+export function ResultCard({ card, onAnswer, onSuggest, onFeedback, townLink }: Props) {
   const label = VERDICT_LABELS[card.verdict];
   return (
     <article
@@ -69,14 +71,13 @@ export function ResultCard({ card, onAnswer, onSuggest, onFeedback }: Props) {
           </button>
         </div>
       )}
-      <p className="meta">
-        {card.last_updated && <span>Rules checked {card.last_updated}</span>}
-        {card.link && (
+      {card.link && card.link !== townLink && (
+        <p className="meta">
           <a href={card.link} target="_blank" rel="noreferrer">
-            Source: your town&rsquo;s rules
+            Find a drop-off site
           </a>
-        )}
-      </p>
+        </p>
+      )}
     </article>
   );
 }

@@ -2,9 +2,10 @@
    small-caps labels, square-ish corners (spec section 4). */
 :root {
   --blue: #1e73be;
-  --donate: #2c4a85;
-  --dropoff: #bd3039;
-  --recycle: #d99a00;
+  --donate: #2e7d4f;
+  --dropoff: #d9822b;
+  --recycle: #1d5fa8;
+  --trash: #2b2b2b;
   --cream: #fbf6ea;
   --ink: #1d232a;
   --muted: #5b6470;
@@ -109,6 +110,14 @@ form {
 }
 .verdict-special_dropoff {
   border-left-color: var(--dropoff);
+}
+.verdict-trash {
+  border-left-color: var(--trash);
+}
+
+.rules-source {
+  text-align: center;
+  margin: 1rem 0;
 }
 
 .next-step {

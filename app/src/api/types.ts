@@ -38,6 +38,10 @@ export interface Card {
 export interface SortResponse {
   town_covered: boolean;
   cards: Card[];
+  /** The town's rules page; empty for towns we don't cover. */
+  rules_link?: string;
+  /** When the town's rules were last checked, as YYYY-MM-DD. */
+  rules_checked?: string;
 }
 
 /** An item from a photo, shown on the Confirm items screen. */

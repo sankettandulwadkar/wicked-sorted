@@ -48,6 +48,8 @@ const RESULT: SortResponse = {
       match_learned: false,
     },
   ],
+  rules_link: 'https://town.example',
+  rules_checked: '2026-12-01',
 };
 
 beforeEach(() => {
@@ -298,4 +300,18 @@ test('rejecting a match with no other names asks to retype', async () => {
   await typeAndCheck(matchedCard({ suggestions: [] }));
   await userEvent.click(screen.getByRole('button', { name: 'Not this' }));
   expect(screen.getByText('Try typing it a different way.')).toBeInTheDocument();
+});
+
+test('shows the rules date and town link once, under the cards', async () => {
+  localStorage.setItem('wicked-sorted.town', 'Somerville');
+  vi.spyOn(client, 'sortTyped').mockResolvedValue({
+    ...RESULT,
+    cards: [RESULT.cards[0], { ...RESULT.cards[0], item: 'coat' }],
+  });
+  render(<App />);
+  await userEvent.type(screen.getByLabelText('Or type an item'), 'jacket');
+  await userEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(screen.getAllByText(/Rules checked Dec 1, 2026/)).toHaveLength(1);
+  expect(screen.getAllByRole('link', { name: 'Your town’s rules' })).toHaveLength(1);
+  expect(screen.queryByRole('link', { name: 'Find a drop-off site' })).toBeNull();
 });

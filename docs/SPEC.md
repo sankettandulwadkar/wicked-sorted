@@ -66,13 +66,16 @@ Wicked Sorted is a phone app for Massachusetts residents. You photograph an item
 | Use | Color | Note |
 | --- | --- | --- |
 | Wicked Sorted blue (header, buttons) | #1E73BE | Harbor blue; white text stays readable |
-| Donate | #2C4A85 | Lighter take on Patriots navy (#002244) so it's visible in dark mode |
-| Drop-off | #BD3039 | Official Red Sox red |
-| Recycle | #D99A00 | Deeper Bruins gold, readable on light and dark |
+| Recycle | #1D5FA8 | Blue, the color most towns' recycling bins and signs already use |
+| Donate | #2E7D4F | Green |
+| Drop-off | #D9822B | Orange |
+| Trash | #2B2B2B | Near-black, like a trash barrel |
 
-Colors only; never team names or logos (trademarked). If the recycle color changes later, use green or blue.
+Verdict colors follow what people already know from bins and signs, not a team theme (changed Dec 3, 2026). Never team names or logos.
 
-**App icon:** a Boston triple-decker on a Wicked Sorted blue tile, floors top to bottom in Donate navy, Drop-off red and Recycle gold, bright white windows, a thin white outline around the house, no balconies. Ship a separate dark-mode icon for iPhone. A designer refines the final art.
+**Rules source:** the date the town's rules were last checked and a link to the town's rules page appear once, under all the result cards, not on each card.
+
+**App icon:** a Boston triple-decker on a Wicked Sorted blue tile, floors top to bottom in Donate green, Drop-off orange and Recycle blue, bright white windows, a thin white outline around the house, no balconies. Ship a separate dark-mode icon for iPhone. A designer refines the final art.
 
 ## 5. Agents
 
