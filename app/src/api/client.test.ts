@@ -1,6 +1,7 @@
 import {
   ApiError,
   identifyPhoto,
+  reportMissing,
   sendMatchFeedback,
   sortPhoto,
   sortTyped,
@@ -111,4 +112,15 @@ test('match feedback is posted and never throws', async () => {
     throw new TypeError('offline');
   });
   await expect(sendMatchFeedback('x', 'y', false)).resolves.toBeUndefined();
+});
+
+test('a missing item is reported with the install ID and never throws', async () => {
+  const fetch = mockFetch(async () => new Response(null, { status: 204 }));
+  await reportMissing('coaster');
+  const [path, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+  expect(path).toBe('/v1/match/missing');
+  expect(JSON.parse(init.body as string)).toEqual({ text: 'coaster' });
+  expect(new Headers(init.headers).get('X-Install-Id')).toBeTruthy();
+  mockFetch(async () => Promise.reject(new Error('offline')));
+  await expect(reportMissing('coaster')).resolves.toBeUndefined();
 });
