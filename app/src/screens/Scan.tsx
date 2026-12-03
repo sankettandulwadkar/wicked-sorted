@@ -13,12 +13,12 @@ export function Scan({ town, busy, error, onPhoto, onTyped, onChangeTown }: Prop
   const [typed, setTyped] = useState('');
   return (
     <section>
-      <p className="town">
-        {town}{' '}
-        <button type="button" className="link" onClick={onChangeTown}>
+      <div className="town-bar">
+        <span className="town-name">{town}</span>
+        <button type="button" className="change-town" onClick={onChangeTown}>
           Change
         </button>
-      </p>
+      </div>
       <h1>What are you getting rid of?</h1>
       <label className="button primary">
         Take or choose a photo

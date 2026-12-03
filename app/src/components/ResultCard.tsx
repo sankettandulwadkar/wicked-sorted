@@ -5,9 +5,10 @@ import { VERDICT_LABELS } from '../lib/verdict';
 interface Props {
   card: Card;
   onAnswer: (condition: Condition) => void;
+  onSuggest: (name: string) => void;
 }
 
-export function ResultCard({ card, onAnswer }: Props) {
+export function ResultCard({ card, onAnswer, onSuggest }: Props) {
   const label = VERDICT_LABELS[card.verdict];
   return (
     <article
@@ -54,6 +55,20 @@ export function ResultCard({ card, onAnswer }: Props) {
         </ul>
       )}
       {card.safety_tip && <p className="tip">Safety: {card.safety_tip}</p>}
+      {card.suggestions.length > 0 && (
+        <div className="chips" role="group" aria-label="Did you mean">
+          {card.suggestions.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className="chip"
+              onClick={() => onSuggest(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
       {card.question && (
         <div className="question">
           <p>{card.question}</p>

@@ -144,3 +144,15 @@ def test_identify_rejects_wrong_type():
         "/v1/identify", files={"photo": ("a.pdf", b"x", "application/pdf")}
     )
     assert response.status_code == 415
+
+
+def test_item_matcher_needs_a_key(monkeypatch):
+    from wicked_sorted.api.app import item_matcher
+
+    item_matcher.cache_clear()
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert item_matcher() is None
+    item_matcher.cache_clear()
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    assert callable(item_matcher())
+    item_matcher.cache_clear()

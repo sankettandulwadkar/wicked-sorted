@@ -25,13 +25,6 @@ class Condition(str, Enum):
     BROKEN = "broken"
 
 
-class Greasy(str, Enum):
-    """What happens to food packaging the user marks Greasy."""
-
-    RINSE = "rinse"
-    TRASH = "trash"
-
-
 class Category(BaseModel):
     """One item category from the rules pack."""
 
@@ -45,7 +38,12 @@ class Category(BaseModel):
     bulky: bool = False
     safety_tip: str = ""
     source: str = ""
-    when_greasy: Optional[Greasy] = None
+    instruction: str = Field(
+        default="", description="Replaces the generic next step for this item"
+    )
+    greasy_prep: str = Field(
+        default="", description="Shown first when food packaging is marked Greasy"
+    )
 
 
 class RuleAnswer(BaseModel):
@@ -108,3 +106,6 @@ class Card(BaseModel):
     places: list[Place] = Field(default_factory=list)
     last_updated: str = ""
     link: str = ""
+    suggestions: list[str] = Field(
+        default_factory=list, description="More specific names to try on Not sure"
+    )

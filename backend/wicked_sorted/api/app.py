@@ -1,7 +1,8 @@
 """FastAPI app: versioned /v1 endpoints."""
 
 from functools import lru_cache
-from typing import Annotated
+import os
+from typing import Annotated, Optional
 
 import anthropic
 from fastapi import Depends
@@ -16,6 +17,8 @@ from pydantic import Field
 
 from wicked_sorted import config
 from wicked_sorted import orchestrator
+from wicked_sorted.agents.item_matcher import cached_matcher
+from wicked_sorted.agents.item_matcher import Matcher
 from wicked_sorted.agents.judge import DEFAULT_SELL_CUTOFF
 from wicked_sorted.agents.vision import VisionError
 from wicked_sorted.models import Card
@@ -55,6 +58,14 @@ def vision_client() -> anthropic.AsyncAnthropic:
     return anthropic.AsyncAnthropic()
 
 
+@lru_cache(maxsize=1)
+def item_matcher() -> Optional[Matcher]:
+    """Returns the shared item matcher, or None when no Claude key is set."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return None
+    return cached_matcher(anthropic.Anthropic())
+
+
 def _covered(town: str) -> bool:
     return rules_pack.load_town_overlay(town) is not None
 
@@ -66,9 +77,14 @@ def health() -> dict[str, str]:
 
 
 @app.post("/v1/sort")
-def sort_items(request: SortRequest) -> SortResponse:
+def sort_items(
+    request: SortRequest,
+    matcher: Annotated[Optional[Matcher], Depends(item_matcher)],
+) -> SortResponse:
     """Returns a verdict card for each named (typed) item."""
-    cards = orchestrator.sort_items(request.items, request.town, request.sell_cutoff)
+    cards = orchestrator.sort_items(
+        request.items, request.town, request.sell_cutoff, matcher
+    )
     return SortResponse(town_covered=_covered(request.town), cards=cards)
 
 

@@ -6,12 +6,13 @@ interface Props {
   result: SortResponse;
   onBack: () => void;
   onAnswer: (index: number, condition: Condition) => void;
+  onSuggest: (index: number, name: string) => void;
 }
 
-export function Results({ result, onBack, onAnswer }: Props) {
+export function Results({ result, onBack, onAnswer, onSuggest }: Props) {
   return (
     <section>
-      <button type="button" className="link" onClick={onBack}>
+      <button type="button" className="back" onClick={onBack}>
         ← Scan again
       </button>
       {!result.town_covered && (
@@ -28,8 +29,12 @@ export function Results({ result, onBack, onAnswer }: Props) {
           key={`${card.item}-${index}`}
           card={card}
           onAnswer={(condition) => onAnswer(index, condition)}
+          onSuggest={(name) => onSuggest(index, name)}
         />
       ))}
+      <button type="button" className="button primary wide" onClick={onBack}>
+        Scan something else
+      </button>
     </section>
   );
 }

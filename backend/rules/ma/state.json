@@ -6,7 +6,8 @@
     "ma.src.waste_bans": "https://www.mass.gov/guides/massdep-waste-disposal-bans",
     "ma.src.recycle_smart": "https://recyclesmartma.org/",
     "ma.src.beyond_the_bin": "https://www.mass.gov/guides/beyond-the-bin-recycling-directory",
-    "ma.src.smart_recycling_guide": "https://recyclesmartma.org/smart-recycling-guide/"
+    "ma.src.smart_recycling_guide": "https://recyclesmartma.org/smart-recycling-guide/",
+    "ma.src.recyclopedia": "https://recyclesmartma.org/results-materials/"
   },
   "categories": {
     "aluminum_can": {
@@ -21,7 +22,7 @@
       "prep": "Empty and rinse.",
       "trash_banned": true,
       "source": "ma.src.recycle_smart",
-      "when_greasy": "rinse"
+      "greasy_prep": "Scrape out the food and rinse it first."
     },
     "glass_bottle": {
       "rule_id": "ma.recycle.glass_bottle",
@@ -29,13 +30,16 @@
         "glass bottle",
         "glass jar",
         "wine bottle",
-        "beer bottle"
+        "beer bottle",
+        "jar",
+        "pickle jar",
+        "jam jar"
       ],
       "stream": "recycle",
       "prep": "Empty and rinse.",
       "trash_banned": true,
       "source": "ma.src.recycle_smart",
-      "when_greasy": "rinse"
+      "greasy_prep": "Scrape out the food and rinse it first."
     },
     "plastic_bottle": {
       "rule_id": "ma.recycle.plastic_bottle",
@@ -43,26 +47,30 @@
         "plastic bottle",
         "water bottle",
         "milk jug",
-        "detergent bottle"
+        "detergent bottle",
+        "shampoo bottle",
+        "soda bottle",
+        "juice bottle"
       ],
       "stream": "recycle",
       "prep": "Empty and rinse.",
       "trash_banned": true,
       "source": "ma.src.recycle_smart",
-      "when_greasy": "rinse"
+      "greasy_prep": "Scrape out the food and rinse it first."
     },
     "cardboard": {
       "rule_id": "ma.recycle.cardboard",
       "names": [
         "cardboard",
         "cardboard box",
-        "shipping box"
+        "shipping box",
+        "shoe box",
+        "box"
       ],
       "stream": "recycle",
       "prep": "Flatten and keep dry.",
       "trash_banned": true,
-      "source": "ma.src.recycle_smart",
-      "when_greasy": "trash"
+      "source": "ma.src.recycle_smart"
     },
     "paper": {
       "rule_id": "ma.recycle.paper",
@@ -71,7 +79,10 @@
         "newspaper",
         "magazine",
         "junk mail",
-        "envelope"
+        "envelope",
+        "paper bag",
+        "mail",
+        "printer paper"
       ],
       "stream": "recycle",
       "prep": "Keep dry.",
@@ -161,7 +172,8 @@
         "printer",
         "keyboard",
         "headphones",
-        "toaster"
+        "toaster",
+        "microwave"
       ],
       "stream": "special_dropoff",
       "donatable": true,
@@ -178,7 +190,20 @@
         "towel",
         "bedding",
         "curtains",
-        "jacket"
+        "jacket",
+        "coat",
+        "sweater",
+        "socks",
+        "hat",
+        "scarf",
+        "gloves",
+        "dress",
+        "pants",
+        "sheets",
+        "blanket",
+        "sneakers",
+        "boots",
+        "linens"
       ],
       "stream": "special_dropoff",
       "prep": "Worn or torn textiles still go to a textile drop-off bin, not the trash.",
@@ -223,6 +248,409 @@
       ],
       "stream": "trash",
       "source": "ma.src.recycle_smart"
+    },
+    "metal_can": {
+      "rule_id": "ma.recycle.metal_can",
+      "names": [
+        "tin can",
+        "steel can",
+        "soup can",
+        "food can",
+        "metal can",
+        "can"
+      ],
+      "stream": "recycle",
+      "prep": "Empty and rinse.",
+      "trash_banned": true,
+      "source": "ma.src.recyclopedia",
+      "greasy_prep": "Scrape out the food and rinse it first."
+    },
+    "plastic_tub": {
+      "rule_id": "ma.recycle.plastic_tub",
+      "names": [
+        "yogurt container",
+        "yogurt cup",
+        "plastic tub",
+        "butter tub",
+        "plastic jar",
+        "plastic container"
+      ],
+      "stream": "recycle",
+      "prep": "Empty and rinse. Put foil tops in the trash.",
+      "trash_banned": true,
+      "source": "ma.src.recyclopedia",
+      "greasy_prep": "Scrape out the food and rinse it first."
+    },
+    "takeout_container": {
+      "rule_id": "ma.recycle.takeout_container",
+      "names": [
+        "takeout container",
+        "plastic takeout container",
+        "to-go container",
+        "clamshell"
+      ],
+      "stream": "recycle",
+      "prep": "Rinse or wipe off food. Black plastic containers go in the trash.",
+      "source": "ma.src.recyclopedia",
+      "greasy_prep": "Scrape out the food and rinse it first."
+    },
+    "aluminum_foil": {
+      "rule_id": "ma.recycle.aluminum_foil",
+      "names": [
+        "aluminum foil",
+        "foil",
+        "foil tray",
+        "foil pan",
+        "pie tin"
+      ],
+      "stream": "recycle",
+      "prep": "Rinse or wipe off food.",
+      "trash_banned": true,
+      "source": "ma.src.recyclopedia",
+      "greasy_prep": "Scrape out the food and rinse it first."
+    },
+    "pizza_box": {
+      "rule_id": "ma.recycle.pizza_box",
+      "names": [
+        "pizza box"
+      ],
+      "stream": "recycle",
+      "prep": "Remove all food, liners and the plastic pizza saver. Grease is OK. Frozen pizza boxes go in the trash.",
+      "trash_banned": true,
+      "source": "ma.src.recyclopedia",
+      "greasy_prep": "Scrape out the food first. Grease is OK."
+    },
+    "egg_carton": {
+      "rule_id": "ma.recycle.egg_carton",
+      "names": [
+        "egg carton"
+      ],
+      "stream": "recycle",
+      "prep": "Paper egg cartons only; foam ones go in the trash.",
+      "trash_banned": true,
+      "source": "ma.src.recyclopedia"
+    },
+    "paper_cup": {
+      "rule_id": "ma.recycle.paper_cup",
+      "names": [
+        "paper cup",
+        "paper coffee cup",
+        "coffee cup"
+      ],
+      "stream": "recycle",
+      "prep": "Pour out all liquid. Lids and straws go in the trash.",
+      "trash_banned": true,
+      "source": "ma.src.recyclopedia"
+    },
+    "plastic_cup": {
+      "rule_id": "ma.recycle.plastic_cup",
+      "names": [
+        "plastic cup",
+        "iced coffee cup",
+        "cold cup"
+      ],
+      "stream": "recycle",
+      "prep": "Empty it and put the lid back on. Clear cups only; colored cups and straws go in the trash.",
+      "source": "ma.src.recyclopedia"
+    },
+    "window_glass": {
+      "rule_id": "ma.trash.window_glass",
+      "names": [
+        "window glass",
+        "mirror",
+        "broken glass"
+      ],
+      "stream": "trash",
+      "prep": "Only bottles and jars go in recycling.",
+      "safety_tip": "Wrap broken glass in newspaper or put it in a box before it goes in the trash.",
+      "source": "ma.src.recyclopedia"
+    },
+    "dishware": {
+      "rule_id": "ma.trash.dishware",
+      "names": [
+        "drinking glass",
+        "ceramic mug",
+        "mug",
+        "plate",
+        "bowl",
+        "dishes",
+        "vase"
+      ],
+      "stream": "trash",
+      "donatable": true,
+      "instruction": "If it's in good shape, donate it or give it away. If not, put it in the trash.",
+      "source": "ma.src.recyclopedia"
+    },
+    "carton": {
+      "rule_id": "ma.trash.carton",
+      "names": [
+        "milk carton",
+        "juice carton",
+        "almond milk carton",
+        "carton"
+      ],
+      "stream": "trash",
+      "prep": "Most Massachusetts recycling programs don't take cartons.",
+      "source": "ma.src.recyclopedia"
+    },
+    "straw_utensil": {
+      "rule_id": "ma.trash.straw_utensil",
+      "names": [
+        "straw",
+        "plastic straw",
+        "plastic utensils",
+        "plastic fork",
+        "plastic spoon",
+        "plastic knife"
+      ],
+      "stream": "trash",
+      "source": "ma.src.recyclopedia"
+    },
+    "paper_plate": {
+      "rule_id": "ma.trash.paper_plate",
+      "names": [
+        "paper plate"
+      ],
+      "stream": "trash",
+      "source": "ma.src.recyclopedia"
+    },
+    "aerosol": {
+      "rule_id": "ma.trash.aerosol",
+      "names": [
+        "aerosol can",
+        "spray can",
+        "spray paint can"
+      ],
+      "stream": "trash",
+      "prep": "Only when completely empty. Recycling plants don't take aerosol cans.",
+      "safety_tip": "Never puncture or burn an aerosol can.",
+      "source": "ma.src.recyclopedia"
+    },
+    "light_bulb": {
+      "rule_id": "ma.trash.light_bulb",
+      "names": [
+        "light bulb",
+        "led bulb",
+        "incandescent bulb"
+      ],
+      "stream": "trash",
+      "prep": "LED and regular bulbs only. Fluorescent bulbs and CFLs need a special drop-off.",
+      "source": "ma.src.recyclopedia"
+    },
+    "plastic_hanger": {
+      "rule_id": "ma.trash.plastic_hanger",
+      "names": [
+        "hanger",
+        "plastic hanger",
+        "clothes hanger"
+      ],
+      "stream": "trash",
+      "prep": "Never put hangers in recycling. Dry cleaners often take metal hangers back.",
+      "source": "ma.src.recyclopedia"
+    },
+    "garden_hose": {
+      "rule_id": "ma.trash.garden_hose",
+      "names": [
+        "garden hose",
+        "hose"
+      ],
+      "stream": "trash",
+      "prep": "Hoses tangle sorting machines, so never put them in recycling.",
+      "source": "ma.src.recyclopedia"
+    },
+    "food_scraps": {
+      "rule_id": "ma.trash.food_scraps",
+      "names": [
+        "food scraps",
+        "food waste",
+        "leftovers",
+        "coffee grounds",
+        "banana peel",
+        "food"
+      ],
+      "stream": "trash",
+      "instruction": "Compost it if your town or home has composting. Otherwise put it in the trash.",
+      "source": "ma.src.recyclopedia"
+    },
+    "pots_pans": {
+      "rule_id": "ma.dropoff.scrap_metal",
+      "names": [
+        "pot",
+        "pan",
+        "frying pan",
+        "pots and pans",
+        "skillet",
+        "scrap metal",
+        "metal hanger"
+      ],
+      "stream": "special_dropoff",
+      "donatable": true,
+      "trash_banned": true,
+      "instruction": "Take it to your town's transfer station or a scrap metal dealer; MassDEP's Beyond the Bin lists them.",
+      "source": "ma.src.recyclopedia"
+    },
+    "furniture": {
+      "rule_id": "ma.bulky.furniture",
+      "names": [
+        "furniture",
+        "chair",
+        "table",
+        "desk",
+        "couch",
+        "sofa",
+        "dresser",
+        "bookshelf",
+        "bookcase"
+      ],
+      "stream": "special_dropoff",
+      "donatable": true,
+      "bulky": true,
+      "source": "ma.src.recyclopedia"
+    },
+    "carpet": {
+      "rule_id": "ma.bulky.carpet",
+      "names": [
+        "carpet",
+        "rug"
+      ],
+      "stream": "special_dropoff",
+      "bulky": true,
+      "source": "ma.src.recyclopedia"
+    },
+    "flat_tv": {
+      "rule_id": "ma.dropoff.flat_tv",
+      "names": [
+        "flat screen tv",
+        "tv",
+        "television",
+        "computer monitor",
+        "monitor"
+      ],
+      "stream": "special_dropoff",
+      "donatable": true,
+      "instruction": "Take it to an electronics drop-off or your town's electronics collection.",
+      "source": "ma.src.recyclopedia"
+    },
+    "latex_paint": {
+      "rule_id": "ma.dropoff.latex_paint",
+      "names": [
+        "latex paint",
+        "paint",
+        "paint can"
+      ],
+      "stream": "special_dropoff",
+      "instruction": "Small amounts: take the lid off and let it dry out (kitty litter speeds it up), then put it in the trash. Larger amounts go to your town's paint or hazardous waste collection.",
+      "source": "ma.src.recyclopedia"
+    },
+    "oil_paint": {
+      "rule_id": "ma.hhw.oil_paint",
+      "names": [
+        "oil paint",
+        "oil based paint",
+        "stain",
+        "paint thinner",
+        "turpentine"
+      ],
+      "stream": "special_dropoff",
+      "hazardous": true,
+      "instruction": "Save it for your town's household hazardous waste collection day.",
+      "safety_tip": "Keep it in its original, closed can, away from heat.",
+      "source": "ma.src.recyclopedia"
+    },
+    "propane": {
+      "rule_id": "ma.hhw.propane",
+      "names": [
+        "propane tank",
+        "propane"
+      ],
+      "stream": "special_dropoff",
+      "hazardous": true,
+      "instruction": "Many propane dealers take back small tanks, usually free. Otherwise use your town's hazardous waste collection.",
+      "safety_tip": "Never put a tank with gas in it in the trash.",
+      "source": "ma.src.recyclopedia"
+    },
+    "mercury": {
+      "rule_id": "ma.hhw.mercury",
+      "names": [
+        "fluorescent bulb",
+        "cfl",
+        "thermostat",
+        "thermometer",
+        "button battery",
+        "watch battery"
+      ],
+      "stream": "special_dropoff",
+      "hazardous": true,
+      "instruction": "Take it to a mercury or hazardous waste drop-off; many hardware stores and town recycling centers take them.",
+      "safety_tip": "Contains mercury. Don't break it; if it breaks, air out the room and don't vacuum.",
+      "source": "ma.src.recyclopedia"
+    },
+    "motor_oil": {
+      "rule_id": "ma.hhw.motor_oil",
+      "names": [
+        "motor oil",
+        "used oil",
+        "oil filter"
+      ],
+      "stream": "special_dropoff",
+      "hazardous": true,
+      "instruction": "Return it to the store where you bought it; Massachusetts stores must take back up to 2 gallons a day with the receipt.",
+      "source": "ma.src.recyclopedia"
+    },
+    "tire": {
+      "rule_id": "ma.dropoff.tire",
+      "names": [
+        "tire",
+        "car tire"
+      ],
+      "stream": "special_dropoff",
+      "trash_banned": true,
+      "instruction": "Leave old tires at the shop when you buy new ones, or take them to your town's transfer station.",
+      "source": "ma.src.recyclopedia"
+    },
+    "medication": {
+      "rule_id": "ma.hhw.medication",
+      "names": [
+        "medication",
+        "medicine",
+        "pills",
+        "prescription",
+        "expired medicine"
+      ],
+      "stream": "special_dropoff",
+      "hazardous": true,
+      "instruction": "Take it to a medicine drop-off kiosk, usually at a police station, hospital or pharmacy.",
+      "safety_tip": "Never flush medicine or pour it down the drain.",
+      "source": "ma.src.recyclopedia"
+    },
+    "sharps": {
+      "rule_id": "ma.hhw.sharps",
+      "names": [
+        "needle",
+        "syringe",
+        "sharps",
+        "lancet",
+        "epipen"
+      ],
+      "stream": "special_dropoff",
+      "hazardous": true,
+      "instruction": "Take sharps to a local collection site, or use a mail-back sharps container.",
+      "safety_tip": "Put used needles in a hard, sealed container. Never put them loose in the trash.",
+      "source": "ma.src.recyclopedia"
+    },
+    "yard_waste": {
+      "rule_id": "ma.dropoff.yard_waste",
+      "names": [
+        "leaves",
+        "yard waste",
+        "grass clippings",
+        "branches",
+        "brush"
+      ],
+      "stream": "special_dropoff",
+      "trash_banned": true,
+      "instruction": "Use your town's yard waste pickup or drop it off at the transfer station or compost site.",
+      "source": "ma.src.recyclopedia"
     }
   }
 }

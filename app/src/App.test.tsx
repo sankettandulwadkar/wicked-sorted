@@ -42,6 +42,7 @@ const RESULT: SortResponse = {
       ],
       last_updated: '2026-12-01',
       link: 'https://town.example',
+      suggestions: [],
     },
   ],
 };
@@ -214,4 +215,34 @@ test('a failed answer keeps the card', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Check' }));
   await userEvent.click(screen.getByRole('button', { name: 'Yes' }));
   expect(screen.getByRole('article', { name: 'jacket: Donate' })).toBeInTheDocument();
+});
+
+test('tapping a suggestion re-sorts that name', async () => {
+  localStorage.setItem('wicked-sorted.town', 'Somerville');
+  const vague = {
+    ...RESULT.cards[0],
+    item: 'glass',
+    verdict: 'not_sure' as const,
+    question: '',
+    places: [],
+    suggestions: ['glass jar', 'window glass'],
+  };
+  vi.spyOn(client, 'sortTyped').mockResolvedValue({ town_covered: true, cards: [vague] });
+  const jar = {
+    ...vague,
+    item: 'glass jar',
+    verdict: 'recycle' as const,
+    suggestions: [],
+  };
+  const sortItems = vi
+    .spyOn(client, 'sortItems')
+    .mockResolvedValue({ town_covered: true, cards: [jar] });
+  render(<App />);
+  await userEvent.type(screen.getByLabelText('Or type an item'), 'glass');
+  await userEvent.click(screen.getByRole('button', { name: 'Check' }));
+  await userEvent.click(screen.getByRole('button', { name: 'glass jar' }));
+  expect(sortItems).toHaveBeenCalledWith('Somerville', [{ name: 'glass jar' }]);
+  expect(screen.getByRole('article', { name: 'glass jar: Recycle' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Scan something else' }));
+  expect(screen.getByText('What are you getting rid of?')).toBeInTheDocument();
 });

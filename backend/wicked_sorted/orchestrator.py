@@ -4,10 +4,12 @@ Agents never call each other; this module passes results between them.
 """
 
 import asyncio
+from typing import Optional
 
 import anthropic
 
 from wicked_sorted import config
+from wicked_sorted.agents.item_matcher import Matcher
 from wicked_sorted.agents.judge import judge
 from wicked_sorted.agents.vision import identify_items
 from wicked_sorted.agents.vision import VisionError
@@ -15,25 +17,47 @@ from wicked_sorted.agents.vision import VisionItem
 from wicked_sorted.models import Card
 from wicked_sorted.models import FoundItem
 from wicked_sorted.models import ItemIn
+from wicked_sorted.models import RuleAnswer
 from wicked_sorted.skills import donation_list
 from wicked_sorted.skills import dropoff_finder
 from wicked_sorted.skills import place_hours
 from wicked_sorted.skills import rules_pack
 
 
-def sort_items(items: list[ItemIn], town: str, sell_cutoff: float) -> list[Card]:
+def _rules_for(
+    item: ItemIn, town: str, matcher: Optional[Matcher]
+) -> tuple[Optional[RuleAnswer], list[str]]:
+    """Looks the item up by name, then asks the matcher if the name is unknown."""
+    rules = rules_pack.lookup(item.name, town)
+    if rules or matcher is None:
+        return rules, []
+    found = matcher(item.name)
+    if found.match:
+        return rules_pack.lookup(found.match, town), []
+    return None, found.suggestions
+
+
+def sort_items(
+    items: list[ItemIn],
+    town: str,
+    sell_cutoff: float,
+    matcher: Optional[Matcher] = None,
+) -> list[Card]:
     """Returns one card per named item."""
     cards = []
     for item in items:
-        rules = rules_pack.lookup(item.name, town)
+        rules, suggestions = _rules_for(item, town, matcher)
         orgs, sites = [], []
         if rules and rules.category.donatable:
             orgs = donation_list.orgs_for(rules.category.rule_id, town)
         if rules:
             sites = dropoff_finder.sites_for(rules.category.rule_id, town)
-        cards.append(
-            judge(item, rules, orgs, dropoff_sites=sites, sell_cutoff=sell_cutoff)
-        )
+        card = judge(item, rules, orgs, dropoff_sites=sites, sell_cutoff=sell_cutoff)
+        if suggestions:
+            card.reason = "That could mean a few different things."
+            card.next_step = "Tap the one you mean."
+            card.suggestions = suggestions
+        cards.append(card)
     return place_hours.add_live_hours(cards)
 
 
@@ -48,7 +72,7 @@ def _to_found(found: VisionItem) -> FoundItem:
     return FoundItem(
         name=item.name,
         condition=item.condition,
-        food_packaging=category is not None and category.when_greasy is not None,
+        food_packaging=category is not None and bool(category.greasy_prep),
     )
 
 

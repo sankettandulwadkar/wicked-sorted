@@ -26,6 +26,8 @@ export interface Card {
   places: Place[];
   last_updated: string;
   link: string;
+  /** More specific names to tap when the item was too vague. */
+  suggestions: string[];
 }
 
 export interface SortResponse {
