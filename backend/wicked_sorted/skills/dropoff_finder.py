@@ -19,7 +19,10 @@ def directions_url(address: str) -> str:
 
 
 def _place(site: dict[str, Any], spot: dict[str, Any], is_bin: bool) -> Place:
-    note = " ".join(n for n in (spot.get("where", ""), site.get("note", "")) if n)
+    where = spot.get("where", "")
+    note = " ".join(
+        n for n in (f"{where}." if where else "", site.get("note", "")) if n
+    )
     return Place(
         name=site["name"],
         note=note,
