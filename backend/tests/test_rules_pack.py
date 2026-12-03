@@ -15,6 +15,8 @@ from wicked_sorted.skills import rules_pack
         ("where do I donate my old jacket", "ma.dropoff.textiles"),
         ("a car battery", "ma.dropoff.lead_acid_battery"),
         ("rechargeable battery", "ma.dropoff.lithium_battery"),
+        ("paper napkin", "ma.trash.paper_towel"),
+        ("newspaper", "ma.recycle.paper"),
     ],
 )
 def test_find_category(text, rule_id):
@@ -31,7 +33,7 @@ def test_lookup_in_pilot_town_uses_overlay():
     answer = rules_pack.lookup("cardboard box", "Somerville")
     assert answer is not None
     assert answer.town_covered
-    assert answer.recycling_bin == "City Zero-Sort recycling cart"
+    assert answer.recycling_bin == "Zero-Sort recycling cart"
     assert answer.town_link.startswith("https://www.somervillema.gov")
 
 

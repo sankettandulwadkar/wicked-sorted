@@ -57,6 +57,14 @@ class ItemIn(BaseModel):
     condition: Optional[Condition] = None
 
 
+class Place(BaseModel):
+    """An organization or site shown on a card."""
+
+    name: str
+    note: str = ""
+    website: str = ""
+
+
 class Card(BaseModel):
     """One result card shown to the user."""
 
@@ -68,5 +76,6 @@ class Card(BaseModel):
     safety_tip: str = ""
     question: str = ""
     sell: bool = False
+    places: list[Place] = Field(default_factory=list)
     last_updated: str = ""
     link: str = ""

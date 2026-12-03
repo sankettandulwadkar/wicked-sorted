@@ -25,6 +25,7 @@ def test_sort_returns_one_card_per_item():
     body = response.json()
     assert body["town_covered"] is True
     assert [c["verdict"] for c in body["cards"]] == ["recycle", "donate", "not_sure"]
+    assert body["cards"][1]["places"][0]["name"] == "Second Chances"
 
 
 def test_sort_outside_pilot_towns():

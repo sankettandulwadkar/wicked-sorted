@@ -11,6 +11,7 @@ from typing import Optional
 from wicked_sorted.models import Card
 from wicked_sorted.models import Condition
 from wicked_sorted.models import ItemIn
+from wicked_sorted.models import Place
 from wicked_sorted.models import RuleAnswer
 from wicked_sorted.models import Stream
 from wicked_sorted.skills.hazard_check import trash_forbidden
@@ -34,22 +35,29 @@ def _not_sure(item: ItemIn, rules: Optional[RuleAnswer]) -> Card:
     )
 
 
-def _stream_for(item: ItemIn, rules: RuleAnswer, donation_accepted: bool) -> Stream:
+def _stream_for(item: ItemIn, rules: RuleAnswer, orgs: list[Place]) -> Stream:
     category = rules.category
-    if category.donatable and donation_accepted and _usable(item):
+    if category.donatable and orgs and _usable(item):
         return Stream.DONATE
     if category.stream == Stream.TRASH and trash_forbidden(category):
         return Stream.NOT_SURE
     return category.stream
 
 
-def _next_step(verdict: Stream, rules: RuleAnswer) -> str:
+def _join_names(places: list[Place]) -> str:
+    names = [p.name for p in places]
+    if len(names) == 1:
+        return names[0]
+    return ", ".join(names[:-1]) + " or " + names[-1]
+
+
+def _next_step(verdict: Stream, rules: RuleAnswer, orgs: list[Place]) -> str:
     category = rules.category
     if verdict == Stream.DONATE:
-        return "Donate it to a nearby organization that accepts it."
+        return f"Donate it to {_join_names(orgs)}."
     if verdict == Stream.RECYCLE:
-        bin_name = rules.recycling_bin or "your curbside recycling"
-        return f"Put it in {bin_name}. {category.prep}".strip()
+        bin_name = rules.recycling_bin or "curbside recycling bin"
+        return f"Put it in your {bin_name}. {category.prep}".strip()
     if verdict == Stream.SPECIAL_DROPOFF:
         where = "Book a bulky-item pickup or take it" if category.bulky else "Take it"
         return f"{where} to a special drop-off site. {category.prep}".strip()
@@ -77,14 +85,14 @@ def _reason(verdict: Stream, rules: RuleAnswer) -> str:
 def judge(
     item: ItemIn,
     rules: Optional[RuleAnswer],
-    donation_accepted: bool,
+    donation_orgs: list[Place],
     price_low: Optional[float] = None,
     sell_cutoff: float = DEFAULT_SELL_CUTOFF,
 ) -> Card:
     """Returns the result card for one item."""
     if rules is None:
         return _not_sure(item, rules)
-    verdict = _stream_for(item, rules, donation_accepted)
+    verdict = _stream_for(item, rules, donation_orgs)
     if verdict == Stream.NOT_SURE:
         return _not_sure(item, rules)
     category = rules.category
@@ -93,10 +101,11 @@ def judge(
         item=item.name,
         verdict=verdict,
         reason=_reason(verdict, rules),
-        next_step=_next_step(verdict, rules),
+        next_step=_next_step(verdict, rules, donation_orgs),
         rule_ids=[category.rule_id],
         safety_tip=category.safety_tip,
         question="Does it still work?" if needs_condition else "",
+        places=donation_orgs if verdict == Stream.DONATE else [],
         sell=_usable(item) and price_low is not None and price_low >= sell_cutoff,
         last_updated=rules.last_updated,
         link=rules.town_link,

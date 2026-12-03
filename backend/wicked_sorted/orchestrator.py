@@ -14,6 +14,7 @@ from wicked_sorted.agents.vision import VisionError
 from wicked_sorted.agents.vision import VisionItem
 from wicked_sorted.models import Card
 from wicked_sorted.models import ItemIn
+from wicked_sorted.skills import donation_list
 from wicked_sorted.skills import rules_pack
 
 
@@ -22,10 +23,10 @@ def sort_items(items: list[ItemIn], town: str, sell_cutoff: float) -> list[Card]
     cards = []
     for item in items:
         rules = rules_pack.lookup(item.name, town)
-        # Until the Donation finder lands, a donatable category counts as
-        # accepted by the approved organization list.
-        accepted = bool(rules and rules.category.donatable)
-        cards.append(judge(item, rules, accepted, sell_cutoff=sell_cutoff))
+        orgs = []
+        if rules and rules.category.donatable:
+            orgs = donation_list.orgs_for(rules.category.rule_id, town)
+        cards.append(judge(item, rules, orgs, sell_cutoff=sell_cutoff))
     return cards
 
 

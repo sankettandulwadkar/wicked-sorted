@@ -10,7 +10,12 @@
   "categories": {
     "aluminum_can": {
       "rule_id": "ma.recycle.aluminum_can",
-      "names": ["aluminum can", "soda can", "beer can", "seltzer can"],
+      "names": [
+        "aluminum can",
+        "soda can",
+        "beer can",
+        "seltzer can"
+      ],
       "stream": "recycle",
       "prep": "Empty and rinse.",
       "trash_banned": true,
@@ -18,7 +23,12 @@
     },
     "glass_bottle": {
       "rule_id": "ma.recycle.glass_bottle",
-      "names": ["glass bottle", "glass jar", "wine bottle", "beer bottle"],
+      "names": [
+        "glass bottle",
+        "glass jar",
+        "wine bottle",
+        "beer bottle"
+      ],
       "stream": "recycle",
       "prep": "Empty and rinse.",
       "trash_banned": true,
@@ -26,7 +36,12 @@
     },
     "plastic_bottle": {
       "rule_id": "ma.recycle.plastic_bottle",
-      "names": ["plastic bottle", "water bottle", "milk jug", "detergent bottle"],
+      "names": [
+        "plastic bottle",
+        "water bottle",
+        "milk jug",
+        "detergent bottle"
+      ],
       "stream": "recycle",
       "prep": "Empty and rinse.",
       "trash_banned": true,
@@ -34,7 +49,11 @@
     },
     "cardboard": {
       "rule_id": "ma.recycle.cardboard",
-      "names": ["cardboard", "cardboard box", "shipping box"],
+      "names": [
+        "cardboard",
+        "cardboard box",
+        "shipping box"
+      ],
       "stream": "recycle",
       "prep": "Flatten and keep dry.",
       "trash_banned": true,
@@ -42,29 +61,63 @@
     },
     "paper": {
       "rule_id": "ma.recycle.paper",
-      "names": ["paper", "newspaper", "magazine", "junk mail", "envelope"],
+      "names": [
+        "paper",
+        "newspaper",
+        "magazine",
+        "junk mail",
+        "envelope"
+      ],
       "stream": "recycle",
       "prep": "Keep dry.",
       "trash_banned": true,
       "source": "ma.src.recycle_smart"
     },
+    "paper_towel": {
+      "rule_id": "ma.trash.paper_towel",
+      "names": [
+        "paper napkin",
+        "napkin",
+        "paper towel",
+        "tissue",
+        "facial tissue"
+      ],
+      "stream": "trash",
+      "prep": "Used napkins, paper towels and tissues can't be recycled. Compost them if you can.",
+      "source": "ma.src.recycle_smart"
+    },
     "foam": {
       "rule_id": "ma.trash.foam",
-      "names": ["styrofoam", "foam cup", "foam container", "packing peanuts"],
+      "names": [
+        "styrofoam",
+        "foam cup",
+        "foam container",
+        "packing peanuts"
+      ],
       "stream": "trash",
       "prep": "Foam is not accepted in curbside recycling.",
       "source": "ma.src.recycle_smart"
     },
     "plastic_bag": {
       "rule_id": "ma.dropoff.plastic_bag",
-      "names": ["plastic bag", "grocery bag", "bubble wrap", "plastic film"],
+      "names": [
+        "plastic bag",
+        "grocery bag",
+        "bubble wrap",
+        "plastic film"
+      ],
       "stream": "special_dropoff",
       "prep": "Never put bags in the recycling cart. Return clean, dry bags to a store drop-off bin.",
       "source": "ma.src.recycle_smart"
     },
     "lithium_battery": {
       "rule_id": "ma.dropoff.lithium_battery",
-      "names": ["lithium battery", "rechargeable battery", "phone battery", "laptop battery"],
+      "names": [
+        "lithium battery",
+        "rechargeable battery",
+        "phone battery",
+        "laptop battery"
+      ],
       "stream": "special_dropoff",
       "hazardous": true,
       "safety_tip": "Tape the battery ends before you drop it off; damaged lithium batteries can start fires.",
@@ -72,7 +125,10 @@
     },
     "lead_acid_battery": {
       "rule_id": "ma.dropoff.lead_acid_battery",
-      "names": ["car battery", "lead acid battery"],
+      "names": [
+        "car battery",
+        "lead acid battery"
+      ],
       "stream": "special_dropoff",
       "hazardous": true,
       "trash_banned": true,
@@ -81,21 +137,44 @@
     },
     "crt_tv": {
       "rule_id": "ma.dropoff.crt",
-      "names": ["tube tv", "crt tv", "crt monitor", "old tv"],
+      "names": [
+        "tube tv",
+        "crt tv",
+        "crt monitor",
+        "old tv"
+      ],
       "stream": "special_dropoff",
       "trash_banned": true,
       "source": "ma.src.waste_bans"
     },
     "small_electronics": {
       "rule_id": "ma.dropoff.small_electronics",
-      "names": ["laptop", "phone", "tablet", "printer", "keyboard", "headphones", "toaster"],
+      "names": [
+        "laptop",
+        "phone",
+        "tablet",
+        "printer",
+        "keyboard",
+        "headphones",
+        "toaster"
+      ],
       "stream": "special_dropoff",
       "donatable": true,
       "source": "ma.src.beyond_the_bin"
     },
     "textiles": {
       "rule_id": "ma.dropoff.textiles",
-      "names": ["clothing", "clothes", "shirt", "jeans", "shoes", "towel", "bedding", "curtains", "jacket"],
+      "names": [
+        "clothing",
+        "clothes",
+        "shirt",
+        "jeans",
+        "shoes",
+        "towel",
+        "bedding",
+        "curtains",
+        "jacket"
+      ],
       "stream": "special_dropoff",
       "prep": "Worn or torn textiles still go to a textile drop-off bin, not the trash.",
       "trash_banned": true,
@@ -104,7 +183,10 @@
     },
     "mattress": {
       "rule_id": "ma.bulky.mattress",
-      "names": ["mattress", "box spring"],
+      "names": [
+        "mattress",
+        "box spring"
+      ],
       "stream": "special_dropoff",
       "trash_banned": true,
       "bulky": true,
@@ -112,7 +194,15 @@
     },
     "appliance": {
       "rule_id": "ma.bulky.white_goods",
-      "names": ["refrigerator", "fridge", "washing machine", "dryer", "dishwasher", "stove", "air conditioner"],
+      "names": [
+        "refrigerator",
+        "fridge",
+        "washing machine",
+        "dryer",
+        "dishwasher",
+        "stove",
+        "air conditioner"
+      ],
       "stream": "special_dropoff",
       "trash_banned": true,
       "bulky": true,
@@ -121,7 +211,11 @@
     },
     "chip_bag": {
       "rule_id": "ma.trash.chip_bag",
-      "names": ["chip bag", "candy wrapper", "snack wrapper"],
+      "names": [
+        "chip bag",
+        "candy wrapper",
+        "snack wrapper"
+      ],
       "stream": "trash",
       "source": "ma.src.recycle_smart"
     }
