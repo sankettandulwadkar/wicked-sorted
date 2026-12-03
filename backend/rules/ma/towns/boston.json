@@ -1,0 +1,41 @@
+{
+  "town": "boston",
+  "name": "Boston",
+  "version": "2026-12-03",
+  "last_updated": "2026-12-03",
+  "service": "curbside",
+  "recycling_bin": "blue recycling cart",
+  "recycle_instruction": "Put it loose in your blue recycling cart.",
+  "pickup": "Curbside, weekly, on the same day as trash. Put carts out after 5 p.m. the night before and by 6 a.m.",
+  "holiday_rule": "",
+  "trash_rule": "Use your own barrel with a lid (over 32 gallons needs a lifting bar) or heavy-duty bags. Put it out after 5 p.m. the night before and by 6 a.m.",
+  "bulky": {
+    "default": "Schedule a special-item pickup through 311 (call 311 or use the BOS:311 app). Up to 5 items per pickup and 10 a year.",
+    "ma.bulky.mattress": "Book a mattress pickup on boston.gov. Up to 10 a year; bag it if it's soiled."
+  },
+  "dropoff_sites": [
+    {
+      "name": "Boston Zero Waste Days",
+      "address": "",
+      "hours": "Check boston.gov for upcoming dates; arrive 8:30 a.m. to noon.",
+      "note": "Free for Boston residents with proof of address.",
+      "accepts": [
+        "ma.dropoff.small_electronics",
+        "ma.dropoff.crt",
+        "ma.dropoff.lithium_battery",
+        "ma.dropoff.lead_acid_battery",
+        "ma.dropoff.textiles"
+      ],
+      "website": "https://www.boston.gov/trash-and-recycling/zero-waste-boston/zero-waste-days"
+    }
+  ],
+  "links": {
+    "town": "https://www.boston.gov/departments/public-works/recycling-boston"
+  },
+  "sources": [
+    "https://www.boston.gov/departments/public-works/recycling-boston",
+    "https://www.boston.gov/trash-and-recycling/trash",
+    "https://www.boston.gov/trash-and-recycling/zero-waste-boston/zero-waste-days"
+  ],
+  "overrides": {}
+}

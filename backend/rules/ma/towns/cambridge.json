@@ -1,0 +1,40 @@
+{
+  "town": "cambridge",
+  "name": "Cambridge",
+  "version": "2026-12-03",
+  "last_updated": "2026-12-03",
+  "service": "curbside",
+  "recycling_bin": "blue recycling cart",
+  "recycle_instruction": "Put it loose in your blue recycling cart. Don't bag recyclables.",
+  "pickup": "Curbside, weekly. Put carts out after 6 p.m. the night before or by 7 a.m.",
+  "holiday_rule": "Collection is one day behind schedule after a holiday.",
+  "trash_rule": "Put it out after 6 p.m. the night before or by 7 a.m. on collection day.",
+  "bulky": {
+    "default": "Apply for a city large-item permit (fee) online or at 147 Hampshire St. Most pickups are Wednesdays or Thursdays.",
+    "ma.bulky.mattress": "Book a mattress pickup with UTEC ($45 per mattress or box spring)."
+  },
+  "dropoff_sites": [
+    {
+      "name": "Cambridge Recycling Center",
+      "address": "147 Hampshire St, Cambridge, MA 02139",
+      "hours": "Tue and Thu 4–7:30 p.m., Sat 9 a.m.–4 p.m.",
+      "note": "Cambridge residents. Small electronics, batteries, bulbs and more.",
+      "accepts": [
+        "ma.dropoff.small_electronics",
+        "ma.dropoff.lithium_battery"
+      ],
+      "website": "https://www.cambridgema.gov/services/recyclingcenter"
+    }
+  ],
+  "links": {
+    "town": "https://www.cambridgema.gov/services/recycling"
+  },
+  "sources": [
+    "https://www.cambridgema.gov/Services/curbsidecollections",
+    "https://www.cambridgema.gov/services/recycling",
+    "https://www.cambridgema.gov/services/recyclingcenter",
+    "https://www.cambridgema.gov/Services/furnitureappliancelargeitemdisposal",
+    "https://www.cambridgema.gov/Services/mattressrecycling"
+  ],
+  "overrides": {}
+}

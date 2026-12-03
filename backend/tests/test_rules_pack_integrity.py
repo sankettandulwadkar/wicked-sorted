@@ -33,3 +33,14 @@ def test_every_source_is_listed():
     sources = rules_pack.load_state_pack()["sources"]
     for category in _categories():
         assert category.source in sources, category.rule_id
+
+
+def test_every_town_site_accepts_known_rule_ids():
+    rule_ids = {c.rule_id for c in _categories()}
+    for town in ["boston", "cambridge", "milton", "somerville", "weston"]:
+        overlay = rules_pack.load_town_overlay(town)
+        assert overlay is not None, town
+        for site in overlay["dropoff_sites"]:
+            assert set(site["accepts"]) <= rule_ids, (town, site["name"])
+        for key in overlay["bulky"]:
+            assert key == "default" or key in rule_ids, (town, key)

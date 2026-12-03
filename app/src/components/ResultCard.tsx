@@ -25,7 +25,20 @@ export function ResultCard({ card, onAnswer }: Props) {
               <a href={place.website} target="_blank" rel="noreferrer">
                 {place.name}
               </a>
-              {place.note && <span> · {place.note}</span>}
+              {place.address && <p className="address">{place.address}</p>}
+              {place.hours && <p className="hours">{place.hours}</p>}
+              {place.note && <p className="place-note">{place.note}</p>}
+              {place.directions_url && (
+                <a
+                  className="button"
+                  href={place.directions_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Directions to ${place.name}`}
+                >
+                  Directions
+                </a>
+              )}
             </li>
           ))}
         </ul>

@@ -10,5 +10,12 @@
     "town": "https://www.somervillema.gov/trash",
     "waste_wizard": "https://www.somervillema.gov/wastewizard"
   },
-  "overrides": {}
+  "overrides": {},
+  "service": "curbside",
+  "recycle_instruction": "Put it in your Zero-Sort recycling cart.",
+  "dropoff_sites": [],
+  "bulky": {},
+  "sources": [
+    "https://www.somervillema.gov/trash"
+  ]
 }

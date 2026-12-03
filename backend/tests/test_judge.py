@@ -70,6 +70,7 @@ def test_hazardous_item_carries_safety_tip():
 def test_bulky_item_mentions_pickup():
     card = judge(ItemIn(name="mattress"), _rules("mattress"), donation_orgs=[])
     assert "bulky-item pickup" in card.next_step
+    assert card.link == "https://www.somervillema.gov/trash"
 
 
 def test_trash_allowed_item():
@@ -118,3 +119,58 @@ def test_used_paper_napkin_is_trash_not_recycling():
     card = judge(ItemIn(name="paper napkin"), _rules("paper napkin"), donation_orgs=[])
     assert card.verdict == Stream.TRASH
     assert "can't be recycled" in card.next_step
+
+
+def _card(name, town, condition=None):
+    from wicked_sorted import orchestrator
+
+    item = ItemIn(name=name, condition=condition)
+    return orchestrator.sort_items([item], town, 20.0)[0]
+
+
+def test_milton_appliance_uses_large_item_sticker():
+    card = _card("refrigerator", "Milton", Condition.BROKEN)
+    assert card.verdict == Stream.SPECIAL_DROPOFF
+    assert "$35 large-item sticker" in card.next_step
+    assert card.places[0].name == "Milton Recycling Center"
+
+
+def test_cambridge_battery_goes_to_recycling_center_with_directions():
+    card = _card("phone battery", "Cambridge")
+    assert card.next_step.startswith("Take it to Cambridge Recycling Center.")
+    place = card.places[0]
+    assert place.hours.startswith("Tue and Thu")
+    assert place.directions_url == (
+        "https://www.google.com/maps/dir/?api=1&destination="
+        "147+Hampshire+St%2C+Cambridge%2C+MA+02139"
+    )
+
+
+def test_weston_recycling_goes_to_transfer_station():
+    card = _card("soda can", "Weston")
+    assert card.verdict == Stream.RECYCLE
+    assert "Weston Transfer Station" in card.next_step
+
+
+def test_weston_trash_names_payt_bags():
+    card = _card("chip bag", "Weston")
+    assert card.verdict == Stream.TRASH
+    assert "pay-as-you-throw bags" in card.next_step
+
+
+def test_boston_mattress_booking():
+    card = _card("mattress", "Boston")
+    assert "Book a mattress pickup on boston.gov" in card.next_step
+
+
+def test_no_site_points_to_beyond_the_bin():
+    card = _card("car battery", "Somerville")
+    assert "Beyond the Bin" in card.next_step
+    assert card.link == rules_pack.statewide_dropoff_link()
+    assert card.places == []
+
+
+def test_site_without_address_has_no_directions():
+    card = _card("old laptop", "Boston", Condition.BROKEN)
+    assert card.places[0].name == "Boston Zero Waste Days"
+    assert card.places[0].directions_url == ""

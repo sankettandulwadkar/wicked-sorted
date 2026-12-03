@@ -19,7 +19,22 @@ const RESULT: SortResponse = {
       question: 'Does it still work?',
       sell: false,
       places: [
-        { name: 'Second Chances', note: 'Bins, open 24/7.', website: 'https://x.org' },
+        {
+          name: 'Second Chances',
+          note: 'Bins, open 24/7.',
+          website: 'https://x.org',
+          address: '1 Main St, Somerville, MA',
+          hours: 'Open 24/7',
+          directions_url: 'https://www.google.com/maps/dir/?api=1&destination=1+Main+St',
+        },
+        {
+          name: 'Bin Without Address',
+          note: '',
+          website: 'https://y.org',
+          address: '',
+          hours: '',
+          directions_url: '',
+        },
       ],
       last_updated: '2026-12-01',
       link: 'https://town.example',
@@ -43,6 +58,16 @@ test('picks a town, types an item, and shows the card', async () => {
   expect(sortTyped).toHaveBeenCalledWith('Somerville', ['jacket']);
   expect(screen.getByRole('article', { name: 'jacket: Donate' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Second Chances' })).toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: 'Directions to Second Chances' }),
+  ).toHaveAttribute(
+    'href',
+    'https://www.google.com/maps/dir/?api=1&destination=1+Main+St',
+  );
+  expect(screen.getByText('Open 24/7')).toBeInTheDocument();
+  expect(
+    screen.queryByRole('link', { name: 'Directions to Bin Without Address' }),
+  ).toBeNull();
   expect(screen.getByText('Safety: Keep it dry.')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: '← Scan again' }));
   expect(screen.getByText('What are you getting rid of?')).toBeInTheDocument();

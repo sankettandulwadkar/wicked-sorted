@@ -127,3 +127,28 @@ form {
   padding: 0.6rem;
   border-radius: 4px;
 }
+
+.places {
+  list-style: none;
+  padding: 0;
+}
+
+.places li {
+  border-top: 1px solid #e4dccb;
+  padding: 0.5rem 0;
+}
+
+.places p {
+  margin: 0.2rem 0;
+}
+
+.hours,
+.address,
+.place-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+a.button {
+  text-decoration: none;
+}

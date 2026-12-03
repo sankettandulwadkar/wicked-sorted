@@ -6,6 +6,9 @@ export interface Place {
   name: string;
   note: string;
   website: string;
+  address: string;
+  hours: string;
+  directions_url: string;
 }
 
 export interface Card {

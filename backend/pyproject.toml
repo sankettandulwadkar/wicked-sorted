@@ -21,6 +21,9 @@ plugins = ["pydantic.mypy"]
 [tool.pylint.main]
 load-plugins = []
 
+[tool.pylint.design]
+max-args = 6
+
 [tool.pylint.format]
 max-line-length = 88
 max-module-lines = 500
