@@ -1,0 +1,28 @@
+/** Shapes returned by the /v1 API (see backend/wicked_sorted/models.py). */
+
+export type Verdict = 'donate' | 'recycle' | 'special_dropoff' | 'trash' | 'not_sure';
+
+export interface Place {
+  name: string;
+  note: string;
+  website: string;
+}
+
+export interface Card {
+  item: string;
+  verdict: Verdict;
+  reason: string;
+  next_step: string;
+  rule_ids: string[];
+  safety_tip: string;
+  question: string;
+  sell: boolean;
+  places: Place[];
+  last_updated: string;
+  link: string;
+}
+
+export interface SortResponse {
+  town_covered: boolean;
+  cards: Card[];
+}

@@ -1,0 +1,55 @@
+import type { Condition } from '../api/client';
+import type { Card } from '../api/types';
+import { VERDICT_LABELS } from '../lib/verdict';
+
+interface Props {
+  card: Card;
+  onAnswer: (condition: Condition) => void;
+}
+
+export function ResultCard({ card, onAnswer }: Props) {
+  const label = VERDICT_LABELS[card.verdict];
+  return (
+    <article
+      className={`card verdict-${card.verdict}`}
+      aria-label={`${card.item}: ${label}`}
+    >
+      <p className="label">{label}</p>
+      <h2>{card.item}</h2>
+      <p>{card.reason}</p>
+      <p className="next-step">{card.next_step}</p>
+      {card.places.length > 0 && (
+        <ul className="places">
+          {card.places.map((place) => (
+            <li key={place.name}>
+              <a href={place.website} target="_blank" rel="noreferrer">
+                {place.name}
+              </a>
+              {place.note && <span> · {place.note}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {card.safety_tip && <p className="tip">Safety: {card.safety_tip}</p>}
+      {card.question && (
+        <div className="question">
+          <p>{card.question}</p>
+          <button type="button" onClick={() => onAnswer('works')}>
+            Yes
+          </button>
+          <button type="button" onClick={() => onAnswer('broken')}>
+            No
+          </button>
+        </div>
+      )}
+      <p className="meta">
+        {card.last_updated && <span>Updated {card.last_updated}</span>}
+        {card.link && (
+          <a href={card.link} target="_blank" rel="noreferrer">
+            Town info
+          </a>
+        )}
+      </p>
+    </article>
+  );
+}

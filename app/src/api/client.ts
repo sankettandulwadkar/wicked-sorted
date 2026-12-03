@@ -1,0 +1,63 @@
+import type { SortResponse } from './types';
+
+export class ApiError extends Error {}
+
+const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';
+
+async function readResponse(response: Response): Promise<SortResponse> {
+  if (response.ok) {
+    return (await response.json()) as SortResponse;
+  }
+  let message = FALLBACK_MESSAGE;
+  try {
+    const body = (await response.json()) as { detail?: unknown };
+    if (typeof body.detail === 'string') {
+      message = body.detail;
+    }
+  } catch {
+    // Keep the fallback message.
+  }
+  throw new ApiError(message);
+}
+
+async function send(path: string, init: RequestInit): Promise<SortResponse> {
+  let response: Response;
+  try {
+    response = await fetch(path, init);
+  } catch {
+    throw new ApiError("You're offline. Try again when you have a connection.");
+  }
+  return readResponse(response);
+}
+
+export type Condition = 'works' | 'worn' | 'broken';
+
+export interface ItemIn {
+  name: string;
+  condition?: Condition;
+}
+
+/** Sorts named items (typed, or answered "Does it still work?") for a town. */
+export function sortItems(town: string, items: ItemIn[]): Promise<SortResponse> {
+  return send('/v1/sort', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ town, items }),
+  });
+}
+
+/** Sorts typed item names for a town. */
+export function sortTyped(town: string, names: string[]): Promise<SortResponse> {
+  return sortItems(
+    town,
+    names.map((name) => ({ name })),
+  );
+}
+
+/** Sorts the items in a photo for a town. */
+export function sortPhoto(town: string, photo: Blob): Promise<SortResponse> {
+  const form = new FormData();
+  form.append('photo', photo, 'scan.jpg');
+  form.append('town', town);
+  return send('/v1/sort/photo', { method: 'POST', body: form });
+}
