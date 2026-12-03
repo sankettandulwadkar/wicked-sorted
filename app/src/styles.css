@@ -1,0 +1,129 @@
+/* Coastal New England: serif names, cream cards with a colored verdict stripe,
+   small-caps labels, square-ish corners (spec section 4). */
+:root {
+  --blue: #1e73be;
+  --donate: #2c4a85;
+  --dropoff: #bd3039;
+  --recycle: #d99a00;
+  --cream: #fbf6ea;
+  --ink: #1d232a;
+  --muted: #5b6470;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: #f1ede3;
+}
+
+body {
+  margin: 0;
+}
+
+.app-header {
+  background: var(--blue);
+  color: #fff;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.4rem;
+  padding: 0.9rem 1rem;
+}
+
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1,
+h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+button,
+.button {
+  display: inline-block;
+  border: 1px solid var(--blue);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--blue);
+  font: inherit;
+  padding: 0.6rem 1rem;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+  cursor: pointer;
+}
+
+.button.primary {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.link {
+  border: none;
+  background: none;
+  padding: 0;
+  text-decoration: underline;
+}
+
+input:not([type='file']) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.6rem;
+  margin: 0.4rem 0;
+  border: 1px solid #b9b2a3;
+  border-radius: 4px;
+}
+
+form {
+  margin-top: 1.5rem;
+}
+
+.card {
+  background: var(--cream);
+  border-left: 8px solid var(--muted);
+  border-radius: 4px;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0;
+}
+
+.card h2 {
+  margin: 0.2rem 0;
+}
+
+.label {
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  margin: 0;
+}
+
+.verdict-donate {
+  border-left-color: var(--donate);
+}
+.verdict-recycle {
+  border-left-color: var(--recycle);
+}
+.verdict-special_dropoff {
+  border-left-color: var(--dropoff);
+}
+
+.next-step {
+  font-weight: 600;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+  display: flex;
+  gap: 1rem;
+}
+
+.notice,
+[role='alert'] {
+  background: #fff3cd;
+  padding: 0.6rem;
+  border-radius: 4px;
+}

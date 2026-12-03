@@ -224,3 +224,6 @@ __marimo__/
 
 # macOS
 .DS_Store
+
+# The Python template above ignores lib/; the app keeps code there.
+!app/src/lib/
