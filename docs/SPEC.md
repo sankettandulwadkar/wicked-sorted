@@ -6,7 +6,7 @@ This tab is the single source of truth for building Wicked Sorted. Where it diff
 
 Wicked Sorted is a phone app for Massachusetts residents. You photograph an item, or a whole pile, or type an item's name, and the app tells you what to do with it, based on Massachusetts and local town rules.
 
-**Order of answers:** Donate first, then Recycle (curbside) or Special drop-off, then Trash only when allowed. Selling is always shown as a secondary option for usable items whose estimated price is at or above the user's cutoff (default $20, user-adjustable).
+**Order of answers:** Donate first, then Recycle (curbside) or Special drop-off, then Trash only when allowed. Selling is only ever a quiet secondary option for usable items whose estimated price is at or above the user's cutoff (default $20, user-adjustable): a small link below the donate and recycle steps, never highlighted and never worded as a push to sell.
 
 **Pilot towns:** Boston, Somerville, Cambridge and Milton (curbside pickup), and Weston (transfer station with annual permit and pay-as-you-throw bags). Other Massachusetts towns get the statewide answer with a note that local details aren't covered yet. Outside Massachusetts the app shows "Not available here yet". Other New England states come later, each as its own state rules pack.
 

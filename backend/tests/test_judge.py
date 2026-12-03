@@ -56,7 +56,12 @@ def test_broken_textiles_go_to_dropoff_not_trash():
 def test_unknown_condition_asks_question():
     card = judge(ItemIn(name="laptop"), _rules("laptop"), donation_orgs=ORGS)
     assert card.verdict == Stream.SPECIAL_DROPOFF
-    assert card.question == "Does it still work?"
+    assert card.question == "Does the laptop still work?"
+
+
+def test_textiles_question_asks_about_shape():
+    card = judge(ItemIn(name="towel"), _rules("towel"), donation_orgs=ORGS)
+    assert card.question == "Is the towel still in good shape?"
 
 
 def test_hazardous_item_carries_safety_tip():

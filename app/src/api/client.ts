@@ -39,7 +39,7 @@ export interface ItemIn {
   clean?: boolean;
 }
 
-/** Sorts named items (typed, or answered "Does it still work?") for a town. */
+/** Sorts named items (typed, or answered "Does the item still work?") for a town. */
 export function sortItems(town: string, items: ItemIn[]): Promise<SortResponse> {
   return send('/v1/sort', {
     method: 'POST',

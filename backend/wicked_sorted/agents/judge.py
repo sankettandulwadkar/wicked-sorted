@@ -21,8 +21,17 @@ DEFAULT_SELL_CUTOFF = 20.0
 NOT_COVERED_NOTE = " Local details for your town aren't covered yet."
 
 
+TEXTILES = "ma.dropoff.textiles"
+
+
 def _usable(item: ItemIn) -> bool:
     return item.condition in (Condition.WORKS, Condition.WORN)
+
+
+def _condition_question(item: ItemIn, category_id: str) -> str:
+    if category_id == TEXTILES:
+        return f"Is the {item.name} still in good shape?"
+    return f"Does the {item.name} still work?"
 
 
 def _not_sure(item: ItemIn, rules: Optional[RuleAnswer]) -> Card:
@@ -149,7 +158,9 @@ def judge(
         next_step=_next_step(item, verdict, rules, places),
         rule_ids=[category.rule_id],
         safety_tip=category.safety_tip,
-        question="Does it still work?" if needs_condition else "",
+        question=(
+            _condition_question(item, category.rule_id) if needs_condition else ""
+        ),
         places=places,
         sell=_usable(item) and price_low is not None and price_low >= sell_cutoff,
         last_updated=rules.last_updated,

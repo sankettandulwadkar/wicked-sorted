@@ -16,7 +16,7 @@ const RESULT: SortResponse = {
       next_step: 'Donate it to Second Chances.',
       rule_ids: ['ma.dropoff.textiles'],
       safety_tip: 'Keep it dry.',
-      question: 'Does it still work?',
+      question: 'Does the jacket still work?',
       sell: false,
       places: [
         {
