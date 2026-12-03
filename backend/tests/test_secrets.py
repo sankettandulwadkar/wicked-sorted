@@ -52,10 +52,16 @@ def test_web_app_is_served_after_api(tmp_path):
     from wicked_sorted.api import app as app_module
 
     (tmp_path / "index.html").write_text("<h1>Wicked Sorted</h1>")
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "app-1a2b.js").write_text("console.log(1)")
     app_module.mount_web(str(tmp_path))
     try:
         client = TestClient(app_module.app)
-        assert "Wicked Sorted" in client.get("/").text
+        page = client.get("/")
+        assert "Wicked Sorted" in page.text
+        assert page.headers["cache-control"] == "no-cache"
+        asset = client.get("/assets/app-1a2b.js")
+        assert "immutable" in asset.headers["cache-control"]
         assert client.get("/v1/health").json() == {"status": "ok"}
     finally:
         app_module.app.router.routes.pop()

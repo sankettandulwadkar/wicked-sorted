@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 import os
-from typing import Annotated, Optional
+from typing import Annotated, Any, Optional
 
 import anthropic
 from fastapi import Depends
@@ -11,6 +11,7 @@ from fastapi import File
 from fastapi import Form
 from fastapi import HTTPException
 from fastapi import UploadFile
+from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from pydantic import Field
@@ -134,9 +135,22 @@ async def sort_photo(
     return SortResponse(town_covered=_covered(town), cards=cards)
 
 
+class WebFiles(StaticFiles):
+    """Static files where the page is always re-checked but hashed assets cache."""
+
+    async def get_response(self, path: str, scope: Any) -> Response:
+        response = await super().get_response(path, scope)
+        if path.startswith("assets/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def mount_web(directory: str) -> None:
     """Serves the built web app from this API (used until CloudFront is available).
 
-    Mounted last, so the /v1 routes above take priority.
+    Mounted last, so the /v1 routes above take priority. index.html is never
+    cached, so phones pick up a new version on the next visit.
     """
-    app.mount("/", StaticFiles(directory=directory, html=True), name="web")
+    app.mount("/", WebFiles(directory=directory, html=True), name="web")
