@@ -9,7 +9,9 @@ from fastapi import Depends
 from fastapi import FastAPI
 from fastapi import File
 from fastapi import Form
+from fastapi import Header
 from fastapi import HTTPException
+from fastapi import Request
 from fastapi import UploadFile
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
@@ -28,6 +30,7 @@ from wicked_sorted.models import FoundItem
 from wicked_sorted.models import ItemIn
 from wicked_sorted.skills import match_memory
 from wicked_sorted.skills import rules_pack
+from wicked_sorted.skills import usage_limits
 
 MAX_ITEMS = 20
 
@@ -40,6 +43,9 @@ class SortRequest(BaseModel):
     town: str = Field(min_length=1, max_length=60)
     items: list[ItemIn] = Field(min_length=1, max_length=MAX_ITEMS)
     sell_cutoff: float = Field(default=DEFAULT_SELL_CUTOFF, ge=0)
+    typed: bool = Field(
+        default=False, description="A new typed search, which counts toward the limit"
+    )
 
 
 class SortResponse(BaseModel):
@@ -101,12 +107,42 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+class Caller(BaseModel):
+    """Who is asking, as far as limits go: the app's random ID and the network."""
+
+    install_id: str = ""
+    network: str = ""
+
+
+def caller(
+    request: Request,
+    x_install_id: Annotated[str, Header(max_length=64)] = "",
+) -> Caller:
+    """Reads the app's random install ID and the caller's network address."""
+    network = request.client.host if request.client else ""
+    return Caller(install_id=x_install_id, network=network)
+
+
+def _limit(message: Optional[str]) -> None:
+    if message:
+        raise HTTPException(429, message)
+
+
+def scan_limit(who: Annotated[Caller, Depends(caller)]) -> None:
+    """Counts one photo scan; 429 at the daily limit."""
+    _limit(usage_limits.check("scan", who.install_id, who.network))
+
+
 @app.post("/v1/sort")
 def sort_items(
     request: SortRequest,
     matcher: Annotated[Optional[Matcher], Depends(item_matcher)],
+    who: Annotated[Caller, Depends(caller)],
 ) -> SortResponse:
     """Returns a verdict card for each named (typed) item."""
+    _limit(usage_limits.check_sort_call(who.network))
+    if request.typed:
+        _limit(usage_limits.check("search", who.install_id, who.network))
     cards = orchestrator.sort_items(
         request.items, request.town, request.sell_cutoff, matcher
     )
@@ -114,12 +150,19 @@ def sort_items(
 
 
 @app.post("/v1/match/feedback", status_code=204)
-def match_feedback(feedback: MatchFeedback) -> None:
-    """Teaches the matcher: confirmed matches gain confidence, rejected ones lose it."""
+def match_feedback(
+    feedback: MatchFeedback, who: Annotated[Caller, Depends(caller)]
+) -> None:
+    """Teaches the matcher: confirmed matches gain confidence, rejected ones lose it.
+
+    Each phone gets one vote per word, ever, so no one can teach a wrong match.
+    """
     if rules_pack.find_category(feedback.name) is None:
         raise HTTPException(422, "Unknown item name.")
     if rules_pack.lookup(feedback.text, "") is not None:
         return  # The rules already know this word; nothing to learn.
+    if not usage_limits.first_vote(who.install_id, match_memory.key(feedback.text)):
+        return  # This phone already voted on this word.
     match_memory.record(feedback.text, feedback.name, feedback.correct)
 
 
@@ -149,7 +192,7 @@ def _retake() -> HTTPException:
     return HTTPException(502, "We couldn't read that photo. Please retake it.")
 
 
-@app.post("/v1/identify")
+@app.post("/v1/identify", dependencies=[Depends(scan_limit)])
 async def identify(
     photo: Annotated[UploadFile, File()],
     client: Annotated[anthropic.AsyncAnthropic, Depends(vision_client)],
@@ -163,7 +206,7 @@ async def identify(
     return IdentifyResponse(items=items)
 
 
-@app.post("/v1/sort/photo")
+@app.post("/v1/sort/photo", dependencies=[Depends(scan_limit)])
 async def sort_photo(
     photo: Annotated[UploadFile, File()],
     town: Annotated[str, Form(min_length=1, max_length=60)],

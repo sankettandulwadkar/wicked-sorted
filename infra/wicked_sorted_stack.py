@@ -79,6 +79,18 @@ class WickedSortedStack(cdk.Stack):
             billing=dynamodb.Billing.on_demand(),
             removal_policy=cdk.RemovalPolicy.RETAIN,
         )
+        # Daily usage counters (hashed phone ID or network, expire via TTL) and
+        # one-vote-per-phone-per-word claims (a hash of phone ID and word).
+        usage = dynamodb.TableV2(
+            self,
+            "UsageLimits",
+            partition_key=dynamodb.Attribute(
+                name="pk", type=dynamodb.AttributeType.STRING
+            ),
+            time_to_live_attribute="expires",
+            billing=dynamodb.Billing.on_demand(),
+            removal_policy=cdk.RemovalPolicy.RETAIN,
+        )
         function = lambda_.Function(
             self,
             "ApiFunction",
@@ -93,11 +105,13 @@ class WickedSortedStack(cdk.Stack):
                 "WS_SECRET_ID": f"wicked-sorted/{stage}",
                 "WS_SECRET_REGION": SECRET_REGION,
                 "WS_MATCH_TABLE": matches.table_name,
+                "WS_USAGE_TABLE": usage.table_name,
                 **({"WS_WEB_DIR": "web"} if serve_web else {}),
             },
         )
         secret.grant_read(function)
         matches.grant_read_write_data(function)
+        usage.grant_read_write_data(function)
         api = apigw.HttpApi(self, "Api", create_default_stage=False)
         apigw.HttpStage(
             self,

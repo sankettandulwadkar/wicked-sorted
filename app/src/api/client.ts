@@ -20,10 +20,31 @@ async function readResponse<T>(response: Response): Promise<T> {
   throw new ApiError(message);
 }
 
+const INSTALL_ID_KEY = 'wicked-sorted.install-id';
+
+/**
+ * A random ID made on first launch and kept on the phone. The server only keeps
+ * a hash of it, for daily limits and one vote per word. It names no one.
+ */
+export function installId(): string {
+  let id = localStorage.getItem(INSTALL_ID_KEY);
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem(INSTALL_ID_KEY, id);
+  }
+  return id;
+}
+
+function withId(init: RequestInit): RequestInit {
+  const headers = new Headers(init.headers);
+  headers.set('X-Install-Id', installId());
+  return { ...init, headers };
+}
+
 async function send<T = SortResponse>(path: string, init: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(path, init);
+    response = await fetch(path, withId(init));
   } catch {
     throw new ApiError("You're offline. Try again when you have a connection.");
   }
@@ -40,11 +61,15 @@ export interface ItemIn {
 }
 
 /** Sorts named items (typed, or answered "Does the item still work?") for a town. */
-export function sortItems(town: string, items: ItemIn[]): Promise<SortResponse> {
+export function sortItems(
+  town: string,
+  items: ItemIn[],
+  typed = false,
+): Promise<SortResponse> {
   return send('/v1/sort', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ town, items }),
+    body: JSON.stringify({ town, items, typed }),
   });
 }
 
@@ -53,6 +78,7 @@ export function sortTyped(town: string, names: string[]): Promise<SortResponse> 
   return sortItems(
     town,
     names.map((name) => ({ name })),
+    true,
   );
 }
 
@@ -71,31 +97,37 @@ export function identifyPhoto(photo: Blob): Promise<IdentifyResponse> {
   return send<IdentifyResponse>('/v1/identify', { method: 'POST', body: form });
 }
 
-/** Teaches the matcher whether a typed word was read right. Never throws. */
 /** Tells us an item was read right but has no rule yet. Never throws. */
 export async function reportMissing(text: string): Promise<void> {
   try {
-    await fetch('/v1/match/missing', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
-    });
+    await fetch(
+      '/v1/match/missing',
+      withId({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      }),
+    );
   } catch {
     // Best effort; the card already says we're not sure.
   }
 }
 
+/** Teaches the matcher whether a typed word was read right. Never throws. */
 export async function sendMatchFeedback(
   text: string,
   name: string,
   correct: boolean,
 ): Promise<void> {
   try {
-    await fetch('/v1/match/feedback', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, name, correct }),
-    });
+    await fetch(
+      '/v1/match/feedback',
+      withId({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, name, correct }),
+      }),
+    );
   } catch {
     // Feedback is best effort; the card already shows the answer.
   }

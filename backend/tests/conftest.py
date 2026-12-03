@@ -2,6 +2,7 @@ import pytest
 
 from wicked_sorted.skills import match_memory
 from wicked_sorted.skills import place_hours
+from wicked_sorted.skills import usage_limits
 
 
 @pytest.fixture(autouse=True)
@@ -29,3 +30,12 @@ def fresh_match_memory(monkeypatch):
     match_memory.use_store(match_memory.MemoryStore())
     yield
     match_memory.use_store(None)
+
+
+@pytest.fixture(autouse=True)
+def fresh_usage_limits(monkeypatch):
+    """Every test starts with fresh, in-memory usage counters."""
+    monkeypatch.delenv(usage_limits.TABLE_VAR, raising=False)
+    usage_limits.use_store(usage_limits.MemoryCounters())
+    yield
+    usage_limits.use_store(None)

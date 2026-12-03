@@ -26,7 +26,35 @@ test('typed items are posted as JSON', async () => {
   expect(JSON.parse(init.body as string)).toEqual({
     town: 'Somerville',
     items: [{ name: 'cardboard' }],
+    typed: true,
   });
+});
+
+test('every request carries the same random install ID', async () => {
+  localStorage.clear();
+  const fetch = mockFetch(async () => new Response(JSON.stringify(ok)));
+  await sortTyped('Somerville', ['cardboard']);
+  await sortTyped('Somerville', ['paper']);
+  const ids = fetch.mock.calls.map((call) =>
+    new Headers((call as unknown as [string, RequestInit])[1].headers).get(
+      'X-Install-Id',
+    ),
+  );
+  expect(ids[0]).toMatch(/^[0-9a-f-]{36}$/);
+  expect(ids[1]).toBe(ids[0]);
+});
+
+test('a daily limit shows the server message', async () => {
+  mockFetch(
+    async () =>
+      new Response(
+        JSON.stringify({ detail: "You've used today's 30 searches. More tomorrow." }),
+        {
+          status: 429,
+        },
+      ),
+  );
+  await expect(sortTyped('Somerville', ['paper'])).rejects.toThrow('30 searches');
 });
 
 test('photo is posted as a form', async () => {
