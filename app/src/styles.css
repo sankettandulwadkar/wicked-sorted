@@ -152,3 +152,51 @@ form {
 a.button {
   text-decoration: none;
 }
+
+.confirm-list {
+  list-style: none;
+  padding: 0;
+}
+
+.confirm-list li {
+  border-top: 1px solid #e4dccb;
+  padding: 0.6rem 0;
+}
+
+.confirm-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.confirm-row input {
+  flex: 1;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.chip {
+  border: 1px solid #b9ad94;
+  border-radius: 999px;
+  background: transparent;
+  padding: 0.3rem 0.8rem;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.chip[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
+.hint {
+  color: var(--muted);
+}

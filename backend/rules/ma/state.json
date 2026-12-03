@@ -5,7 +5,8 @@
   "sources": {
     "ma.src.waste_bans": "https://www.mass.gov/guides/massdep-waste-disposal-bans",
     "ma.src.recycle_smart": "https://recyclesmartma.org/",
-    "ma.src.beyond_the_bin": "https://www.mass.gov/guides/beyond-the-bin-recycling-directory"
+    "ma.src.beyond_the_bin": "https://www.mass.gov/guides/beyond-the-bin-recycling-directory",
+    "ma.src.smart_recycling_guide": "https://recyclesmartma.org/smart-recycling-guide/"
   },
   "categories": {
     "aluminum_can": {
@@ -19,7 +20,8 @@
       "stream": "recycle",
       "prep": "Empty and rinse.",
       "trash_banned": true,
-      "source": "ma.src.recycle_smart"
+      "source": "ma.src.recycle_smart",
+      "when_greasy": "rinse"
     },
     "glass_bottle": {
       "rule_id": "ma.recycle.glass_bottle",
@@ -32,7 +34,8 @@
       "stream": "recycle",
       "prep": "Empty and rinse.",
       "trash_banned": true,
-      "source": "ma.src.recycle_smart"
+      "source": "ma.src.recycle_smart",
+      "when_greasy": "rinse"
     },
     "plastic_bottle": {
       "rule_id": "ma.recycle.plastic_bottle",
@@ -45,7 +48,8 @@
       "stream": "recycle",
       "prep": "Empty and rinse.",
       "trash_banned": true,
-      "source": "ma.src.recycle_smart"
+      "source": "ma.src.recycle_smart",
+      "when_greasy": "rinse"
     },
     "cardboard": {
       "rule_id": "ma.recycle.cardboard",
@@ -57,7 +61,8 @@
       "stream": "recycle",
       "prep": "Flatten and keep dry.",
       "trash_banned": true,
-      "source": "ma.src.recycle_smart"
+      "source": "ma.src.recycle_smart",
+      "when_greasy": "trash"
     },
     "paper": {
       "rule_id": "ma.recycle.paper",

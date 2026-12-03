@@ -29,3 +29,14 @@ export interface SortResponse {
   town_covered: boolean;
   cards: Card[];
 }
+
+/** An item from a photo, shown on the Confirm items screen. */
+export interface FoundItem {
+  name: string;
+  condition: 'works' | 'worn' | 'broken' | null;
+  food_packaging: boolean;
+}
+
+export interface IdentifyResponse {
+  items: FoundItem[];
+}
