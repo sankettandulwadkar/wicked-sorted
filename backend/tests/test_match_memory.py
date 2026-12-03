@@ -9,13 +9,16 @@ class FakeTable:
         item = self.items.get(Key["text"])
         return {"Item": dict(item)} if item else {}
 
-    def update_item(
-        self, Key, UpdateExpression, ExpressionAttributeNames, **_
-    ):  # noqa: N803
-        assert UpdateExpression == "ADD #counter :one"
+    def update_item(  # noqa: N803 - boto3 argument names
+        self, Key, UpdateExpression, ExpressionAttributeNames, ExpressionAttributeValues
+    ):
         item = self.items.setdefault(Key["text"], {"text": Key["text"]})
-        counter = ExpressionAttributeNames["#counter"]
-        item[counter] = item.get(counter, 0) + 1
+        names = ExpressionAttributeNames
+        if UpdateExpression == "ADD #counter :one":
+            item[names["#counter"]] = item.get(names["#counter"], 0) + 1
+        else:
+            assert UpdateExpression == "SET #ai = if_not_exists(#ai, :confidence)"
+            item.setdefault(names["#ai"], ExpressionAttributeValues[":confidence"])
 
 
 def test_dynamo_store_counts_votes():
@@ -24,8 +27,10 @@ def test_dynamo_store_counts_votes():
     store.vote("hoodie", "clothes", True)
     store.vote("hoodie", "clothes", True)
     store.vote("hoodie", "shirt", False)
-    votes = {v.name: (v.yes, v.no) for v in store.votes("hoodie")}
-    assert votes == {"clothes": (2, 0), "shirt": (0, 1)}
+    store.remember_ai("hoodie", "clothes", 0.8)
+    store.remember_ai("hoodie", "clothes", 0.1)
+    votes = {v.name: (v.yes, v.no, v.ai) for v in store.votes("hoodie")}
+    assert votes == {"clothes": (2, 0, 0.8), "shirt": (0, 1, 0.5)}
     assert store.votes("nothing") == []
 
 
@@ -51,3 +56,11 @@ def test_text_is_normalized_and_trimmed():
 def test_store_defaults_to_memory():
     match_memory.use_store(None)
     assert isinstance(match_memory.store(), match_memory.MemoryStore)
+
+
+def test_claude_confidence_is_the_starting_point():
+    match_memory.remember_ai("bomber", "jacket", 0.8)
+    match_memory.remember_ai("bomber", "jacket", 0.2)
+    assert match_memory.learned_confidence("bomber", "jacket") == 0.8
+    match_memory.record("bomber", "jacket", True)
+    assert match_memory.learned_confidence("bomber", "jacket") == (1.6 + 1) / 3

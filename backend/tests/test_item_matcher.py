@@ -104,11 +104,11 @@ def test_people_raise_confidence_then_skip_claude():
     matcher = item_matcher.cached_matcher(client)
     assert matcher("hoodie").confidence == 0.6
     match_memory.record("hoodie", "clothes", True)
-    assert matcher("hoodie").confidence == 0.63  # (0.6 + 2/3) / 2
+    assert matcher("hoodie").confidence == 0.73  # (2 * 0.6 + 1) / 3
     match_memory.record("Hoodie!", "clothes", True)
     learned = matcher("hoodie")
     assert learned.learned and learned.match == "clothes"
-    assert learned.confidence == 0.75
+    assert learned.confidence == 0.8  # (2 * 0.6 + 2) / 4
     assert len(client.messages.calls) == 1
 
 

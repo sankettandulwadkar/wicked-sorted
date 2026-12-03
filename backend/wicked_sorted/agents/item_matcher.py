@@ -97,10 +97,9 @@ def blend(text: str, answer: Match) -> Match:
     """Mixes Claude's confidence with people's votes; weak matches become choices."""
     if answer.match is None:
         return answer
-    people = match_memory.learned_confidence(text, answer.match)
-    confidence = (
-        answer.confidence if people is None else (answer.confidence + people) / 2
-    )
+    match_memory.remember_ai(text, answer.match, answer.confidence)
+    learned = match_memory.learned_confidence(text, answer.match)
+    confidence = answer.confidence if learned is None else learned
     if confidence < MIN_CONFIDENCE:
         choices = [answer.match] + answer.suggestions
         return Match(suggestions=choices[:MAX_SUGGESTIONS])

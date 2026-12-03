@@ -6,6 +6,7 @@ with a confidence that grows as more people agree, so Claude isn't asked again.
 Only item words are stored: no device, person or location.
 """
 
+from decimal import Decimal
 import os
 from typing import Any, Optional, Protocol
 
@@ -18,6 +19,8 @@ MAX_TEXT = 60
 # A learned match is trusted once this many people agree and few disagree.
 MIN_YES_VOTES = 2
 TRUSTED_CONFIDENCE = 0.75
+# Claude's own confidence counts as this many votes; people's votes add on top.
+AI_WEIGHT = 2
 
 
 class Votes(BaseModel):
@@ -26,11 +29,16 @@ class Votes(BaseModel):
     name: str
     yes: int = 0
     no: int = 0
+    ai: float = 0.5
 
     @property
     def confidence(self) -> float:
-        """How sure we are, from 0 to 1; starts at one half with no votes."""
-        return (self.yes + 1) / (self.yes + self.no + 2)
+        """How sure we are, from 0 to 1.
+
+        Starts at Claude's confidence (or one half), then moves toward what
+        people say: each yes pulls it up, each no pulls it down.
+        """
+        return (AI_WEIGHT * self.ai + self.yes) / (AI_WEIGHT + self.yes + self.no)
 
 
 class MatchStore(Protocol):
@@ -41,6 +49,9 @@ class MatchStore(Protocol):
 
     def vote(self, text: str, name: str, correct: bool) -> None:
         """Adds one vote."""
+
+    def remember_ai(self, text: str, name: str, confidence: float) -> None:
+        """Keeps Claude's first confidence in a match, as the starting point."""
 
 
 class MemoryStore:
@@ -56,11 +67,20 @@ class MemoryStore:
 
     def vote(self, text: str, name: str, correct: bool) -> None:
         """Adds one vote."""
-        entry = self._votes.setdefault(text, {}).setdefault(name, Votes(name=name))
+        entry = self._entry(text, name)
         if correct:
             entry.yes += 1
         else:
             entry.no += 1
+
+    def remember_ai(self, text: str, name: str, confidence: float) -> None:
+        """Keeps Claude's first confidence in a match, as the starting point."""
+        entry = self._entry(text, name)
+        if "ai" not in entry.model_fields_set:
+            entry.ai = confidence
+
+    def _entry(self, text: str, name: str) -> Votes:
+        return self._votes.setdefault(text, {}).setdefault(name, Votes(name=name))
 
 
 class DynamoStore:
@@ -76,9 +96,9 @@ class DynamoStore:
         found: dict[str, Votes] = {}
         for attribute, count in item.items():
             kind, _, name = attribute.partition(":")
-            if kind in ("yes", "no") and name:
+            if kind in ("yes", "no", "ai") and name:
                 entry = found.setdefault(name, Votes(name=name))
-                setattr(entry, kind, int(count))
+                setattr(entry, kind, float(count) if kind == "ai" else int(count))
         return list(found.values())
 
     def vote(self, text: str, name: str, correct: bool) -> None:
@@ -90,6 +110,17 @@ class DynamoStore:
                 "#counter": f"{'yes' if correct else 'no'}:{name}"
             },
             ExpressionAttributeValues={":one": 1},
+        )
+
+    def remember_ai(self, text: str, name: str, confidence: float) -> None:
+        """Keeps Claude's first confidence in a match, as the starting point."""
+        self._table.update_item(
+            Key={"text": text},
+            UpdateExpression="SET #ai = if_not_exists(#ai, :confidence)",
+            ExpressionAttributeNames={"#ai": f"ai:{name}"},
+            ExpressionAttributeValues={
+                ":confidence": Decimal(str(round(confidence, 2)))
+            },
         )
 
 
@@ -141,6 +172,11 @@ def learned_confidence(text: str, name: str) -> Optional[float]:
         if votes.name == name:
             return votes.confidence
     return None
+
+
+def remember_ai(text: str, name: str, confidence: float) -> None:
+    """Saves Claude's confidence the first time it matches this text."""
+    store().remember_ai(key(text), name, confidence)
 
 
 def record(text: str, name: str, correct: bool) -> None:
