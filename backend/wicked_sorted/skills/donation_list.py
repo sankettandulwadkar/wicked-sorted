@@ -1,7 +1,7 @@
 """Donation list: which approved organizations accept an item.
 
-This is the list half of the Donation finder. Distances, hours and open status
-come from Google Places in a later change.
+This is the list half of the Donation finder. Live open status and phone come
+from the place_hours skill, for organizations with a drop-off address.
 """
 
 from functools import lru_cache
@@ -12,6 +12,7 @@ from pydantic import Field
 
 from wicked_sorted.models import Place
 from wicked_sorted.skills import rules_pack
+from wicked_sorted.skills.dropoff_finder import directions_url
 
 MAX_ORGS = 3
 
@@ -26,6 +27,9 @@ class DonationOrg(BaseModel):
     other_items: list[str] = Field(default_factory=list)
     note: str = ""
     website: str = ""
+    address: str = ""
+    hours: str = ""
+    source: str = ""
 
 
 @lru_cache(maxsize=1)
@@ -46,5 +50,13 @@ def orgs_for(rule_id: str, town: str) -> list[Place]:
     matches = [o for o in organizations() if rule_id in o.accepts]
     matches.sort(key=lambda o: slug not in o.towns)
     return [
-        Place(name=o.name, note=o.note, website=o.website) for o in matches[:MAX_ORGS]
+        Place(
+            name=o.name,
+            note=o.note,
+            website=o.website,
+            address=o.address,
+            hours=o.hours,
+            directions_url=directions_url(o.address),
+        )
+        for o in matches[:MAX_ORGS]
     ]

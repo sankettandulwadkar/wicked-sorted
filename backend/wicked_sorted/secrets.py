@@ -9,7 +9,7 @@ from typing import Any
 
 SECRET_ID_VAR = "WS_SECRET_ID"
 SECRET_REGION_VAR = "WS_SECRET_REGION"
-KEYS = ("ANTHROPIC_API_KEY",)
+KEYS = ("ANTHROPIC_API_KEY", "GOOGLE_MAPS_API_KEY")
 
 
 def _secretsmanager() -> Any:  # pragma: no cover - needs AWS

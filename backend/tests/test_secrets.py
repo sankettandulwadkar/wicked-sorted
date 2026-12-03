@@ -33,6 +33,7 @@ def test_skips_without_secret_id(monkeypatch):
 def test_skips_when_key_already_set(monkeypatch):
     monkeypatch.setenv("WS_SECRET_ID", "wicked-sorted/dev")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "local")
+    monkeypatch.setenv("GOOGLE_MAPS_API_KEY", "local")
     fake = FakeSecrets()
     secrets.load_keys(fake)
     assert fake.calls == []
