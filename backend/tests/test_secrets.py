@@ -43,3 +43,18 @@ def test_lambda_handler_imports(monkeypatch):
     from wicked_sorted import lambda_handler
 
     assert callable(lambda_handler.handler)
+
+
+def test_web_app_is_served_after_api(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from wicked_sorted.api import app as app_module
+
+    (tmp_path / "index.html").write_text("<h1>Wicked Sorted</h1>")
+    app_module.mount_web(str(tmp_path))
+    try:
+        client = TestClient(app_module.app)
+        assert "Wicked Sorted" in client.get("/").text
+        assert client.get("/v1/health").json() == {"status": "ok"}
+    finally:
+        app_module.app.router.routes.pop()

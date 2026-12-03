@@ -31,9 +31,19 @@ Lambda behind API Gateway. CloudFront sends `/v1/*` to the API.
 
 The site address is printed as `SiteUrl` and saved in `build/outputs-dev.json`.
 
+## CloudFront
+
+New AWS accounts must be verified by AWS Support before they can create CloudFront
+distributions. Until then the Lambda serves the web app too, and the site address
+is the API Gateway address. Once verified, deploy with CloudFront:
+
+```bash
+./deploy.sh dev -c cloudfront=true
+```
+
 ## Notes
 
 - The API reads `ANTHROPIC_API_KEY` from Secrets Manager (`wicked-sorted/<stage>`, in us-east-2).
-- API Gateway is limited to 2 requests a second (bursts of 5) until per-phone limits land.
+- API Gateway is limited to 5 requests a second (bursts of 10) until per-phone limits land.
 - The dev stack adds a $50 monthly AWS budget that emails wickedsorted@gmail.com at 80%.
 - The rules pack ships inside the Lambda for now; moving it to S3 comes later.

@@ -1,7 +1,10 @@
-"""Web app on S3 + CloudFront, API on Lambda behind API Gateway.
+"""Web app and API for one stage of Wicked Sorted.
 
-CloudFront serves both from one address: /v1/* goes to the API and the rest to
-the web app, so the browser needs no cross-origin setup.
+With CloudFront (the plan in the spec): the web app is on S3 + CloudFront, and
+CloudFront sends /v1/* to the API, so both share one address.
+
+Without CloudFront (until AWS verifies the account for it): the Lambda serves
+the web app itself, so the API Gateway address is the site address.
 """
 
 from pathlib import Path
@@ -31,15 +34,27 @@ MONTHLY_BUDGET_USD = 50
 class WickedSortedStack(cdk.Stack):
     """Everything one stage of Wicked Sorted needs."""
 
-    def __init__(self, scope: Construct, stack_id: str, *, stage: str, **kwargs):
+    def __init__(
+        self,
+        scope: Construct,
+        stack_id: str,
+        *,
+        stage: str,
+        use_cloudfront: bool,
+        **kwargs,
+    ):
         super().__init__(scope, stack_id, **kwargs)
-        api = self._api(stage)
-        site = self._site(api)
+        api = self._api(stage, serve_web=not use_cloudfront)
+        if use_cloudfront:
+            site = self._site(api)
+            url = f"https://{site.distribution_domain_name}"
+        else:
+            url = api.api_endpoint
         if stage == "dev":
             self._budget()
-        cdk.CfnOutput(self, "SiteUrl", value=f"https://{site.distribution_domain_name}")
+        cdk.CfnOutput(self, "SiteUrl", value=url)
 
-    def _api(self, stage: str) -> apigw.HttpApi:
+    def _api(self, stage: str, serve_web: bool) -> apigw.HttpApi:
         secret = secretsmanager.Secret.from_secret_partial_arn(
             self,
             "Keys",
@@ -65,6 +80,7 @@ class WickedSortedStack(cdk.Stack):
             environment={
                 "WS_SECRET_ID": f"wicked-sorted/{stage}",
                 "WS_SECRET_REGION": SECRET_REGION,
+                **({"WS_WEB_DIR": "web"} if serve_web else {}),
             },
         )
         secret.grant_read(function)
@@ -75,13 +91,14 @@ class WickedSortedStack(cdk.Stack):
             http_api=api,
             stage_name="$default",
             auto_deploy=True,
-            throttle=apigw.ThrottleSettings(rate_limit=2, burst_limit=5),
+            throttle=apigw.ThrottleSettings(rate_limit=5, burst_limit=10),
         )
-        api.add_routes(
-            path="/v1/{proxy+}",
-            methods=[apigw.HttpMethod.ANY],
-            integration=integrations.HttpLambdaIntegration("ApiIntegration", function),
-        )
+        integration = integrations.HttpLambdaIntegration("ApiIntegration", function)
+        paths = ["/v1/{proxy+}"] + (["/", "/{proxy+}"] if serve_web else [])
+        for path in paths:
+            api.add_routes(
+                path=path, methods=[apigw.HttpMethod.ANY], integration=integration
+            )
         return api
 
     def _site(self, api: apigw.HttpApi) -> cloudfront.Distribution:

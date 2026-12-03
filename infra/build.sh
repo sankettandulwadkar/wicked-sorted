@@ -13,3 +13,5 @@ cp -R "$ROOT/backend/wicked_sorted" "$ROOT/backend/rules" "$OUT/"
 find "$OUT" -name "__pycache__" -type d -prune -exec rm -rf {} +
 
 (cd "$ROOT/app" && npm ci --no-audit --no-fund && npm run build)
+# The Lambda serves the web app itself while CloudFront is off.
+cp -R "$ROOT/app/dist" "$OUT/web"

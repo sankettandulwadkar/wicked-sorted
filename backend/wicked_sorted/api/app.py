@@ -10,6 +10,7 @@ from fastapi import File
 from fastapi import Form
 from fastapi import HTTPException
 from fastapi import UploadFile
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from pydantic import Field
 
@@ -86,3 +87,11 @@ async def sort_photo(
             502, "We couldn't read that photo. Please retake it."
         ) from error
     return SortResponse(town_covered=_covered(town), cards=cards)
+
+
+def mount_web(directory: str) -> None:
+    """Serves the built web app from this API (used until CloudFront is available).
+
+    Mounted last, so the /v1 routes above take priority.
+    """
+    app.mount("/", StaticFiles(directory=directory, html=True), name="web")
