@@ -26,6 +26,8 @@ const RESULT: SortResponse = {
           address: '1 Main St, Somerville, MA',
           hours: 'Open 24/7',
           directions_url: 'https://www.google.com/maps/dir/?api=1&destination=1+Main+St',
+          open_status: 'Open now · closes 3 p.m.',
+          phone: '(617) 555-0100',
         },
         {
           name: 'Bin Without Address',
@@ -34,6 +36,8 @@ const RESULT: SortResponse = {
           address: '',
           hours: '',
           directions_url: '',
+          open_status: '',
+          phone: '',
         },
       ],
       last_updated: '2026-12-01',
@@ -65,6 +69,11 @@ test('picks a town, types an item, and shows the card', async () => {
     'https://www.google.com/maps/dir/?api=1&destination=1+Main+St',
   );
   expect(screen.getByText('Open 24/7')).toBeInTheDocument();
+  expect(screen.getByText('Open now · closes 3 p.m.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: '(617) 555-0100' })).toHaveAttribute(
+    'href',
+    'tel:6175550100',
+  );
   expect(
     screen.queryByRole('link', { name: 'Directions to Bin Without Address' }),
   ).toBeNull();

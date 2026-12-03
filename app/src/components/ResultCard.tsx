@@ -26,7 +26,17 @@ export function ResultCard({ card, onAnswer }: Props) {
                 {place.name}
               </a>
               {place.address && <p className="address">{place.address}</p>}
+              {place.open_status && (
+                <p className="open-status">
+                  <strong>{place.open_status}</strong>
+                </p>
+              )}
               {place.hours && <p className="hours">{place.hours}</p>}
+              {place.phone && (
+                <p>
+                  <a href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}>{place.phone}</a>
+                </p>
+              )}
               {place.note && <p className="place-note">{place.note}</p>}
               {place.directions_url && (
                 <a

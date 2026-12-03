@@ -90,6 +90,8 @@ class Place(BaseModel):
     address: str = ""
     hours: str = ""
     directions_url: str = ""
+    open_status: str = ""
+    phone: str = ""
 
 
 class Card(BaseModel):

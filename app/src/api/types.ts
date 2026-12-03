@@ -9,6 +9,9 @@ export interface Place {
   address: string;
   hours: string;
   directions_url: string;
+  /** Live from Google, e.g. "Open now · closes 3 p.m."; empty if unknown. */
+  open_status: string;
+  phone: string;
 }
 
 export interface Card {
