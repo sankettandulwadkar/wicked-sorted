@@ -26,8 +26,13 @@ export interface Card {
   places: Place[];
   last_updated: string;
   link: string;
-  /** More specific names to tap when the item was too vague. */
+  /** Other names the user may have meant, to tap. */
   suggestions: string[];
+  /** The known item a typed word was read as; empty when the name matched. */
+  matched_as: string;
+  match_confidence: number;
+  /** True when the match came from people's confirmations. */
+  match_learned: boolean;
 }
 
 export interface SortResponse {

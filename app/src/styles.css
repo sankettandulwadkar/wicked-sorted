@@ -236,3 +236,9 @@ button.back {
   margin: 1rem 0;
   text-align: center;
 }
+
+.match-check {
+  border-top: 1px dashed #d8cfbb;
+  margin-top: 0.6rem;
+  padding-top: 0.4rem;
+}

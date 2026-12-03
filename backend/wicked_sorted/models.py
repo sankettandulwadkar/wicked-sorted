@@ -107,5 +107,10 @@ class Card(BaseModel):
     last_updated: str = ""
     link: str = ""
     suggestions: list[str] = Field(
-        default_factory=list, description="More specific names to try on Not sure"
+        default_factory=list, description="Other names the user may have meant"
     )
+    matched_as: str = Field(
+        default="", description="The known item a typed word was read as"
+    )
+    match_confidence: float = 0.0
+    match_learned: bool = False

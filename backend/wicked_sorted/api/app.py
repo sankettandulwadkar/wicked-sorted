@@ -25,6 +25,7 @@ from wicked_sorted.agents.vision import VisionError
 from wicked_sorted.models import Card
 from wicked_sorted.models import FoundItem
 from wicked_sorted.models import ItemIn
+from wicked_sorted.skills import match_memory
 from wicked_sorted.skills import rules_pack
 
 MAX_ITEMS = 20
@@ -45,6 +46,14 @@ class SortResponse(BaseModel):
 
     town_covered: bool
     cards: list[Card]
+
+
+class MatchFeedback(BaseModel):
+    """One person's yes or no on how a typed word was read."""
+
+    text: str = Field(min_length=1, max_length=120)
+    name: str = Field(min_length=1, max_length=60)
+    correct: bool
 
 
 class IdentifyResponse(BaseModel):
@@ -87,6 +96,16 @@ def sort_items(
         request.items, request.town, request.sell_cutoff, matcher
     )
     return SortResponse(town_covered=_covered(request.town), cards=cards)
+
+
+@app.post("/v1/match/feedback", status_code=204)
+def match_feedback(feedback: MatchFeedback) -> None:
+    """Teaches the matcher: confirmed matches gain confidence, rejected ones lose it."""
+    if rules_pack.find_category(feedback.name) is None:
+        raise HTTPException(422, "Unknown item name.")
+    if rules_pack.lookup(feedback.text, "") is not None:
+        return  # The rules already know this word; nothing to learn.
+    match_memory.record(feedback.text, feedback.name, feedback.correct)
 
 
 async def _read_photo(photo: UploadFile) -> tuple[bytes, str]:

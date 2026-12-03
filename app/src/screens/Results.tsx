@@ -7,9 +7,10 @@ interface Props {
   onBack: () => void;
   onAnswer: (index: number, condition: Condition) => void;
   onSuggest: (index: number, name: string) => void;
+  onFeedback: (text: string, name: string, correct: boolean) => void;
 }
 
-export function Results({ result, onBack, onAnswer, onSuggest }: Props) {
+export function Results({ result, onBack, onAnswer, onSuggest, onFeedback }: Props) {
   return (
     <section>
       <button type="button" className="back" onClick={onBack}>
@@ -30,6 +31,7 @@ export function Results({ result, onBack, onAnswer, onSuggest }: Props) {
           card={card}
           onAnswer={(condition) => onAnswer(index, condition)}
           onSuggest={(name) => onSuggest(index, name)}
+          onFeedback={onFeedback}
         />
       ))}
       <button type="button" className="button primary wide" onClick={onBack}>

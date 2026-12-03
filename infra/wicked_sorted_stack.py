@@ -15,6 +15,7 @@ from aws_cdk import aws_apigatewayv2_integrations as integrations
 from aws_cdk import aws_budgets as budgets
 from aws_cdk import aws_cloudfront as cloudfront
 from aws_cdk import aws_cloudfront_origins as origins
+from aws_cdk import aws_dynamodb as dynamodb
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_logs as logs
 from aws_cdk import aws_s3 as s3
@@ -67,6 +68,17 @@ class WickedSortedStack(cdk.Stack):
             retention=logs.RetentionDays.ONE_MONTH,
             removal_policy=cdk.RemovalPolicy.DESTROY,
         )
+        # What people typed that the rules didn't know, and which item it turned
+        # out to mean. Item words only: no device, user or location data.
+        matches = dynamodb.TableV2(
+            self,
+            "LearnedMatches",
+            partition_key=dynamodb.Attribute(
+                name="text", type=dynamodb.AttributeType.STRING
+            ),
+            billing=dynamodb.Billing.on_demand(),
+            removal_policy=cdk.RemovalPolicy.RETAIN,
+        )
         function = lambda_.Function(
             self,
             "ApiFunction",
@@ -80,10 +92,12 @@ class WickedSortedStack(cdk.Stack):
             environment={
                 "WS_SECRET_ID": f"wicked-sorted/{stage}",
                 "WS_SECRET_REGION": SECRET_REGION,
+                "WS_MATCH_TABLE": matches.table_name,
                 **({"WS_WEB_DIR": "web"} if serve_web else {}),
             },
         )
         secret.grant_read(function)
+        matches.grant_read_write_data(function)
         api = apigw.HttpApi(self, "Api", create_default_stage=False)
         apigw.HttpStage(
             self,

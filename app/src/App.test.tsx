@@ -43,6 +43,9 @@ const RESULT: SortResponse = {
       last_updated: '2026-12-01',
       link: 'https://town.example',
       suggestions: [],
+      matched_as: '',
+      match_confidence: 0,
+      match_learned: false,
     },
   ],
 };
@@ -237,12 +240,62 @@ test('tapping a suggestion re-sorts that name', async () => {
   const sortItems = vi
     .spyOn(client, 'sortItems')
     .mockResolvedValue({ town_covered: true, cards: [jar] });
+  const feedback = vi.spyOn(client, 'sendMatchFeedback').mockResolvedValue();
   render(<App />);
   await userEvent.type(screen.getByLabelText('Or type an item'), 'glass');
   await userEvent.click(screen.getByRole('button', { name: 'Check' }));
   await userEvent.click(screen.getByRole('button', { name: 'glass jar' }));
+  expect(feedback).toHaveBeenCalledWith('glass', 'glass jar', true);
   expect(sortItems).toHaveBeenCalledWith('Somerville', [{ name: 'glass jar' }]);
   expect(screen.getByRole('article', { name: 'glass jar: Recycle' })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Scan something else' }));
   expect(screen.getByText('What are you getting rid of?')).toBeInTheDocument();
+});
+
+function matchedCard(overrides = {}) {
+  return {
+    ...RESULT.cards[0],
+    item: 'hoodie',
+    verdict: 'special_dropoff' as const,
+    question: '',
+    places: [],
+    matched_as: 'clothes',
+    match_confidence: 0.85,
+    match_learned: false,
+    suggestions: ['shirt'],
+    ...overrides,
+  };
+}
+
+async function typeAndCheck(card: ReturnType<typeof matchedCard>) {
+  localStorage.setItem('wicked-sorted.town', 'Somerville');
+  vi.spyOn(client, 'sortTyped').mockResolvedValue({ town_covered: true, cards: [card] });
+  render(<App />);
+  await userEvent.type(screen.getByLabelText('Or type an item'), card.item);
+  await userEvent.click(screen.getByRole('button', { name: 'Check' }));
+}
+
+test('confirming a match teaches the matcher', async () => {
+  const feedback = vi.spyOn(client, 'sendMatchFeedback').mockResolvedValue();
+  await typeAndCheck(matchedCard({ match_learned: true }));
+  expect(screen.getByText(/85% sure/)).toBeInTheDocument();
+  expect(screen.getByText(/learned from people like you/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: "Yes, that's right" }));
+  expect(feedback).toHaveBeenCalledWith('hoodie', 'clothes', true);
+  expect(screen.getByText(/helps the app learn/)).toBeInTheDocument();
+});
+
+test('rejecting a match offers other names', async () => {
+  const feedback = vi.spyOn(client, 'sendMatchFeedback').mockResolvedValue();
+  await typeAndCheck(matchedCard());
+  await userEvent.click(screen.getByRole('button', { name: 'Not this' }));
+  expect(feedback).toHaveBeenCalledWith('hoodie', 'clothes', false);
+  expect(screen.getByRole('button', { name: 'shirt' })).toBeInTheDocument();
+});
+
+test('rejecting a match with no other names asks to retype', async () => {
+  vi.spyOn(client, 'sendMatchFeedback').mockResolvedValue();
+  await typeAndCheck(matchedCard({ suggestions: [] }));
+  await userEvent.click(screen.getByRole('button', { name: 'Not this' }));
+  expect(screen.getByText('Try typing it a different way.')).toBeInTheDocument();
 });

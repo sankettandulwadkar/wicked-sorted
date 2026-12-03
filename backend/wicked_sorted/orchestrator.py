@@ -9,6 +9,7 @@ from typing import Optional
 import anthropic
 
 from wicked_sorted import config
+from wicked_sorted.agents.item_matcher import Match
 from wicked_sorted.agents.item_matcher import Matcher
 from wicked_sorted.agents.judge import judge
 from wicked_sorted.agents.vision import identify_items
@@ -26,15 +27,29 @@ from wicked_sorted.skills import rules_pack
 
 def _rules_for(
     item: ItemIn, town: str, matcher: Optional[Matcher]
-) -> tuple[Optional[RuleAnswer], list[str]]:
+) -> tuple[Optional[RuleAnswer], Optional[Match]]:
     """Looks the item up by name, then asks the matcher if the name is unknown."""
     rules = rules_pack.lookup(item.name, town)
     if rules or matcher is None:
-        return rules, []
+        return rules, None
     found = matcher(item.name)
     if found.match:
-        return rules_pack.lookup(found.match, town), []
-    return None, found.suggestions
+        return rules_pack.lookup(found.match, town), found
+    return None, found
+
+
+def _explain_match(card: Card, found: Optional[Match]) -> None:
+    """Tells the user how a typed word was read, so they can correct it."""
+    if found is None:
+        return
+    card.suggestions = found.suggestions
+    if found.match:
+        card.matched_as = found.match
+        card.match_confidence = found.confidence
+        card.match_learned = found.learned
+    elif found.suggestions:
+        card.reason = "We're not sure which item you mean."
+        card.next_step = "Tap the one you mean, or type it a different way."
 
 
 def sort_items(
@@ -46,17 +61,14 @@ def sort_items(
     """Returns one card per named item."""
     cards = []
     for item in items:
-        rules, suggestions = _rules_for(item, town, matcher)
+        rules, found = _rules_for(item, town, matcher)
         orgs, sites = [], []
         if rules and rules.category.donatable:
             orgs = donation_list.orgs_for(rules.category.rule_id, town)
         if rules:
             sites = dropoff_finder.sites_for(rules.category.rule_id, town)
         card = judge(item, rules, orgs, dropoff_sites=sites, sell_cutoff=sell_cutoff)
-        if suggestions:
-            card.reason = "That could mean a few different things."
-            card.next_step = "Tap the one you mean."
-            card.suggestions = suggestions
+        _explain_match(card, found)
         cards.append(card)
     return place_hours.add_live_hours(cards)
 

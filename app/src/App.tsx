@@ -1,6 +1,12 @@
 import { useState } from 'react';
 
-import { ApiError, identifyPhoto, sortItems, sortTyped } from './api/client';
+import {
+  ApiError,
+  identifyPhoto,
+  sendMatchFeedback,
+  sortItems,
+  sortTyped,
+} from './api/client';
 import type { Condition, ItemIn } from './api/client';
 import type { FoundItem, SortResponse } from './api/types';
 import { shrinkPhoto } from './lib/photo';
@@ -79,6 +85,7 @@ export function App() {
         onBack={() => setResult(null)}
         onAnswer={answer}
         onSuggest={(index, name) => void resort(index, { name })}
+        onFeedback={(text, name, correct) => void sendMatchFeedback(text, name, correct)}
       />
     );
   } else if (found) {

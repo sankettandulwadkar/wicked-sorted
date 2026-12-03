@@ -70,3 +70,20 @@ export function identifyPhoto(photo: Blob): Promise<IdentifyResponse> {
   form.append('photo', photo, 'scan.jpg');
   return send<IdentifyResponse>('/v1/identify', { method: 'POST', body: form });
 }
+
+/** Teaches the matcher whether a typed word was read right. Never throws. */
+export async function sendMatchFeedback(
+  text: string,
+  name: string,
+  correct: boolean,
+): Promise<void> {
+  try {
+    await fetch('/v1/match/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, name, correct }),
+    });
+  } catch {
+    // Feedback is best effort; the card already shows the answer.
+  }
+}

@@ -1,0 +1,83 @@
+import { useState } from 'react';
+
+import type { Card } from '../api/types';
+
+interface Props {
+  card: Card;
+  /** Sorts the card again under a name the user picked. */
+  onPick: (name: string) => void;
+  /** Teaches the matcher whether reading `text` as `name` was right. */
+  onFeedback: (text: string, name: string, correct: boolean) => void;
+}
+
+function Choices({ card, onPick, onFeedback }: Props) {
+  if (card.suggestions.length === 0) {
+    return <p className="hint">Try typing it a different way.</p>;
+  }
+  return (
+    <div className="chips" role="group" aria-label="Did you mean">
+      {card.suggestions.map((name) => (
+        <button
+          key={name}
+          type="button"
+          className="chip"
+          onClick={() => {
+            onFeedback(card.item, name, true);
+            onPick(name);
+          }}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Shows how a typed word was read ("hoodie" as clothes, 85% sure) and lets the
+ * user confirm or correct it. Every answer helps the matcher learn.
+ */
+export function MatchCheck(props: Props) {
+  const { card, onFeedback } = props;
+  const [answer, setAnswer] = useState<'yes' | 'no' | null>(null);
+
+  if (!card.matched_as) {
+    return card.suggestions.length > 0 ? <Choices {...props} /> : null;
+  }
+  const sure = Math.round(card.match_confidence * 100);
+  return (
+    <div className="match-check">
+      <p>
+        We read <strong>&ldquo;{card.item}&rdquo;</strong> as{' '}
+        <strong>{card.matched_as}</strong> · {sure}% sure
+        {card.match_learned && ' (learned from people like you)'}
+      </p>
+      {answer === null && (
+        <div className="chips" role="group" aria-label="Is that right?">
+          <button
+            type="button"
+            className="chip"
+            onClick={() => {
+              onFeedback(card.item, card.matched_as, true);
+              setAnswer('yes');
+            }}
+          >
+            Yes, that&apos;s right
+          </button>
+          <button
+            type="button"
+            className="chip"
+            onClick={() => {
+              onFeedback(card.item, card.matched_as, false);
+              setAnswer('no');
+            }}
+          >
+            Not this
+          </button>
+        </div>
+      )}
+      {answer === 'yes' && <p className="hint">Thanks! That helps the app learn.</p>}
+      {answer === 'no' && <Choices {...props} />}
+    </div>
+  );
+}

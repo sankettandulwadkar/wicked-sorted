@@ -156,3 +156,21 @@ def test_item_matcher_needs_a_key(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
     assert callable(item_matcher())
     item_matcher.cache_clear()
+
+
+def test_match_feedback_is_recorded():
+    from wicked_sorted.skills import match_memory
+
+    body = {"text": "hoodie", "name": "clothes", "correct": True}
+    assert client.post("/v1/match/feedback", json=body).status_code == 204
+    assert match_memory.learned_confidence("hoodie", "clothes") == 2 / 3
+
+
+def test_match_feedback_rejects_unknown_names_and_skips_known_words():
+    from wicked_sorted.skills import match_memory
+
+    bad = {"text": "hoodie", "name": "hoverboard", "correct": True}
+    assert client.post("/v1/match/feedback", json=bad).status_code == 422
+    known = {"text": "soda can", "name": "clothes", "correct": True}
+    assert client.post("/v1/match/feedback", json=known).status_code == 204
+    assert match_memory.learned_confidence("soda can", "clothes") is None

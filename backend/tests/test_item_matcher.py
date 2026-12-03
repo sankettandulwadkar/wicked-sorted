@@ -8,6 +8,7 @@ from wicked_sorted.agents import item_matcher
 from wicked_sorted.agents.item_matcher import Match
 from wicked_sorted.models import ItemIn
 from wicked_sorted.models import Stream
+from wicked_sorted.skills import match_memory
 
 
 class SyncMessages:
@@ -34,10 +35,12 @@ class SyncClient:
 
 def test_match_keeps_only_known_names():
     client = SyncClient(
-        parsed=Match(match="clothes", suggestions=["clothes", "made up", "jar"])
+        parsed=Match(
+            match="clothes", confidence=0.8, suggestions=["clothes", "made up", "jar"]
+        )
     )
     answer = item_matcher.match_item(client, "hoodie")
-    assert answer == Match(match="clothes", suggestions=["jar"])
+    assert answer == Match(match="clothes", confidence=0.8, suggestions=["jar"])
     call = client.messages.calls[0]
     assert '"hoodie"' in call["messages"][0]["content"]
     assert client.options["max_retries"] == 1
@@ -65,11 +68,15 @@ def test_cached_matcher_asks_once():
 
 
 def test_unknown_word_sorted_through_match():
+    found = Match(match="clothes", confidence=0.9, suggestions=["shirt"])
     card = orchestrator.sort_items(
-        [ItemIn(name="hoodie")], "Somerville", 20.0, lambda text: Match(match="clothes")
+        [ItemIn(name="hoodie")], "Somerville", 20.0, lambda text: found
     )[0]
     assert card.item == "hoodie"
-    assert card.verdict == Stream.DONATE or card.verdict == Stream.SPECIAL_DROPOFF
+    assert card.verdict in (Stream.DONATE, Stream.SPECIAL_DROPOFF)
+    assert card.matched_as == "clothes"
+    assert card.match_confidence == 0.9
+    assert card.suggestions == ["shirt"]
 
 
 def test_vague_word_offers_choices():
@@ -79,7 +86,7 @@ def test_vague_word_offers_choices():
     )[0]
     assert card.verdict == Stream.NOT_SURE
     assert card.suggestions == ["glass jar", "drinking glass", "window glass"]
-    assert card.next_step == "Tap the one you mean."
+    assert card.next_step.startswith("Tap the one you mean")
 
 
 def test_known_name_skips_matcher():
@@ -90,3 +97,40 @@ def test_known_name_skips_matcher():
         [ItemIn(name="soda can")], "Somerville", 20.0, matcher
     )
     assert card[0].verdict == Stream.RECYCLE
+
+
+def test_people_raise_confidence_then_skip_claude():
+    client = SyncClient(parsed=Match(match="clothes", confidence=0.6))
+    matcher = item_matcher.cached_matcher(client)
+    assert matcher("hoodie").confidence == 0.6
+    match_memory.record("hoodie", "clothes", True)
+    assert matcher("hoodie").confidence == 0.63  # (0.6 + 2/3) / 2
+    match_memory.record("Hoodie!", "clothes", True)
+    learned = matcher("hoodie")
+    assert learned.learned and learned.match == "clothes"
+    assert learned.confidence == 0.75
+    assert len(client.messages.calls) == 1
+
+
+def test_people_saying_no_turns_match_into_choices():
+    client = SyncClient(parsed=Match(match="mug", confidence=0.55, suggestions=["jar"]))
+    matcher = item_matcher.cached_matcher(client)
+    for _ in range(3):
+        match_memory.record("tumbler", "mug", False)
+    answer = matcher("tumbler")
+    assert answer.match is None
+    assert answer.suggestions == ["mug", "jar"]
+
+
+def test_learned_match_offers_other_voted_names():
+    for _ in range(3):
+        match_memory.record("bomber", "jacket", True)
+    match_memory.record("bomber", "coat", True)
+    answer = item_matcher.cached_matcher(SyncClient())("bomber")
+    assert answer.match == "jacket" and answer.suggestions == ["coat"]
+
+
+def test_unmatched_answer_passes_through_blend():
+    assert item_matcher.blend("x", Match(suggestions=["jar"])) == Match(
+        suggestions=["jar"]
+    )
