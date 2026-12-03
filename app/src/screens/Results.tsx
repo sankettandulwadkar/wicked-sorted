@@ -1,6 +1,9 @@
 import type { Condition } from '../api/client';
 import type { SortResponse } from '../api/types';
+import { useState } from 'react';
+
 import { ResultCard } from '../components/ResultCard';
+import { locate, type Here } from '../lib/distance';
 
 /** Turns "2026-12-03" into "Dec 3, 2026". */
 export function formatDate(iso: string): string {
@@ -19,14 +22,67 @@ interface Props {
   onAnswer: (index: number, condition: Condition) => void;
   onSuggest: (index: number, name: string) => void;
   onFeedback: (text: string, name: string, correct: boolean) => void;
+  /** The phone's position for this visit, if shared. Never saved or sent anywhere. */
+  here: Here | null;
+  onHere: (here: Here) => void;
 }
 
-export function Results({ result, onBack, onAnswer, onSuggest, onFeedback }: Props) {
+type LocateState = 'idle' | 'busy' | 'failed';
+
+/** A small "Use location" button on the right of the top bar, like the town's Change. */
+function NearMe({
+  here,
+  onHere,
+  state,
+  setState,
+}: Pick<Props, 'here' | 'onHere'> & {
+  state: LocateState;
+  setState: (state: LocateState) => void;
+}) {
+  if (here) {
+    return <span className="hint near-me">Closest first</span>;
+  }
+  return (
+    <button
+      type="button"
+      className="change-town"
+      disabled={state === 'busy'}
+      onClick={() => {
+        setState('busy');
+        locate().then(onHere, () => setState('failed'));
+      }}
+    >
+      {state === 'busy' ? 'Finding…' : state === 'failed' ? 'Try again' : 'Use location'}
+    </button>
+  );
+}
+
+export function Results({
+  result,
+  onBack,
+  onAnswer,
+  onSuggest,
+  onFeedback,
+  here,
+  onHere,
+}: Props) {
+  const [locating, setLocating] = useState<LocateState>('idle');
+  const mapped = result.cards.some((card) => card.places.some((p) => p.lat != null));
   return (
     <section>
-      <button type="button" className="back" onClick={onBack}>
-        ← Scan again
-      </button>
+      <div className="town-bar">
+        <button type="button" className="back" onClick={onBack}>
+          ← Scan again
+        </button>
+        {mapped && (
+          <NearMe here={here} onHere={onHere} state={locating} setState={setLocating} />
+        )}
+      </div>
+      {locating === 'failed' && !here && (
+        <p className="hint">
+          We couldn&apos;t get your location. Check location access for this site.
+        </p>
+      )}
       {!result.town_covered && (
         <p className="notice">
           Local details for your town aren&apos;t covered yet, so these are statewide
@@ -44,6 +100,7 @@ export function Results({ result, onBack, onAnswer, onSuggest, onFeedback }: Pro
           onSuggest={(name) => onSuggest(index, name)}
           onFeedback={onFeedback}
           townLink={result.rules_link}
+          here={here}
         />
       ))}
       {result.cards.length > 0 && result.rules_checked && (

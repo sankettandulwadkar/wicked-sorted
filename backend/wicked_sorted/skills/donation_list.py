@@ -6,6 +6,7 @@ from the place_hours skill, for organizations with a drop-off address.
 
 from functools import lru_cache
 import json
+from typing import Optional
 
 from pydantic import BaseModel
 from pydantic import Field
@@ -30,6 +31,8 @@ class DonationOrg(BaseModel):
     address: str = ""
     hours: str = ""
     source: str = ""
+    lat: Optional[float] = None
+    lng: Optional[float] = None
 
 
 @lru_cache(maxsize=1)
@@ -57,6 +60,8 @@ def orgs_for(rule_id: str, town: str) -> list[Place]:
             address=o.address,
             hours=o.hours,
             directions_url=directions_url(o.address),
+            lat=o.lat,
+            lng=o.lng,
         )
         for o in matches[:MAX_ORGS]
     ]

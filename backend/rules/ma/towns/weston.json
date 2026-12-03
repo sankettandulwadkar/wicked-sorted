@@ -26,7 +26,9 @@
         "ma.dropoff.textiles",
         "ma.bulky.white_goods"
       ],
-      "website": "https://www.westonma.gov/305/Transfer-Station-Documents"
+      "website": "https://www.westonma.gov/305/Transfer-Station-Documents",
+      "lat": 42.37612,
+      "lng": -71.28156
     }
   ],
   "links": {

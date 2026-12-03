@@ -50,7 +50,9 @@
       "website": "https://sisterthrift.com",
       "address": "370 Pleasant St, Watertown, MA",
       "hours": "Donations Tue–Fri 10 a.m.–6 p.m., Sat 10 a.m.–3:30 p.m.",
-      "source": "https://sisterthrift.com/"
+      "source": "https://sisterthrift.com/",
+      "lat": 42.36717,
+      "lng": -71.20142
     },
     {
       "id": "boston_building_resources",
@@ -70,7 +72,9 @@
       "website": "https://www.bostonbuildingresources.com",
       "address": "100 Terrace St, Boston, MA 02120",
       "hours": "Donation drop-off Tue and Sat 10 a.m.–2 p.m., or by appointment",
-      "source": "https://www.bostonbuildingresources.com/"
+      "source": "https://www.bostonbuildingresources.com/",
+      "lat": 42.3287,
+      "lng": -71.09791
     },
     {
       "id": "cradles_to_crayons",
@@ -102,7 +106,9 @@
       "website": "https://solutionsatwork.org",
       "address": "1151 Massachusetts Ave, Cambridge, MA 02138",
       "hours": "Tue–Thu 10:30 a.m.–3:30 p.m.; call first",
-      "source": "https://solutionsatwork.org/index.php/childrenclothingexchange"
+      "source": "https://solutionsatwork.org/index.php/childrenclothingexchange",
+      "lat": 42.37158,
+      "lng": -71.11427
     },
     {
       "id": "furnishing_hope",
@@ -132,7 +138,9 @@
       "website": "https://www.newlifefb.org",
       "address": "102 Elm St, Walpole, MA 02081",
       "hours": "Drop-off Sat 9:30–11:30 a.m. (enter on West St); no other times",
-      "source": "https://newlifefb.org/give-furniture/drop-off-walpole/"
+      "source": "https://newlifefb.org/give-furniture/drop-off-walpole/",
+      "lat": 42.14616,
+      "lng": -71.25603
     },
     {
       "id": "community_music_center",

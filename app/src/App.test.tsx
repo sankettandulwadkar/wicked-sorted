@@ -28,6 +28,8 @@ const RESULT: SortResponse = {
           directions_url: 'https://www.google.com/maps/dir/?api=1&destination=1+Main+St',
           open_status: 'Open now · closes 3 p.m.',
           phone: '(617) 555-0100',
+          lat: 42.39,
+          lng: -71.1,
         },
         {
           name: 'Bin Without Address',
@@ -325,4 +327,48 @@ test('shows the rules date and town link once, under the cards', async () => {
   expect(screen.getAllByText(/Rules checked Dec 1, 2026/)).toHaveLength(1);
   expect(screen.getAllByRole('link', { name: 'Somerville’s rules' })).toHaveLength(1);
   expect(screen.queryByRole('link', { name: 'Find a drop-off site' })).toBeNull();
+});
+
+test('sorts places closest first after the person shares location', async () => {
+  localStorage.setItem('wicked-sorted.town', 'Somerville');
+  const far = { ...RESULT.cards[0].places[0], name: 'Far Thrift', lat: 42.1, lng: -71.3 };
+  const card = { ...RESULT.cards[0], places: [far, RESULT.cards[0].places[0]] };
+  vi.spyOn(client, 'sortTyped').mockResolvedValue({ ...RESULT, cards: [card] });
+  const getCurrentPosition = vi.fn((ok: PositionCallback) =>
+    ok({ coords: { latitude: 42.39, longitude: -71.1 } } as GeolocationPosition),
+  );
+  Object.defineProperty(navigator, 'geolocation', {
+    value: { getCurrentPosition },
+    configurable: true,
+  });
+  render(<App />);
+  await userEvent.type(screen.getByLabelText('Or type an item'), 'jacket');
+  await userEvent.click(screen.getByRole('button', { name: 'Check' }));
+  const names = () =>
+    screen
+      .getAllByRole('link', { name: /^(Far Thrift|Second Chances)$/ })
+      .map((a) => a.textContent);
+  expect(names()).toEqual(['Far Thrift', 'Second Chances']);
+  await userEvent.click(screen.getByRole('button', { name: 'Use location' }));
+  expect(names()).toEqual(['Second Chances', 'Far Thrift']);
+  expect(screen.getByText('· 0.0 mi')).toBeInTheDocument();
+  expect(screen.getByText('Closest first')).toBeInTheDocument();
+});
+
+test('shows only the first three of many bins, with a count', async () => {
+  localStorage.setItem('wicked-sorted.town', 'Boston');
+  const bins = [1, 2, 3, 4, 5].map((n) => ({
+    ...RESULT.cards[0].places[0],
+    name: 'Textile drop-off bin',
+    address: `${n} Main St`,
+    lat: 42.3 + n / 100,
+    lng: -71.1,
+  }));
+  const card = { ...RESULT.cards[0], places: bins };
+  vi.spyOn(client, 'sortTyped').mockResolvedValue({ ...RESULT, cards: [card] });
+  render(<App />);
+  await userEvent.type(screen.getByLabelText('Or type an item'), 'towel');
+  await userEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(screen.getAllByRole('link', { name: 'Textile drop-off bin' })).toHaveLength(3);
+  expect(screen.getByText(/5 places take this/)).toBeInTheDocument();
 });

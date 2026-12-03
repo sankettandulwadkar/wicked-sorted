@@ -15,6 +15,232 @@
   },
   "dropoff_sites": [
     {
+      "name": "Textile drop-off bin",
+      "note": "Clothes, shoes, linens and accessories, clean and dry in a closed plastic bag. Worn or torn is OK; wet or moldy is not.",
+      "hours": "Open 24/7",
+      "accepts": [
+        "ma.dropoff.textiles"
+      ],
+      "website": "https://www.boston.gov/trash-and-recycling/special-collection-items/clothing-and-textiles",
+      "locations": [
+        {
+          "address": "115 Harvard Ave, Allston, MA",
+          "where": "Parking lot behind the buildings on Harvard Ave",
+          "lat": 42.35257,
+          "lng": -71.13197
+        },
+        {
+          "address": "2-4 Fidelis Way, Brighton, MA",
+          "lat": 42.34507,
+          "lng": -71.14272
+        },
+        {
+          "address": "35 Fidelis Way, Brighton, MA",
+          "where": "Commonwealth Development",
+          "lat": 42.3466,
+          "lng": -71.14471
+        },
+        {
+          "address": "398 Market St, Brighton, MA",
+          "lat": 42.34967,
+          "lng": -71.15293
+        },
+        {
+          "address": "121 Corey Rd, Brighton, MA",
+          "where": "Baldwin Early Learning Center, off Washington St",
+          "lat": 42.34206,
+          "lng": -71.1405
+        },
+        {
+          "address": "20 Warren St, Brighton, MA",
+          "where": "Boston Green Academy",
+          "lat": 42.3502,
+          "lng": -71.14587
+        },
+        {
+          "address": "95 Beechcroft St, Brighton, MA",
+          "where": "Mary Lyon Pilot High School",
+          "lat": 42.35216,
+          "lng": -71.16079
+        },
+        {
+          "address": "50 Monument St, Charlestown, MA",
+          "where": "Next to the basketball courts",
+          "lat": 42.37866,
+          "lng": -71.05975
+        },
+        {
+          "address": "162 Medford St, Charlestown, MA",
+          "lat": 42.37929,
+          "lng": -71.0585
+        },
+        {
+          "address": "8 Pearl St, Charlestown, MA",
+          "where": "Warren Prescott K-8, inside the playground gates by the basketball court; white bin",
+          "lat": 42.37822,
+          "lng": -71.06514
+        },
+        {
+          "address": "240 Hudson St, Boston, MA 02111",
+          "where": "Tai Tung Village, pathway off Hudson St",
+          "lat": 42.34747,
+          "lng": -71.06179
+        },
+        {
+          "address": "1 Parish St, Dorchester, MA",
+          "where": "Mather Elementary",
+          "lat": 42.3081,
+          "lng": -71.06111
+        },
+        {
+          "address": "100 Maxwell St, Dorchester, MA",
+          "where": "Boston International Newcomers Academy",
+          "lat": 42.28127,
+          "lng": -71.08096
+        },
+        {
+          "address": "429 Norfolk St, Dorchester, MA",
+          "where": "PA Shaw Elementary",
+          "lat": 42.28212,
+          "lng": -71.08684
+        },
+        {
+          "address": "19 Oakton Ave, Dorchester, MA",
+          "where": "Thomas J Kenny School",
+          "lat": 42.28653,
+          "lng": -71.05327
+        },
+        {
+          "address": "85 Olney St, Dorchester, MA",
+          "where": "UP Academy Holland, corner of Olney St and Geneva Ave",
+          "lat": 42.30609,
+          "lng": -71.07373
+        },
+        {
+          "address": "166 London St, East Boston, MA",
+          "where": "Municipal Parking Lot #05",
+          "lat": 42.37485,
+          "lng": -71.03761
+        },
+        {
+          "address": "37 Gove St, East Boston, MA",
+          "where": "Dante Alighieri Montessori School; white bin",
+          "lat": 42.3714,
+          "lng": -71.03789
+        },
+        {
+          "address": "50 St Mary's St, Boston, MA 02215",
+          "where": "McKinley Middle School",
+          "lat": 42.34795,
+          "lng": -71.10676
+        },
+        {
+          "address": "10 Fenwood Rd, Boston, MA 02115",
+          "where": "Edward M. Kennedy Academy for Health Careers",
+          "lat": 42.3339,
+          "lng": -71.10641
+        },
+        {
+          "address": "100 Terrace St, Boston, MA 02120",
+          "where": "Boston Building Resources",
+          "lat": 42.32887,
+          "lng": -71.09773
+        },
+        {
+          "address": "Bow St, Hyde Park, MA",
+          "where": "Next to the basketball courts",
+          "lat": 42.24435,
+          "lng": -71.11773
+        },
+        {
+          "address": "420 West St, Hyde Park, MA",
+          "where": "George Wright Golf Course parking lot",
+          "lat": 42.2684,
+          "lng": -71.13286
+        },
+        {
+          "address": "1234 Hyde Park Ave, Hyde Park, MA",
+          "where": "Parking lot",
+          "lat": 42.25679,
+          "lng": -71.12364
+        },
+        {
+          "address": "125 South St, Jamaica Plain, MA",
+          "lat": 42.30566,
+          "lng": -71.11531
+        },
+        {
+          "address": "200 Heath St, Jamaica Plain, MA",
+          "where": "James Hennigan School",
+          "lat": 42.32594,
+          "lng": -71.10668
+        },
+        {
+          "address": "30 N Bennet St, Boston, MA 02113",
+          "where": "Nazzaro Center parking lot",
+          "lat": 42.3653,
+          "lng": -71.05449
+        },
+        {
+          "address": "10 Taft Hill Terrace, Roslindale, MA",
+          "lat": 42.28732,
+          "lng": -71.12921
+        },
+        {
+          "address": "128 Brookway Rd, Roslindale, MA",
+          "lat": 42.29237,
+          "lng": -71.11913
+        },
+        {
+          "address": "30 Annunciation Rd, Roxbury, MA",
+          "where": "Across from the building (Alice Taylor Development)",
+          "lat": 42.33585,
+          "lng": -71.0921
+        },
+        {
+          "address": "205 Townsend St, Roxbury, MA",
+          "where": "Boston Latin Academy, Warren St side; white bin",
+          "lat": 42.31608,
+          "lng": -71.08455
+        },
+        {
+          "address": "61 School St, Roxbury, MA",
+          "where": "Rafael Hernandez School",
+          "lat": 42.31395,
+          "lng": -71.09787
+        },
+        {
+          "address": "400 Frontage Rd, Boston, MA 02118",
+          "where": "Public Works Central Facility",
+          "lat": 42.34089,
+          "lng": -71.06137
+        },
+        {
+          "address": "1 Chandler St, Boston, MA 02116",
+          "where": "Across from the Animal Rescue League of Boston",
+          "lat": 42.34738,
+          "lng": -71.07017
+        },
+        {
+          "address": "315 Gardner St, West Roxbury, MA",
+          "where": "Millennium Park",
+          "lat": 42.2807,
+          "lng": -71.17773
+        },
+        {
+          "address": "39-41 Corey St, West Roxbury, MA",
+          "lat": 42.28542,
+          "lng": -71.15401
+        },
+        {
+          "address": "1205 Centre St, West Roxbury, MA",
+          "where": "Sophie Snow Place",
+          "lat": 42.29836,
+          "lng": -71.13074
+        }
+      ]
+    },
+    {
       "name": "Boston Zero Waste Days",
       "address": "",
       "hours": "Check boston.gov for upcoming dates; arrive 8:30 a.m. to noon.",
@@ -35,7 +261,8 @@
   "sources": [
     "https://www.boston.gov/departments/public-works/recycling-boston",
     "https://www.boston.gov/trash-and-recycling/trash",
-    "https://www.boston.gov/trash-and-recycling/zero-waste-boston/zero-waste-days"
+    "https://www.boston.gov/trash-and-recycling/zero-waste-boston/zero-waste-days",
+    "https://www.boston.gov/trash-and-recycling/special-collection-items/clothing-and-textiles"
   ],
   "overrides": {}
 }

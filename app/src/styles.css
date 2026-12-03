@@ -251,3 +251,13 @@ button.back {
   margin-top: 0.6rem;
   padding-top: 0.4rem;
 }
+
+.distance {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.near-me {
+  margin: 0;
+  font-weight: 600;
+}

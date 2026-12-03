@@ -55,7 +55,13 @@ def _stream_for(item: ItemIn, rules: RuleAnswer, orgs: list[Place]) -> Stream:
 
 
 def _join_names(places: list[Place]) -> str:
-    names = [p.name for p in places]
+    # A network of bins is named once, as "the closest textile drop-off bin".
+    names = list(
+        dict.fromkeys(
+            p.name if p.live_hours else f"the closest {p.name[0].lower()}{p.name[1:]}"
+            for p in places
+        )
+    )
     if len(names) == 1:
         return names[0]
     return ", ".join(names[:-1]) + " or " + names[-1]

@@ -229,3 +229,28 @@ def test_reusable_trash_item_suggests_giving_it_away():
     card = _card("ceramic mug", "Somerville")
     assert card.verdict == Stream.TRASH
     assert card.next_step.startswith("If it's in good shape, donate it")
+
+
+def test_bin_network_is_named_once_as_the_closest_bin():
+    from wicked_sorted.skills import dropoff_finder
+
+    sites = dropoff_finder.sites_for("ma.dropoff.textiles", "Boston")
+    assert len(sites) > 30
+    assert all(s.lat and s.lng for s in sites if not s.live_hours)
+    card = judge(
+        ItemIn(name="towel", condition=Condition.BROKEN),
+        rules_pack.lookup("towel", "Boston"),
+        donation_orgs=[],
+        dropoff_sites=sites,
+    )
+    assert card.next_step.startswith(
+        "Take it to the closest textile drop-off bin or Boston Zero Waste Days."
+    )
+
+
+def test_bins_skip_the_live_hours_lookup():
+    from wicked_sorted.skills import dropoff_finder
+
+    sites = dropoff_finder.sites_for("ma.dropoff.textiles", "Boston")
+    assert not any(s.live_hours for s in sites if s.name == "Textile drop-off bin")
+    assert "live_hours" not in sites[0].model_dump()

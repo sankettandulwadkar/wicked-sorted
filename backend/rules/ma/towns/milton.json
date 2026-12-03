@@ -27,7 +27,9 @@
         "ma.bulky.white_goods",
         "ma.dropoff.plastic_bag"
       ],
-      "website": "https://miltonma.gov/452/Milton-Recycling-Center"
+      "website": "https://miltonma.gov/452/Milton-Recycling-Center",
+      "lat": 42.24653,
+      "lng": -71.06986
     }
   ],
   "links": {

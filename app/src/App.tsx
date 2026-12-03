@@ -9,6 +9,7 @@ import {
 } from './api/client';
 import type { Condition, ItemIn } from './api/client';
 import type { FoundItem, SortResponse } from './api/types';
+import type { Here } from './lib/distance';
 import { shrinkPhoto } from './lib/photo';
 import { loadTown, saveTown } from './lib/town';
 import { Confirm } from './screens/Confirm';
@@ -21,6 +22,8 @@ export function App() {
   const [picking, setPicking] = useState(false);
   const [found, setFound] = useState<FoundItem[] | null>(null);
   const [result, setResult] = useState<SortResponse | null>(null);
+  // Kept in memory for this visit only, never saved (spec: location is not stored).
+  const [here, setHere] = useState<Here | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -86,6 +89,8 @@ export function App() {
         onAnswer={answer}
         onSuggest={(index, name) => void resort(index, { name })}
         onFeedback={(text, name, correct) => void sendMatchFeedback(text, name, correct)}
+        here={here}
+        onHere={setHere}
       />
     );
   } else if (found) {

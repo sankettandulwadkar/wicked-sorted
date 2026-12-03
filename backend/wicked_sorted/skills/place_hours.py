@@ -92,7 +92,12 @@ def _lookup(place: Place, api_key: str, fetch: Fetch) -> tuple[str, str]:
 def add_live_hours(cards: list[Card], fetch: Fetch = _fetch) -> list[Card]:
     """Adds open-now status and phone to every place with an address."""
     api_key = os.environ.get(API_KEY_VAR, "")
-    places = {(p.name, p.address): p for c in cards for p in c.places if p.address}
+    places = {
+        (p.name, p.address): p
+        for c in cards
+        for p in c.places
+        if p.address and p.live_hours
+    }
     if not api_key or not places:
         return cards
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
