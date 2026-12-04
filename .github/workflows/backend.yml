@@ -8,6 +8,7 @@ on:
   # shows up here before it shows up in a deploy.
   schedule:
     - cron: "0 13 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -67,3 +68,15 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  links:
+    # Weekly only: outside sites can be slow or down, which shouldn't block a PR.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: No dead links in the rules pack
+        run: python backend/scripts/check_links.py
