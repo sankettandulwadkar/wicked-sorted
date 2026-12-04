@@ -1,6 +1,11 @@
 import type { IdentifyResponse, SortResponse } from './types';
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  /** True when the request never reached us: no signal. */
+  offline = false;
+}
+
+const OFFLINE_MESSAGE = "You're offline. Try again when you have a connection.";
 
 const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';
 
@@ -46,7 +51,9 @@ async function send<T = SortResponse>(path: string, init: RequestInit): Promise<
   try {
     response = await fetch(path, withId(init));
   } catch {
-    throw new ApiError("You're offline. Try again when you have a connection.");
+    const error = new ApiError(OFFLINE_MESSAGE);
+    error.offline = true;
+    throw error;
   }
   return readResponse<T>(response);
 }

@@ -53,7 +53,7 @@ Wicked Sorted is a phone app for Massachusetts residents. You photograph an item
 
 **Limits shown to users.** 10 photo scans and 30 typed searches per phone per day. At the limit: "You've used today's 10 scans — more tomorrow."
 
-**No signal.** The app shows the last saved results and "You're offline"; new scans wait for the connection.
+**No signal.** The app shows the last saved results and "You're offline"; new scans wait for the connection. On the web, a small service worker (app/public/sw.js) keeps the app's own files so it opens with no signal; API answers are never cached there, and the last results are kept in localStorage until the person deletes them in Settings.
 
 **Accessibility.** Screen-reader labels on every button, card and image (VoiceOver and TalkBack); text scales with the phone's setting; every verdict shows a word, never color alone.
 
