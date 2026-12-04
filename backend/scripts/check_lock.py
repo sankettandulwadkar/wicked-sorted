@@ -33,7 +33,9 @@ def main() -> None:
         if locked.get(name) != version
     ]
     if wrong:
-        sys.exit("Run scripts/lock.sh; the lock is out of date for: " + ", ".join(wrong))
+        sys.exit(
+            "Run scripts/lock.sh; the lock is out of date for: " + ", ".join(wrong)
+        )
     print(f"Lock OK: {len(locked)} packages pinned.")
 
 
