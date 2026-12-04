@@ -30,6 +30,7 @@ class Category(BaseModel):
 
     rule_id: str
     names: list[str]
+    kind: str = Field(default="", description="What belongs here, for the matcher")
     stream: Stream
     prep: str = ""
     hazardous: bool = False
