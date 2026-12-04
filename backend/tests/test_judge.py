@@ -178,8 +178,15 @@ def test_no_site_points_to_beyond_the_bin():
 
 def test_site_without_address_has_no_directions():
     card = _card("old laptop", "Boston", Condition.BROKEN)
-    assert card.places[0].name == "Boston Zero Waste Days"
-    assert card.places[0].directions_url == ""
+    zero_waste_days = [p for p in card.places if p.name == "Boston Zero Waste Days"]
+    assert zero_waste_days[0].directions_url == ""
+
+
+def test_boston_has_year_round_electronics_dropoffs():
+    card = _card("old laptop", "Boston", Condition.BROKEN)
+    mapped = [p for p in card.places if p.lat and p.lng]
+    assert {p.name for p in mapped} == {"Staples (Brighton)", "Best Buy (Dorchester)"}
+    assert all(p.directions_url for p in mapped)
 
 
 def test_greasy_pizza_box_still_recycles():

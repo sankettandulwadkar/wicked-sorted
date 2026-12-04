@@ -4,7 +4,8 @@ Run weekly by CI, so a town or state page that moves is caught before someone
 taps a dead link. A server error (5xx) or a site that can't be reached is tried
 twice more (after 30 seconds, then 2 minutes) and fails the run only if it's
 still broken. Sites that block scripts (403, 429) are only reported, since they
-open fine on a phone.
+open fine on a phone. So are sites in SCRIPT_SHY, which never answer a script
+at all (no status, just a timeout) but open fine in a browser.
 """
 
 from pathlib import Path
@@ -12,12 +13,14 @@ import re
 import sys
 import time
 from urllib.error import HTTPError
+from urllib.parse import urlparse
 from urllib.request import Request
 from urllib.request import urlopen
 
 RULES = Path(__file__).resolve().parents[1] / "rules"
 GONE = {404, 410}
 RETRIES = (30, 120)  # seconds to wait before each new try of a broken link
+SCRIPT_SHY = {"www.bestbuy.com"}  # hangs on any non-browser request
 AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/605.1.15"
 
 
@@ -58,7 +61,7 @@ def main() -> int:
             code = status(url)
         if code != 200:
             print(f"{code or 'unreachable'} {url}")
-        failed += broken(code)
+        failed += broken(code) and urlparse(url).hostname not in SCRIPT_SHY
     print(f"{failed} broken link(s).")
     return 1 if failed else 0
 
