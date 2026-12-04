@@ -1,6 +1,5 @@
-/// <reference types="vitest" />
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 // The dev server listens on the local network so a phone on the same Wi-Fi
 // can open it, and forwards /v1 calls to the API running on this machine.
