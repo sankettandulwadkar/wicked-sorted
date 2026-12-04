@@ -32,7 +32,7 @@
     "eslint": "8.57",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^4.6.2",
-    "jsdom": "^22.1.0",
+    "jsdom": "^31.0.1",
     "prettier": "^3.10.2",
     "typescript": "5.4",
     "vite": "5.4",
