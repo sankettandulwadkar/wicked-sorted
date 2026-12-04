@@ -35,7 +35,8 @@ def status(url: str) -> int:
             return int(page.status)
     except HTTPError as error:
         return error.code
-    except OSError:
+    except OSError as error:
+        print(f"  {url}: {error!r}")
         return 0
 
 
