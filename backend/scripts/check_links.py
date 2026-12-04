@@ -2,9 +2,9 @@
 
 Run weekly by CI, so a town or state page that moves is caught before someone
 taps a dead link. A server error (5xx) or a site that can't be reached is tried
-tried twice more (after 30 seconds, then 2 minutes) and fails the run only if
-it's still broken. Sites that block
-scripts (403, 429) are only reported, since they open fine on a phone.
+twice more (after 30 seconds, then 2 minutes) and fails the run only if it's
+still broken. Sites that block scripts (403, 429) are only reported, since they
+open fine on a phone.
 """
 
 from pathlib import Path
