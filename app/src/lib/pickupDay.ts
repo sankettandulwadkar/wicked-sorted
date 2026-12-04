@@ -1,4 +1,7 @@
-/** The person's pickup weekday, saved on the phone only. */
+/**
+ * The person's pickup weekday, saved on the phone only. Boston homes can have
+ * two, saved as "mon,fri". Their address is never saved.
+ */
 
 export const WEEKDAYS: [string, string][] = [
   ['mon', 'Mon'],
@@ -26,4 +29,22 @@ export function pickupLabel(iso: string): string {
     month: 'short',
     day: 'numeric',
   });
+}
+
+const DAY_NAMES: Record<string, string> = {
+  mon: 'Monday',
+  tue: 'Tuesday',
+  wed: 'Wednesday',
+  thu: 'Thursday',
+  fri: 'Friday',
+  sat: 'Saturday',
+};
+
+/** Turns "mon,fri" into "Monday and Friday". */
+export function dayNames(days: string): string {
+  return days
+    .split(',')
+    .filter(Boolean)
+    .map((day) => DAY_NAMES[day] ?? day)
+    .join(' and ');
 }

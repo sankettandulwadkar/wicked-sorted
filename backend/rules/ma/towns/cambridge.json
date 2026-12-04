@@ -40,6 +40,7 @@
   ],
   "overrides": {},
   "pickup_calendar": {
+    "schedule_area": "CambridgeMA",
     "holiday_shift": "rest_of_week",
     "extra_holidays": [],
     "official_calendar": "https://www.cambridgema.gov/CollectionReminders",

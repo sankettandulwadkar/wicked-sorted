@@ -33,6 +33,7 @@ from wicked_sorted.models import FoundItem
 from wicked_sorted.models import ItemIn
 from wicked_sorted.skills import match_memory
 from wicked_sorted.skills import pickup_calendar
+from wicked_sorted.skills import pickup_lookup
 from wicked_sorted.skills import rules_pack
 from wicked_sorted.skills import usage_limits
 
@@ -292,6 +293,57 @@ def pickup_info(town: str, day: Optional[Weekday] = None) -> PickupInfo:
             for p in pickup_calendar.pickups(day, _today(), extras, weeks=3)
         ]
     return info
+
+
+class AddressLookup(BaseModel):
+    """A home address, sent once to find its pickup days. Never logged or stored."""
+
+    town: str = Field(min_length=1, max_length=60)
+    address: str = Field(min_length=3, max_length=120)
+
+
+class HomePickup(BaseModel):
+    """One upcoming pickup from the town's own schedule."""
+
+    date: str
+    what: str
+
+
+class AddressPickups(BaseModel):
+    """A home's pickup days, as the town's schedule has them."""
+
+    found: bool
+    place: str = ""
+    days: list[str] = Field(default_factory=list)
+    upcoming: list[HomePickup] = Field(default_factory=list)
+    live_calendar: str = ""
+
+
+@app.post("/v1/pickup/lookup")
+def pickup_lookup_for_address(
+    request: AddressLookup, who: Annotated[Caller, Depends(caller)]
+) -> AddressPickups:
+    """Finds a home's trash and recycling days from the town's own schedule.
+
+    The address goes in the request body (never the URL, so it stays out of
+    access logs), is sent once to the town's schedule service, and is dropped.
+    """
+    block = pickup_calendar.town_calendar(request.town)
+    if block is None or "schedule_area" not in block:
+        return AddressPickups(found=False)
+    _limit(usage_limits.check("address", who.install_id, who.network))
+    found = pickup_lookup.lookup(block["schedule_area"], request.address, _today())
+    if found is None or not found.days:
+        return AddressPickups(found=False)
+    return AddressPickups(
+        found=True,
+        place=found.place,
+        days=found.days,
+        upcoming=[
+            HomePickup(date=p.day.isoformat(), what=p.what) for p in found.upcoming
+        ],
+        live_calendar=found.live_calendar,
+    )
 
 
 @app.get("/v1/pickup.ics")

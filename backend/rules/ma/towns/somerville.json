@@ -35,6 +35,7 @@
     "https://www.somervillema.gov/departments/dpw/programs/electronic-waste-recycling-program"
   ],
   "pickup_calendar": {
+    "schedule_area": "Somerville",
     "holiday_shift": "rest_of_week",
     "extra_holidays": [
       "day_after_thanksgiving"

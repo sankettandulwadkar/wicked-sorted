@@ -37,6 +37,11 @@ export function About({ onBack }: Props) {
         <li>Your town and last results stay on your phone.</li>
         <li>Your location, if you share it, never leaves your phone.</li>
         <li>
+          Your address, if you use it to find your pickup days, is sent once to your
+          town&apos;s pickup schedule and never saved. Only your pickup days stay on your
+          phone.
+        </li>
+        <li>
           A random ID made by the app counts your daily scans. We only keep a scrambled
           version of it, for a day.
         </li>
