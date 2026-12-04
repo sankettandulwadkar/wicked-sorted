@@ -1,5 +1,6 @@
 # Library updates arrive as pull requests, once a week, never straight into a
-# deploy. CI tests each one; a person reviews and merges it. Builds install
+# deploy. CI tests each one; Claude merges the ones that pass (Sanket's call,
+# 2026-12-04) and fixes or closes the rest. Builds install
 # only from backend/requirements-lock.txt and app/package-lock.json.
 version: 2
 updates:
@@ -21,6 +22,15 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+      # Packages that must move together, or npm can't install them.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom", "@testing-library/*"]
+      typescript-eslint:
+        patterns: ["@typescript-eslint/*"]
+      vite-and-vitest:
+        patterns: ["vite", "vitest", "@vitest/*", "@vitejs/*"]
+      capacitor:
+        patterns: ["@capacitor/*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
