@@ -261,3 +261,35 @@ button.back {
   margin: 0;
   font-weight: 600;
 }
+
+.app-header {
+  position: relative;
+}
+
+.settings-button {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: #fff;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.setting {
+  border-top: 1px solid #ddd5c4;
+  padding: 1rem 0;
+}
+
+.setting .label {
+  margin: 0 0 0.4rem;
+}
+
+.about h2 {
+  font-size: 1.05rem;
+  margin-top: 1.5rem;
+}

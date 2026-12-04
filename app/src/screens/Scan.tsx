@@ -7,9 +7,22 @@ interface Props {
   onPhoto: (photo: File) => void;
   onTyped: (name: string) => void;
   onChangeTown: () => void;
+  /** False with no signal: scans and searches wait for a connection. */
+  online?: boolean;
+  /** Shows the last saved results; missing when nothing is saved. */
+  onShowSaved?: () => void;
 }
 
-export function Scan({ town, busy, error, onPhoto, onTyped, onChangeTown }: Props) {
+export function Scan({
+  town,
+  busy,
+  error,
+  onPhoto,
+  onTyped,
+  onChangeTown,
+  online = true,
+  onShowSaved,
+}: Props) {
   const [typed, setTyped] = useState('');
   return (
     <section>
@@ -19,6 +32,19 @@ export function Scan({ town, busy, error, onPhoto, onTyped, onChangeTown }: Prop
           Change
         </button>
       </div>
+      {!online && (
+        <div className="notice" role="status">
+          <p>
+            You&apos;re offline. Scans and searches will work again once you have a
+            connection.
+          </p>
+          {onShowSaved && (
+            <button type="button" className="button" onClick={onShowSaved}>
+              See my last results
+            </button>
+          )}
+        </div>
+      )}
       <h1>What are you getting rid of?</h1>
       <label className="button primary">
         Take or choose a photo

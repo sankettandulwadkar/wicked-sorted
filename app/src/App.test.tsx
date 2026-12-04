@@ -372,3 +372,58 @@ test('shows only the first three of many bins, with a count', async () => {
   expect(screen.getAllByRole('link', { name: 'Textile drop-off bin' })).toHaveLength(3);
   expect(screen.getByText(/5 places take this/)).toBeInTheDocument();
 });
+
+test('with no signal, a search shows the last saved results', async () => {
+  localStorage.setItem('wicked-sorted.town', 'Somerville');
+  const sort = vi.spyOn(client, 'sortTyped').mockResolvedValueOnce(RESULT);
+  render(<App />);
+  await userEvent.type(screen.getByLabelText('Or type an item'), 'jacket');
+  await userEvent.click(screen.getByRole('button', { name: 'Check' }));
+  await userEvent.click(screen.getAllByRole('button', { name: /Scan again/ })[0]);
+  const offline = new client.ApiError("You're offline.");
+  offline.offline = true;
+  sort.mockRejectedValueOnce(offline);
+  await userEvent.type(screen.getByLabelText('Or type an item'), 'coat');
+  await userEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(screen.getByText(/These are your last results/)).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'jacket' })).toBeInTheDocument();
+});
+
+test('settings can delete saved results and open About our data', async () => {
+  localStorage.setItem('wicked-sorted.town', 'Somerville');
+  localStorage.setItem(
+    'wicked-sorted.last-result',
+    JSON.stringify({
+      town: 'Somerville',
+      result: RESULT,
+      savedAt: new Date().toISOString(),
+    }),
+  );
+  render(<App />);
+  await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Delete my saved results' }));
+  expect(localStorage.getItem('wicked-sorted.last-result')).toBeNull();
+  expect(screen.getByText('No saved results.')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'About our data' }));
+  expect(screen.getByRole('heading', { name: 'About our data' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: '← Back' }));
+  await userEvent.click(screen.getByRole('button', { name: '← Back' }));
+  expect(screen.getByText('What are you getting rid of?')).toBeInTheDocument();
+});
+
+test('offline, the scan screen offers the last results', async () => {
+  localStorage.setItem('wicked-sorted.town', 'Somerville');
+  localStorage.setItem(
+    'wicked-sorted.last-result',
+    JSON.stringify({
+      town: 'Somerville',
+      result: RESULT,
+      savedAt: new Date().toISOString(),
+    }),
+  );
+  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+  render(<App />);
+  expect(screen.getByText(/You're offline/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'See my last results' }));
+  expect(screen.getByRole('heading', { name: 'jacket' })).toBeInTheDocument();
+});

@@ -18,6 +18,8 @@ export function formatDate(iso: string): string {
 
 interface Props {
   result: SortResponse;
+  /** Shown above the cards, e.g. when these are saved results with no signal. */
+  notice?: string;
   onBack: () => void;
   onAnswer: (index: number, condition: Condition) => void;
   onSuggest: (index: number, name: string) => void;
@@ -57,8 +59,30 @@ function NearMe({
   );
 }
 
+function Notices({ result, notice }: Pick<Props, 'result' | 'notice'>) {
+  return (
+    <>
+      {notice && (
+        <p className="notice" role="status">
+          {notice}
+        </p>
+      )}
+      {!result.town_covered && (
+        <p className="notice">
+          Local details for your town aren&apos;t covered yet, so these are statewide
+          answers.
+        </p>
+      )}
+      {result.cards.length === 0 && (
+        <p>We didn&apos;t find any items. Try another photo.</p>
+      )}
+    </>
+  );
+}
+
 export function Results({
   result,
+  notice,
   onBack,
   onAnswer,
   onSuggest,
@@ -83,15 +107,7 @@ export function Results({
           We couldn&apos;t get your location. Check location access for this site.
         </p>
       )}
-      {!result.town_covered && (
-        <p className="notice">
-          Local details for your town aren&apos;t covered yet, so these are statewide
-          answers.
-        </p>
-      )}
-      {result.cards.length === 0 && (
-        <p>We didn&apos;t find any items. Try another photo.</p>
-      )}
+      <Notices result={result} notice={notice} />
       {result.cards.map((card, index) => (
         <ResultCard
           key={`${card.item}-${index}`}
