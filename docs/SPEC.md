@@ -138,6 +138,12 @@ No MA source has a public API, so the **rules pack** is our own versioned JSON (
 
 **Place reports:** saved in a DynamoDB table (place, town, reason, date; no user details) and expire after 90 days. Two reports on one place show "Reported closed — check before going" until verified. The verification agent renews each place's status before reports expire.
 
+### Our own calls
+
+A few rules have no Massachusetts source, so the rules pack cites this section (`ws.src.our_call`) instead:
+
+- **Receipts go in the trash.** Most are shiny thermal paper, which can't be recycled. RecycleSmartMA has no entry for receipts. Decided by Sanket, Dec 4, 2026.
+
 ## 7. Tech stack and infrastructure
 
 | Layer | Choice |

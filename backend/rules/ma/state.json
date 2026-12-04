@@ -7,7 +7,8 @@
     "ma.src.recycle_smart": "https://recyclesmartma.org/",
     "ma.src.beyond_the_bin": "https://www.recyclesmartma.org/beyond-the-bin-search/",
     "ma.src.smart_recycling_guide": "https://recyclesmartma.org/smart-recycling-guide/",
-    "ma.src.recyclopedia": "https://recyclesmartma.org/results-materials/"
+    "ma.src.recyclopedia": "https://recyclesmartma.org/results-materials/",
+    "ws.src.our_call": "https://github.com/sankettandulwadkar/wicked-sorted/blob/main/docs/SPEC.md#our-own-calls"
   },
   "categories": {
     "aluminum_can": {
@@ -728,6 +729,21 @@
       "instruction": "Use your town's yard waste pickup or drop it off at the transfer station or compost site.",
       "source": "ma.src.recyclopedia",
       "kind": "Leaves, grass, branches and other yard waste."
+    },
+    "receipt": {
+      "rule_id": "ma.trash.receipt",
+      "names": [
+        "receipt",
+        "receipts",
+        "store receipt",
+        "register receipt",
+        "gas receipt",
+        "thermal paper"
+      ],
+      "stream": "trash",
+      "prep": "Most receipts are shiny thermal paper, which can't be recycled.",
+      "source": "ws.src.our_call",
+      "kind": "Store and gas station receipts (shiny thermal paper)."
     }
   }
 }
