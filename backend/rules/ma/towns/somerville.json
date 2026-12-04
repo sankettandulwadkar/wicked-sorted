@@ -1,8 +1,8 @@
 {
   "town": "somerville",
   "name": "Somerville",
-  "version": "2026-12-01",
-  "last_updated": "2026-12-01",
+  "version": "2026-12-04",
+  "last_updated": "2026-12-04",
   "recycling_bin": "Zero-Sort recycling cart",
   "pickup": "Curbside, weekly, on the same day as trash",
   "holiday_rule": "Collection is one day late after a City holiday.",
@@ -13,10 +13,26 @@
   "overrides": {},
   "service": "curbside",
   "recycle_instruction": "Put it in your Zero-Sort recycling cart.",
-  "dropoff_sites": [],
+  "dropoff_sites": [
+    {
+      "name": "Somerville DPW Yard",
+      "address": "1 Franey Rd, Somerville, MA 02145",
+      "hours": "Mon–Fri 8:30 a.m.–noon and 1–3:30 p.m.",
+      "note": "Free for Somerville residents. Show proof of residency (license or utility bill) at the guard shack. Electronics, cables, TVs and monitors (no broken glass), small appliances.",
+      "accepts": [
+        "ma.dropoff.small_electronics",
+        "ma.dropoff.flat_tv",
+        "ma.dropoff.crt"
+      ],
+      "website": "https://www.somervillema.gov/departments/dpw/programs/electronic-waste-recycling-program",
+      "lat": 42.39652,
+      "lng": -71.10752
+    }
+  ],
   "bulky": {},
   "sources": [
-    "https://www.somervillema.gov/trash"
+    "https://www.somervillema.gov/trash",
+    "https://www.somervillema.gov/departments/dpw/programs/electronic-waste-recycling-program"
   ],
   "pickup_calendar": {
     "holiday_shift": "rest_of_week",
