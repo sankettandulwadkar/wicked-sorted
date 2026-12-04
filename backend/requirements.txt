@@ -4,3 +4,5 @@ anthropic==2.16.0
 python-multipart==0.0.32
 mangum==0.22.0
 httpx==0.29.0
+# FastAPI 0.162 telemetry breaks with opentelemetry-api 1.46 (get_logger signature).
+opentelemetry-api==1.45.3
