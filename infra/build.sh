@@ -6,7 +6,8 @@ ROOT="$(cd .. && pwd)"
 OUT="build/lambda"
 
 rm -rf "$OUT" && mkdir -p "$OUT"
-"$ROOT/.venv/bin/pip" install --quiet -r "$ROOT/backend/requirements.txt" \
+# Only the locked versions, and nothing they'd pull in on their own (--no-deps).
+"$ROOT/.venv/bin/pip" install --quiet --no-deps -r "$ROOT/backend/requirements-lock.txt" \
   --platform manylinux2014_aarch64 --implementation cp --python-version 3.12 \
   --only-binary=:all: --target "$OUT"
 cp -R "$ROOT/backend/wicked_sorted" "$ROOT/backend/rules" "$OUT/"
