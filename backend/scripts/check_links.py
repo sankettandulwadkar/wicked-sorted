@@ -2,7 +2,8 @@
 
 Run weekly by CI, so a town or state page that moves is caught before someone
 taps a dead link. A server error (5xx) or a site that can't be reached is tried
-again after a pause and fails the run if it's still broken. Sites that block
+tried twice more (after 30 seconds, then 2 minutes) and fails the run only if
+it's still broken. Sites that block
 scripts (403, 429) are only reported, since they open fine on a phone.
 """
 
@@ -16,7 +17,7 @@ from urllib.request import urlopen
 
 RULES = Path(__file__).resolve().parents[1] / "rules"
 GONE = {404, 410}
-RETRY_AFTER = 30  # seconds before trying a server error again
+RETRIES = (30, 120)  # seconds to wait before each new try of a broken link
 AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/605.1.15"
 
 
@@ -50,8 +51,10 @@ def main() -> int:
     failed = 0
     for url in links():
         code = status(url)
-        if broken(code) and code not in GONE:
-            time.sleep(RETRY_AFTER)
+        for wait in RETRIES:
+            if not broken(code) or code in GONE:
+                break
+            time.sleep(wait)
             code = status(url)
         if code != 200:
             print(f"{code or 'unreachable'} {url}")
