@@ -160,7 +160,7 @@ No user database. Scan history, town and settings live on the phone. Photos are 
 **Cost and abuse limits**
 
 - AI cost under $0.05 per scan (to be measured in Phase 0).
-- 10 photo scans and 30 typed searches per phone per day, tracked by an anonymous app-generated ID kept on the server for 24 hours only, plus per-IP limits.
+- 10 photo scans and 30 typed searches per phone per day, tracked by an anonymous app-generated ID kept on the server for 24 hours only, plus per-IP limits. The server keeps only a hash of that ID. Each phone gets one vote per typed word when teaching the matcher, ever; the vote is remembered as a hash of the ID and the word, so neither can be read back.
 - Photo size cap and a cap on items per pile.
 - Total monthly spend across AWS, Anthropic and Google under $50, with AWS Budgets and console alerts. Raised only for public launch.
 
