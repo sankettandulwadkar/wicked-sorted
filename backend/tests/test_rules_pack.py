@@ -75,3 +75,17 @@ def test_overlay_override_applies(tmp_path, monkeypatch):
     finally:
         rules_pack.load_state_pack.cache_clear()
         rules_pack.load_town_overlay.cache_clear()
+
+
+def test_common_electronics_match_without_claude():
+    for name in [
+        "wireless mouse",
+        "charging cable",
+        "power strip",
+        "smartwatch",
+        "portable ssd",
+    ]:
+        category = rules_pack.find_category(name)
+        assert (
+            category is not None and category.rule_id == "ma.dropoff.small_electronics"
+        ), name
