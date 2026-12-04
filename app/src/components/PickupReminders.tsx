@@ -26,9 +26,11 @@ function OfficialLink({ info, text }: { info: PickupInfo; text: string }) {
 
 function AddressForm({
   town,
+  canPick,
   onFound,
 }: {
   town: string;
+  canPick: boolean;
   onFound: (found: AddressPickups) => void;
 }) {
   const [address, setAddress] = useState('');
@@ -47,7 +49,7 @@ function AddressForm({
         onFound(found);
       } else {
         setProblem(
-          `We couldn't find that address in ${town}'s pickup schedule. Check the street number and name, or pick your day below.`,
+          `We couldn't find that address in ${town}'s pickup schedule. Check the street number and name, or ${canPick ? 'pick your day below' : `use the city's own schedule below`}.`,
         );
       }
     } catch (error) {
@@ -234,6 +236,7 @@ export function PickupReminders({ town }: { town: string }) {
     <>
       <AddressForm
         town={town}
+        canPick={info.calendar}
         onFound={(next) => {
           setFound(next);
           pick(next.days.join(','));
