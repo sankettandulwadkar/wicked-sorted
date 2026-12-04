@@ -5,7 +5,7 @@
   "sources": {
     "ma.src.waste_bans": "https://www.mass.gov/guides/massdep-waste-disposal-bans",
     "ma.src.recycle_smart": "https://recyclesmartma.org/",
-    "ma.src.beyond_the_bin": "https://www.mass.gov/guides/beyond-the-bin-recycling-directory",
+    "ma.src.beyond_the_bin": "https://www.recyclesmartma.org/beyond-the-bin-search/",
     "ma.src.smart_recycling_guide": "https://recyclesmartma.org/smart-recycling-guide/",
     "ma.src.recyclopedia": "https://recyclesmartma.org/results-materials/"
   },
