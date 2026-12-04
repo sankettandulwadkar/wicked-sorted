@@ -167,3 +167,29 @@ export async function pickupInfo(town: string, day?: string): Promise<PickupInfo
 export function pickupCalendarUrl(town: string, day: string): string {
   return `/v1/pickup.ics?${new URLSearchParams({ town, day })}`;
 }
+
+export interface AddressPickups {
+  found: boolean;
+  /** The home as the town's schedule names it, to confirm the right one. */
+  place: string;
+  /** Usual pickup weekdays, like ["thu"] or ["mon", "fri"]. */
+  days: string[];
+  upcoming: { date: string; what: string }[];
+  /** A webcal:// feed of the town's own schedule for this home. */
+  live_calendar: string;
+}
+
+/**
+ * Looks up a home's pickup days. The address goes in the request body, is sent
+ * once to the town's schedule service, and is never saved anywhere.
+ */
+export async function lookupPickupDays(
+  town: string,
+  address: string,
+): Promise<AddressPickups> {
+  return send<AddressPickups>('/v1/pickup/lookup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ town, address }),
+  });
+}

@@ -294,11 +294,12 @@
   ],
   "overrides": {},
   "pickup_calendar": {
+    "schedule_area": "Boston",
     "holiday_shift": "official_only",
     "extra_holidays": [],
     "official_calendar": "https://www.boston.gov/trash-day-schedule",
     "official_name": "Boston's Trash Day schedule",
-    "note": "Boston's pickup days and holiday delays differ by neighborhood, so the city's own calendar for your address is the one to use.",
+    "note": "Holiday delays in Boston differ by neighborhood, so the city's own schedule is the one to follow.",
     "source": "https://www.boston.gov/trash-day-schedule"
   }
 }

@@ -1,13 +1,123 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
-import { pickupCalendarUrl, pickupInfo, type PickupInfo } from '../api/client';
-import { WEEKDAYS, loadPickupDay, pickupLabel, savePickupDay } from '../lib/pickupDay';
+import {
+  ApiError,
+  lookupPickupDays,
+  pickupCalendarUrl,
+  pickupInfo,
+  type AddressPickups,
+  type PickupInfo,
+} from '../api/client';
+import {
+  WEEKDAYS,
+  dayNames,
+  loadPickupDay,
+  pickupLabel,
+  savePickupDay,
+} from '../lib/pickupDay';
 
 function OfficialLink({ info, text }: { info: PickupInfo; text: string }) {
   return (
     <a href={info.official_calendar} target="_blank" rel="noreferrer">
       {text}
     </a>
+  );
+}
+
+function AddressForm({
+  town,
+  canPick,
+  onFound,
+}: {
+  town: string;
+  canPick: boolean;
+  onFound: (found: AddressPickups) => void;
+}) {
+  const [address, setAddress] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+
+  async function find(event: FormEvent) {
+    event.preventDefault();
+    if (address.trim().length < 3) return;
+    setBusy(true);
+    setProblem('');
+    try {
+      const found = await lookupPickupDays(town, address.trim());
+      if (found.found) {
+        setAddress('');
+        onFound(found);
+      } else {
+        setProblem(
+          `We couldn't find that address in ${town}'s pickup schedule. Check the street number and name, or ${canPick ? 'pick your day below' : `use the city's own schedule below`}.`,
+        );
+      }
+    } catch (error) {
+      setProblem(error instanceof ApiError ? error.message : 'Something went wrong.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={(event) => void find(event)}>
+      <p>
+        Want a reminder the night before trash and recycling day? Enter your street
+        address and we’ll find your pickup days.
+      </p>
+      <input
+        aria-label="Street address"
+        placeholder="Street address, like 12 Elm St"
+        autoComplete="street-address"
+        value={address}
+        onChange={(event) => setAddress(event.target.value)}
+      />
+      <button type="submit" className="button primary" disabled={busy}>
+        {busy ? 'Finding…' : 'Find my pickup days'}
+      </button>
+      <p className="hint">
+        Your address is only used to look up your days in {town}’s pickup schedule. We
+        never save it, on this phone or on our servers. Only your pickup days are kept, on
+        this phone.
+      </p>
+      {problem && <p role="alert">{problem}</p>}
+    </form>
+  );
+}
+
+function Found({
+  found,
+  town,
+  showUpcoming,
+}: {
+  found: AddressPickups;
+  town: string;
+  showUpcoming: boolean;
+}) {
+  return (
+    <div className="found-days">
+      <p>
+        <strong>{found.place}</strong>: trash and recycling on{' '}
+        <strong>{dayNames(found.days.join(','))}</strong>.
+      </p>
+      {showUpcoming && (
+        <ul className="pickups">
+          {found.upcoming.map((pickup) => (
+            <li key={pickup.date}>
+              {pickupLabel(pickup.date)}
+              <span className="hint"> · {pickup.what}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <a className="button" href={found.live_calendar}>
+        Follow {town}’s live schedule
+      </a>
+      <p className="hint">
+        Adds {town}’s own schedule for your home to your calendar. It changes by itself
+        for holiday and weather delays, but has no reminders.
+      </p>
+    </div>
   );
 }
 
@@ -26,11 +136,22 @@ function Upcoming({ info }: { info: PickupInfo }) {
   );
 }
 
-function Calendar({ town, info }: { town: string; info: PickupInfo }) {
-  const [day, setDay] = useState(loadPickupDay);
+function DayPicker({
+  day,
+  found,
+  onPick,
+}: {
+  day: string;
+  found: boolean;
+  onPick: (day: string) => void;
+}) {
   return (
     <>
-      <p>Which day is your trash and recycling picked up?</p>
+      <p>
+        {found
+          ? 'Not the right day? Pick yours:'
+          : 'Or pick the day your trash and recycling is picked up:'}
+      </p>
       <div className="chips" role="group" aria-label="Pickup day">
         {WEEKDAYS.map(([value, label]) => (
           <button
@@ -38,16 +159,12 @@ function Calendar({ town, info }: { town: string; info: PickupInfo }) {
             type="button"
             className="chip"
             aria-pressed={day === value}
-            onClick={() => {
-              savePickupDay(value);
-              setDay(value);
-            }}
+            onClick={() => onPick(value)}
           >
             {label}
           </button>
         ))}
       </div>
-      {day && <PickupDetails town={town} day={day} info={info} />}
     </>
   );
 }
@@ -77,16 +194,21 @@ function PickupDetails({
       </a>
       <p className="hint">
         Adds the next 12 months, each with a reminder at 7 p.m. the night before, and
-        moves pickups a day after holidays. For weather delays or your exact address, use{' '}
+        moves pickups a day after holidays. For weather delays, use{' '}
         <OfficialLink info={info} text={info.official_name} />.
       </p>
     </>
   );
 }
 
-/** Pickup reminders in Settings: a calendar file, or the town's own calendar. */
+/**
+ * Pickup reminders in Settings. The person types their address once to find
+ * their days (or picks the day themselves), then adds them to their calendar.
+ */
 export function PickupReminders({ town }: { town: string }) {
   const [info, setInfo] = useState<PickupInfo | null | undefined>(undefined);
+  const [day, setDay] = useState(loadPickupDay);
+  const [found, setFound] = useState<AddressPickups | null>(null);
   useEffect(() => {
     let current = true;
     void pickupInfo(town).then((next) => current && setInfo(next));
@@ -102,12 +224,38 @@ export function PickupReminders({ town }: { town: string }) {
   if (!info.curbside) {
     return <p>{town} has no curbside pickup, so there are no pickup days to add.</p>;
   }
-  if (!info.calendar) {
-    return (
-      <p>
-        {info.note} <OfficialLink info={info} text={`Open ${info.official_name}`} />.
-      </p>
-    );
+
+  function pick(days: string) {
+    savePickupDay(days);
+    setDay(days);
   }
-  return <Calendar town={town} info={info} />;
+
+  // One weekday: our calendar file, with reminders, works for this town.
+  const oneDay = info.calendar && WEEKDAYS.some(([value]) => value === day);
+  return (
+    <>
+      <AddressForm
+        town={town}
+        canPick={info.calendar}
+        onFound={(next) => {
+          setFound(next);
+          pick(next.days.join(','));
+        }}
+      />
+      {found && <Found found={found} town={town} showUpcoming={!info.calendar} />}
+      {info.calendar ? (
+        <>
+          <DayPicker day={day} found={found !== null} onPick={pick} />
+          {oneDay && <PickupDetails town={town} day={day} info={info} />}
+        </>
+      ) : (
+        <>
+          {day && !found && <p>Your pickup days: {dayNames(day)}.</p>}
+          <p>
+            {info.note} <OfficialLink info={info} text={`Open ${info.official_name}`} />.
+          </p>
+        </>
+      )}
+    </>
+  );
 }

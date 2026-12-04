@@ -93,7 +93,7 @@ def test_pickup_info_for_boston_points_to_the_city():
     body = client.get("/v1/pickup", params={"town": "Boston", "day": "thu"}).json()
     assert body["calendar"] is False
     assert body["upcoming"] == []
-    assert "neighborhood" in body["note"]
+    assert "neighborhood" in body["note"]  # holiday delays vary
 
 
 def test_pickup_info_without_curbside():
