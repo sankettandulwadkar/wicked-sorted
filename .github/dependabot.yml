@@ -31,6 +31,10 @@ updates:
         patterns: ["vite", "vitest", "@vitest/*", "@vitejs/*"]
       capacitor:
         patterns: ["@capacitor/*"]
+    ignore:
+      # eslint-plugin-react doesn't support ESLint 10 yet; try again when it does.
+      - dependency-name: "eslint"
+        versions: [">=10"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

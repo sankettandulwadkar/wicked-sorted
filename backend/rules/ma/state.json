@@ -23,7 +23,8 @@
       "prep": "Empty and rinse.",
       "trash_banned": true,
       "source": "ma.src.recycle_smart",
-      "greasy_prep": "Scrape out the food and rinse it first."
+      "greasy_prep": "Scrape out the food and rinse it first.",
+      "kind": "Aluminum drink cans."
     },
     "glass_bottle": {
       "rule_id": "ma.recycle.glass_bottle",
@@ -40,7 +41,8 @@
       "prep": "Empty and rinse.",
       "trash_banned": true,
       "source": "ma.src.recycle_smart",
-      "greasy_prep": "Scrape out the food and rinse it first."
+      "greasy_prep": "Scrape out the food and rinse it first.",
+      "kind": "Glass bottles and jars for food or drinks."
     },
     "plastic_bottle": {
       "rule_id": "ma.recycle.plastic_bottle",
@@ -57,7 +59,8 @@
       "prep": "Empty and rinse.",
       "trash_banned": true,
       "source": "ma.src.recycle_smart",
-      "greasy_prep": "Scrape out the food and rinse it first."
+      "greasy_prep": "Scrape out the food and rinse it first.",
+      "kind": "Plastic bottles and jugs with a neck: drinks, milk, detergent, shampoo."
     },
     "cardboard": {
       "rule_id": "ma.recycle.cardboard",
@@ -71,7 +74,8 @@
       "stream": "recycle",
       "prep": "Flatten and keep dry.",
       "trash_banned": true,
-      "source": "ma.src.recycle_smart"
+      "source": "ma.src.recycle_smart",
+      "kind": "Cardboard and paperboard boxes, including cereal and shipping boxes."
     },
     "paper": {
       "rule_id": "ma.recycle.paper",
@@ -88,7 +92,8 @@
       "stream": "recycle",
       "prep": "Keep dry.",
       "trash_banned": true,
-      "source": "ma.src.recycle_smart"
+      "source": "ma.src.recycle_smart",
+      "kind": "Clean dry paper: mail, office paper, newspapers, magazines, paper bags."
     },
     "paper_towel": {
       "rule_id": "ma.trash.paper_towel",
@@ -101,7 +106,8 @@
       ],
       "stream": "trash",
       "prep": "Used napkins, paper towels and tissues can't be recycled. Compost them if you can.",
-      "source": "ma.src.recycle_smart"
+      "source": "ma.src.recycle_smart",
+      "kind": "Used paper towels, napkins and tissues."
     },
     "foam": {
       "rule_id": "ma.trash.foam",
@@ -113,7 +119,8 @@
       ],
       "stream": "trash",
       "prep": "Foam is not accepted in curbside recycling.",
-      "source": "ma.src.recycle_smart"
+      "source": "ma.src.recycle_smart",
+      "kind": "Styrofoam (polystyrene foam) cups, containers, trays and packing peanuts."
     },
     "plastic_bag": {
       "rule_id": "ma.dropoff.plastic_bag",
@@ -125,7 +132,8 @@
       ],
       "stream": "special_dropoff",
       "prep": "Never put bags in the recycling cart. Return clean, dry bags to a store drop-off bin.",
-      "source": "ma.src.recycle_smart"
+      "source": "ma.src.recycle_smart",
+      "kind": "Thin stretchy plastic: bags, film, wrap, bubble wrap."
     },
     "lithium_battery": {
       "rule_id": "ma.dropoff.lithium_battery",
@@ -138,7 +146,8 @@
       "stream": "special_dropoff",
       "hazardous": true,
       "safety_tip": "Tape the battery ends before you drop it off; damaged lithium batteries can start fires.",
-      "source": "ma.src.beyond_the_bin"
+      "source": "ma.src.beyond_the_bin",
+      "kind": "Rechargeable and lithium batteries on their own (not inside a device)."
     },
     "lead_acid_battery": {
       "rule_id": "ma.dropoff.lead_acid_battery",
@@ -150,7 +159,8 @@
       "hazardous": true,
       "trash_banned": true,
       "safety_tip": "Keep it upright and don't let the terminals touch metal.",
-      "source": "ma.src.waste_bans"
+      "source": "ma.src.waste_bans",
+      "kind": "Car and other lead-acid batteries."
     },
     "crt_tv": {
       "rule_id": "ma.dropoff.crt",
@@ -162,7 +172,8 @@
       ],
       "stream": "special_dropoff",
       "trash_banned": true,
-      "source": "ma.src.waste_bans"
+      "source": "ma.src.waste_bans",
+      "kind": "Old bulky tube TVs and CRT monitors."
     },
     "small_electronics": {
       "rule_id": "ma.dropoff.small_electronics",
@@ -174,11 +185,42 @@
         "keyboard",
         "headphones",
         "toaster",
-        "microwave"
+        "microwave",
+        "electronics",
+        "computer mouse",
+        "wireless mouse",
+        "charger",
+        "charging cable",
+        "usb cable",
+        "power cord",
+        "power strip",
+        "power adapter",
+        "usb adapter",
+        "usb receiver",
+        "smartwatch",
+        "smart watch",
+        "fitness tracker",
+        "hard drive",
+        "external hard drive",
+        "ssd",
+        "portable ssd",
+        "flash drive",
+        "usb drive",
+        "router",
+        "modem",
+        "speaker",
+        "bluetooth speaker",
+        "game controller",
+        "video game console",
+        "remote control",
+        "camera",
+        "e-reader",
+        "earbuds"
       ],
       "stream": "special_dropoff",
       "donatable": true,
-      "source": "ma.src.beyond_the_bin"
+      "source": "ma.src.beyond_the_bin",
+      "kind": "Electronics: anything with a plug, battery or circuit board that isn't a big appliance or a TV. Computers, phones, tablets, mice, keyboards, cables, chargers, power strips, adapters, drives, smartwatches, speakers, headphones, game consoles, small kitchen appliances."
     },
     "textiles": {
       "rule_id": "ma.dropoff.textiles",
@@ -210,7 +252,8 @@
       "prep": "Worn or torn textiles still go to a textile drop-off bin, not the trash.",
       "trash_banned": true,
       "donatable": true,
-      "source": "ma.src.waste_bans"
+      "source": "ma.src.waste_bans",
+      "kind": "Clothing, shoes and household fabric, in any condition."
     },
     "mattress": {
       "rule_id": "ma.bulky.mattress",
@@ -221,7 +264,8 @@
       "stream": "special_dropoff",
       "trash_banned": true,
       "bulky": true,
-      "source": "ma.src.waste_bans"
+      "source": "ma.src.waste_bans",
+      "kind": "Mattresses and box springs."
     },
     "appliance": {
       "rule_id": "ma.bulky.white_goods",
@@ -238,7 +282,8 @@
       "trash_banned": true,
       "bulky": true,
       "donatable": true,
-      "source": "ma.src.waste_bans"
+      "source": "ma.src.waste_bans",
+      "kind": "Large household appliances (white goods)."
     },
     "chip_bag": {
       "rule_id": "ma.trash.chip_bag",
@@ -248,7 +293,8 @@
         "snack wrapper"
       ],
       "stream": "trash",
-      "source": "ma.src.recycle_smart"
+      "source": "ma.src.recycle_smart",
+      "kind": "Crinkly multi-layer snack packaging: chip bags, candy and snack wrappers."
     },
     "metal_can": {
       "rule_id": "ma.recycle.metal_can",
@@ -264,7 +310,8 @@
       "prep": "Empty and rinse.",
       "trash_banned": true,
       "source": "ma.src.recyclopedia",
-      "greasy_prep": "Scrape out the food and rinse it first."
+      "greasy_prep": "Scrape out the food and rinse it first.",
+      "kind": "Steel and tin food cans."
     },
     "plastic_tub": {
       "rule_id": "ma.recycle.plastic_tub",
@@ -280,7 +327,8 @@
       "prep": "Empty and rinse. Put foil tops in the trash.",
       "trash_banned": true,
       "source": "ma.src.recyclopedia",
-      "greasy_prep": "Scrape out the food and rinse it first."
+      "greasy_prep": "Scrape out the food and rinse it first.",
+      "kind": "Rigid plastic food tubs, cups and containers without a neck."
     },
     "takeout_container": {
       "rule_id": "ma.recycle.takeout_container",
@@ -293,7 +341,8 @@
       "stream": "recycle",
       "prep": "Rinse or wipe off food. Black plastic containers go in the trash.",
       "source": "ma.src.recyclopedia",
-      "greasy_prep": "Scrape out the food and rinse it first."
+      "greasy_prep": "Scrape out the food and rinse it first.",
+      "kind": "Rigid plastic takeout and to-go containers."
     },
     "aluminum_foil": {
       "rule_id": "ma.recycle.aluminum_foil",
@@ -308,7 +357,8 @@
       "prep": "Rinse or wipe off food.",
       "trash_banned": true,
       "source": "ma.src.recyclopedia",
-      "greasy_prep": "Scrape out the food and rinse it first."
+      "greasy_prep": "Scrape out the food and rinse it first.",
+      "kind": "Clean aluminum foil and foil trays."
     },
     "pizza_box": {
       "rule_id": "ma.recycle.pizza_box",
@@ -319,7 +369,8 @@
       "prep": "Remove all food, liners and the plastic pizza saver. Grease is OK. Frozen pizza boxes go in the trash.",
       "trash_banned": true,
       "source": "ma.src.recyclopedia",
-      "greasy_prep": "Scrape out the food first. Grease is OK."
+      "greasy_prep": "Scrape out the food first. Grease is OK.",
+      "kind": "Pizza boxes."
     },
     "egg_carton": {
       "rule_id": "ma.recycle.egg_carton",
@@ -329,7 +380,8 @@
       "stream": "recycle",
       "prep": "Paper egg cartons only; foam ones go in the trash.",
       "trash_banned": true,
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Egg cartons."
     },
     "paper_cup": {
       "rule_id": "ma.recycle.paper_cup",
@@ -341,7 +393,8 @@
       "stream": "recycle",
       "prep": "Pour out all liquid. Lids and straws go in the trash.",
       "trash_banned": true,
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Paper hot drink cups."
     },
     "plastic_cup": {
       "rule_id": "ma.recycle.plastic_cup",
@@ -352,7 +405,8 @@
       ],
       "stream": "recycle",
       "prep": "Empty it and put the lid back on. Clear cups only; colored cups and straws go in the trash.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Plastic cold drink cups."
     },
     "window_glass": {
       "rule_id": "ma.trash.window_glass",
@@ -364,7 +418,8 @@
       "stream": "trash",
       "prep": "Only bottles and jars go in recycling.",
       "safety_tip": "Wrap broken glass in newspaper or put it in a box before it goes in the trash.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Flat or broken glass: windows, mirrors, broken glass."
     },
     "dishware": {
       "rule_id": "ma.trash.dishware",
@@ -380,7 +435,8 @@
       "stream": "trash",
       "donatable": true,
       "instruction": "If it's in good shape, donate it or give it away. If not, put it in the trash.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Drinking glasses, ceramics and dishes."
     },
     "carton": {
       "rule_id": "ma.trash.carton",
@@ -392,7 +448,8 @@
       ],
       "stream": "trash",
       "prep": "Most Massachusetts recycling programs don't take cartons.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Milk, juice and other drink cartons."
     },
     "straw_utensil": {
       "rule_id": "ma.trash.straw_utensil",
@@ -405,7 +462,8 @@
         "plastic knife"
       ],
       "stream": "trash",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Plastic straws and plastic cutlery."
     },
     "paper_plate": {
       "rule_id": "ma.trash.paper_plate",
@@ -413,7 +471,8 @@
         "paper plate"
       ],
       "stream": "trash",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Paper plates."
     },
     "aerosol": {
       "rule_id": "ma.trash.aerosol",
@@ -425,7 +484,8 @@
       "stream": "trash",
       "prep": "Only when completely empty. Recycling plants don't take aerosol cans.",
       "safety_tip": "Never puncture or burn an aerosol can.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Aerosol and spray cans."
     },
     "light_bulb": {
       "rule_id": "ma.trash.light_bulb",
@@ -436,7 +496,8 @@
       ],
       "stream": "trash",
       "prep": "LED and regular bulbs only. Fluorescent bulbs and CFLs need a special drop-off.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Incandescent and LED light bulbs (not fluorescent)."
     },
     "plastic_hanger": {
       "rule_id": "ma.trash.plastic_hanger",
@@ -447,7 +508,8 @@
       ],
       "stream": "trash",
       "prep": "Never put hangers in recycling. Dry cleaners often take metal hangers back.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Plastic clothes hangers."
     },
     "garden_hose": {
       "rule_id": "ma.trash.garden_hose",
@@ -457,7 +519,8 @@
       ],
       "stream": "trash",
       "prep": "Hoses tangle sorting machines, so never put them in recycling.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Garden hoses."
     },
     "food_scraps": {
       "rule_id": "ma.trash.food_scraps",
@@ -471,7 +534,8 @@
       ],
       "stream": "trash",
       "instruction": "Compost it if your town or home has composting. Otherwise put it in the trash.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Food scraps and food waste."
     },
     "pots_pans": {
       "rule_id": "ma.dropoff.scrap_metal",
@@ -488,7 +552,8 @@
       "donatable": true,
       "trash_banned": true,
       "instruction": "Take it to your town's transfer station or a scrap metal dealer; MassDEP's Beyond the Bin lists them.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Scrap metal: pots, pans, metal hangers and other mostly-metal household items."
     },
     "furniture": {
       "rule_id": "ma.bulky.furniture",
@@ -506,7 +571,8 @@
       "stream": "special_dropoff",
       "donatable": true,
       "bulky": true,
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Furniture."
     },
     "carpet": {
       "rule_id": "ma.bulky.carpet",
@@ -516,7 +582,8 @@
       ],
       "stream": "special_dropoff",
       "bulky": true,
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Carpets and rugs."
     },
     "flat_tv": {
       "rule_id": "ma.dropoff.flat_tv",
@@ -530,7 +597,8 @@
       "stream": "special_dropoff",
       "donatable": true,
       "instruction": "Take it to an electronics drop-off or your town's electronics collection.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Flat-screen TVs and computer monitors."
     },
     "latex_paint": {
       "rule_id": "ma.dropoff.latex_paint",
@@ -541,7 +609,8 @@
       ],
       "stream": "special_dropoff",
       "instruction": "Small amounts: take the lid off and let it dry out (kitty litter speeds it up), then put it in the trash. Larger amounts go to your town's paint or hazardous waste collection.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Water-based latex paint."
     },
     "oil_paint": {
       "rule_id": "ma.hhw.oil_paint",
@@ -556,7 +625,8 @@
       "hazardous": true,
       "instruction": "Save it for your town's household hazardous waste collection day.",
       "safety_tip": "Keep it in its original, closed can, away from heat.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Oil-based paint, stain and solvents."
     },
     "propane": {
       "rule_id": "ma.hhw.propane",
@@ -568,7 +638,8 @@
       "hazardous": true,
       "instruction": "Many propane dealers take back small tanks, usually free. Otherwise use your town's hazardous waste collection.",
       "safety_tip": "Never put a tank with gas in it in the trash.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Propane tanks and cylinders."
     },
     "mercury": {
       "rule_id": "ma.hhw.mercury",
@@ -584,7 +655,8 @@
       "hazardous": true,
       "instruction": "Take it to a mercury or hazardous waste drop-off; many hardware stores and town recycling centers take them.",
       "safety_tip": "Contains mercury. Don't break it; if it breaks, air out the room and don't vacuum.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Things with mercury: fluorescent bulbs, CFLs, mercury thermostats and thermometers, button batteries."
     },
     "motor_oil": {
       "rule_id": "ma.hhw.motor_oil",
@@ -596,7 +668,8 @@
       "stream": "special_dropoff",
       "hazardous": true,
       "instruction": "Return it to the store where you bought it; Massachusetts stores must take back up to 2 gallons a day with the receipt.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Used motor oil and oil filters."
     },
     "tire": {
       "rule_id": "ma.dropoff.tire",
@@ -607,7 +680,8 @@
       "stream": "special_dropoff",
       "trash_banned": true,
       "instruction": "Leave old tires at the shop when you buy new ones, or take them to your town's transfer station.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Tires."
     },
     "medication": {
       "rule_id": "ma.hhw.medication",
@@ -622,7 +696,8 @@
       "hazardous": true,
       "instruction": "Take it to a medicine drop-off kiosk, usually at a police station, hospital or pharmacy.",
       "safety_tip": "Never flush medicine or pour it down the drain.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Medicines and pills."
     },
     "sharps": {
       "rule_id": "ma.hhw.sharps",
@@ -637,7 +712,8 @@
       "hazardous": true,
       "instruction": "Take sharps to a local collection site, or use a mail-back sharps container.",
       "safety_tip": "Put used needles in a hard, sealed container. Never put them loose in the trash.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Needles, syringes and other sharps."
     },
     "yard_waste": {
       "rule_id": "ma.dropoff.yard_waste",
@@ -651,7 +727,8 @@
       "stream": "special_dropoff",
       "trash_banned": true,
       "instruction": "Use your town's yard waste pickup or drop it off at the transfer station or compost site.",
-      "source": "ma.src.recyclopedia"
+      "source": "ma.src.recyclopedia",
+      "kind": "Leaves, grass, branches and other yard waste."
     },
     "receipt": {
       "rule_id": "ma.trash.receipt",

@@ -80,3 +80,17 @@ def test_overlay_override_applies(tmp_path, monkeypatch):
 def test_receipts_go_in_the_trash():
     category = rules_pack.find_category("receipts")
     assert category is not None and category.stream == Stream.TRASH
+
+
+def test_common_electronics_match_without_claude():
+    for name in [
+        "wireless mouse",
+        "charging cable",
+        "power strip",
+        "smartwatch",
+        "portable ssd",
+    ]:
+        category = rules_pack.find_category(name)
+        assert (
+            category is not None and category.rule_id == "ma.dropoff.small_electronics"
+        ), name
