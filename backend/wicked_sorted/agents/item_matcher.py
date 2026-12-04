@@ -1,8 +1,10 @@
 """Item matcher agent: maps a typed word to an item the rules pack knows.
 
 Runs only when the plain name lookup finds nothing (for example "hoodie" or
-"glass"). It never writes rules: it can only pick a name that is already in
-the rules pack, or suggest a few more specific names for the user to tap.
+"wireless mouse"). Claude decides which category the item belongs to, from a
+short description of each, so items we never listed still match. It never
+writes rules: it can only pick a name that is already in the rules pack, or
+suggest a few more specific names for the user to tap.
 
 It learns from people: a match that enough people confirmed comes straight
 from match memory, and people's votes raise or lower Claude's confidence.
@@ -27,20 +29,25 @@ MAX_SUGGESTIONS = 3
 MIN_CONFIDENCE = 0.5
 
 PROMPT = """You match what a Massachusetts resident typed to an item in a
-recycling guide. Known item names:
-{names}
+recycling guide. The guide's categories, each with what belongs in it and the
+item names it knows:
+{categories}
 
 They typed: "{text}"
 
-If one known name clearly means the same kind of item, return it as "match"
-(for example "hoodie" -> "clothes", "pickle jar" -> "glass jar"). Copy the
-name exactly from the list. Set "confidence" from 0 to 1 for how sure you are.
+Decide which category the item belongs to, even if its name isn't listed (for
+example a wireless mouse, a charging cable or a smartwatch are electronics).
+Return as "match" the listed name in that category that is the same item, or
+else the category's most general listed name (for example "hoodie" ->
+"clothes", "pickle jar" -> "glass jar", "wireless mouse" -> "electronics").
+Copy the name exactly from the list. Set "confidence" from 0 to 1 for how sure
+you are that the item belongs in that category.
 Also give up to three other known names they might have meant as
 "suggestions", most likely first, in case the match is wrong; this also helps
 with typos.
 If what they typed could mean items that are handled differently (for example
 "glass" could be a jar, a drinking glass or a window), return no match and put
-the likely names in "suggestions". If nothing fits, return no match and no
+the likely names in "suggestions". If no category fits, return no match and no
 suggestions. Never invent a name."""
 
 
@@ -54,6 +61,15 @@ class Match(BaseModel):
 
 
 Matcher = Callable[[str], Match]
+
+
+def _categories_text() -> str:
+    """One line per category: what belongs in it, then its names."""
+    lines = []
+    for category in rules_pack.load_state_pack()["categories"].values():
+        kind = category.get("kind", "")
+        lines.append(f"- {kind} Names: {', '.join(category['names'])}")
+    return "\n".join(lines)
 
 
 def _known_names() -> list[str]:
@@ -75,7 +91,7 @@ def _clean(answer: Match) -> Match:
 
 def match_item(client: anthropic.Anthropic, text: str) -> Match:
     """Asks Claude which known item the typed text means; empty Match on failure."""
-    prompt = PROMPT.format(names=", ".join(_known_names()), text=text[:120])
+    prompt = PROMPT.format(categories=_categories_text(), text=text[:120])
     output_config = cast(OutputConfigParam, {"effort": config.MATCH_EFFORT})
     try:
         response = client.with_options(

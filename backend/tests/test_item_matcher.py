@@ -9,6 +9,7 @@ from wicked_sorted.agents.item_matcher import Match
 from wicked_sorted.models import ItemIn
 from wicked_sorted.models import Stream
 from wicked_sorted.skills import match_memory
+from wicked_sorted.skills import rules_pack
 
 
 class SyncMessages:
@@ -148,3 +149,10 @@ def test_match_is_logged_for_us(caplog):
     assert line["text"] == "bomber"
     assert line["match"] == "jacket"
     assert line["confidence"] == 0.8
+
+
+def test_prompt_lists_each_category_with_what_belongs_in_it():
+    text = item_matcher._categories_text()
+    assert "- Electronics: anything with a plug, battery or circuit board" in text
+    assert "wireless mouse" in text
+    assert text.count("\n") + 1 == len(rules_pack.load_state_pack()["categories"])

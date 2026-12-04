@@ -44,3 +44,8 @@ def test_every_town_site_accepts_known_rule_ids():
             assert set(site["accepts"]) <= rule_ids, (town, site["name"])
         for key in overlay["bulky"]:
             assert key == "default" or key in rule_ids, (town, key)
+
+
+def test_every_category_says_what_belongs_in_it():
+    for category in _categories():
+        assert category.kind.endswith("."), category.rule_id
