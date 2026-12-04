@@ -1,0 +1,82 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import * as client from '../api/client';
+import type { PickupInfo } from '../api/client';
+import { PickupReminders } from './PickupReminders';
+
+const SOMERVILLE: PickupInfo = {
+  curbside: true,
+  calendar: true,
+  official_calendar: 'https://example.org/wizard',
+  official_name: "Somerville's Waste Wizard",
+  note: '',
+  upcoming: [],
+};
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.restoreAllMocks();
+});
+
+test('picking a day shows the next pickups and the calendar link', async () => {
+  const info = vi
+    .spyOn(client, 'pickupInfo')
+    .mockResolvedValueOnce(SOMERVILLE)
+    .mockResolvedValueOnce({
+      ...SOMERVILLE,
+      upcoming: [
+        { date: '2026-12-24', moved_for: '' },
+        { date: '2027-01-01', moved_for: 'Christmas' },
+      ],
+    });
+  render(<PickupReminders town="Somerville" />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Thu' }));
+  expect(info).toHaveBeenLastCalledWith('Somerville', 'thu');
+  expect(localStorage.getItem('wicked-sorted.pickup-day')).toBe('thu');
+  expect(await screen.findByText('Thu, Dec 24')).toBeInTheDocument();
+  expect(screen.getByText(/a day late for Christmas/)).toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: 'Add pickups to my calendar' }),
+  ).toHaveAttribute('href', '/v1/pickup.ics?town=Somerville&day=thu');
+  expect(screen.getByRole('button', { name: 'Thu' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('a saved day is remembered', async () => {
+  localStorage.setItem('wicked-sorted.pickup-day', 'mon');
+  vi.spyOn(client, 'pickupInfo').mockResolvedValue(SOMERVILLE);
+  render(<PickupReminders town="Somerville" />);
+  expect(
+    await screen.findByRole('link', { name: 'Add pickups to my calendar' }),
+  ).toHaveAttribute('href', '/v1/pickup.ics?town=Somerville&day=mon');
+});
+
+test('Boston points to the city calendar', async () => {
+  vi.spyOn(client, 'pickupInfo').mockResolvedValue({
+    ...SOMERVILLE,
+    calendar: false,
+    official_name: "Boston's Trash Day schedule",
+    note: 'Pickup days differ by neighborhood.',
+  });
+  render(<PickupReminders town="Boston" />);
+  expect(
+    await screen.findByRole('link', { name: "Open Boston's Trash Day schedule" }),
+  ).toBeInTheDocument();
+});
+
+test('towns without curbside pickup say so', async () => {
+  vi.spyOn(client, 'pickupInfo').mockResolvedValue({ ...SOMERVILLE, curbside: false });
+  render(<PickupReminders town="Weston" />);
+  expect(await screen.findByText(/Weston has no curbside pickup/)).toBeInTheDocument();
+});
+
+test('offline it asks for a connection', async () => {
+  vi.spyOn(client, 'pickupInfo').mockResolvedValue(null);
+  render(<PickupReminders town="Milton" />);
+  expect(
+    await screen.findByText('Pickup reminders need a connection.'),
+  ).toBeInTheDocument();
+});

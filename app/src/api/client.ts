@@ -139,3 +139,31 @@ export async function sendMatchFeedback(
     // Feedback is best effort; the card already shows the answer.
   }
 }
+
+export interface PickupInfo {
+  /** False for towns with no curbside pickup, like Weston. */
+  curbside: boolean;
+  /** True when we can make the calendar; otherwise use the town's own. */
+  calendar: boolean;
+  official_calendar: string;
+  official_name: string;
+  note: string;
+  upcoming: { date: string; moved_for: string }[];
+}
+
+/** The town's pickup options and next pickups. Null when it can't be reached. */
+export async function pickupInfo(town: string, day?: string): Promise<PickupInfo | null> {
+  const query = new URLSearchParams({ town });
+  if (day) query.set('day', day);
+  try {
+    const response = await fetch(`/v1/pickup?${query}`);
+    return response.ok ? ((await response.json()) as PickupInfo) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The .ics file with a year of pickups. Only the town and weekday are sent. */
+export function pickupCalendarUrl(town: string, day: string): string {
+  return `/v1/pickup.ics?${new URLSearchParams({ town, day })}`;
+}

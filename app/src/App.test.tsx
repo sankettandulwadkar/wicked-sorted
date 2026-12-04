@@ -390,6 +390,7 @@ test('with no signal, a search shows the last saved results', async () => {
 });
 
 test('settings can delete saved results and open About our data', async () => {
+  vi.spyOn(client, 'pickupInfo').mockResolvedValue(null);
   localStorage.setItem('wicked-sorted.town', 'Somerville');
   localStorage.setItem(
     'wicked-sorted.last-result',
@@ -401,6 +402,9 @@ test('settings can delete saved results and open About our data', async () => {
   );
   render(<App />);
   await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+  expect(
+    await screen.findByText('Pickup reminders need a connection.'),
+  ).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Delete my saved results' }));
   expect(localStorage.getItem('wicked-sorted.last-result')).toBeNull();
   expect(screen.getByText('No saved results.')).toBeInTheDocument();

@@ -17,5 +17,14 @@
   "bulky": {},
   "sources": [
     "https://www.somervillema.gov/trash"
-  ]
+  ],
+  "pickup_calendar": {
+    "holiday_shift": "rest_of_week",
+    "extra_holidays": [
+      "day_after_thanksgiving"
+    ],
+    "official_calendar": "https://www.somervillema.gov/wastewizard",
+    "official_name": "Somerville's Waste Wizard",
+    "source": "https://www.somervillema.gov/departments/dpw-sanitation/trash-holiday-schedule"
+  }
 }

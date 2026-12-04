@@ -1,3 +1,4 @@
+import * as client from './client';
 import {
   ApiError,
   identifyPhoto,
@@ -123,4 +124,30 @@ test('a missing item is reported with the install ID and never throws', async ()
   expect(new Headers(init.headers).get('X-Install-Id')).toBeTruthy();
   mockFetch(async () => Promise.reject(new Error('offline')));
   await expect(reportMissing('coaster')).resolves.toBeUndefined();
+});
+
+describe('pickup calendar', () => {
+  test('pickupInfo asks for the town and day', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ curbside: false }), { status: 200 }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await client.pickupInfo('Milton', 'fri')).toEqual({ curbside: false });
+    expect(fetchMock).toHaveBeenCalledWith('/v1/pickup?town=Milton&day=fri');
+  });
+
+  test('pickupInfo is null on errors and with no signal', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 500 })));
+    expect(await client.pickupInfo('Milton')).toBeNull();
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
+    expect(await client.pickupInfo('Milton')).toBeNull();
+  });
+
+  test('pickupCalendarUrl', () => {
+    expect(client.pickupCalendarUrl('Cambridge', 'mon')).toBe(
+      '/v1/pickup.ics?town=Cambridge&day=mon',
+    );
+  });
 });

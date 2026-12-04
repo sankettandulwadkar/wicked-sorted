@@ -38,5 +38,12 @@
     "https://www.cambridgema.gov/Services/furnitureappliancelargeitemdisposal",
     "https://www.cambridgema.gov/Services/mattressrecycling"
   ],
-  "overrides": {}
+  "overrides": {},
+  "pickup_calendar": {
+    "holiday_shift": "rest_of_week",
+    "extra_holidays": [],
+    "official_calendar": "https://www.cambridgema.gov/CollectionReminders",
+    "official_name": "Cambridge's collection schedule",
+    "source": "https://www.cambridgema.gov/services/curbsidecollections"
+  }
 }
