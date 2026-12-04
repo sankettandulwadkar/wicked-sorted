@@ -42,5 +42,12 @@
     "https://miltonma.gov/360/Holiday-Schedule",
     "https://miltonma.gov/432/Curbside-Collection-Information"
   ],
-  "overrides": {}
+  "overrides": {},
+  "pickup_calendar": {
+    "holiday_shift": "rest_of_week",
+    "extra_holidays": [],
+    "official_calendar": "https://miltonma.gov/366/Recycle-Right-Milton",
+    "official_name": "the Recycle Right Milton app",
+    "source": "https://miltonma.gov/360/Holiday-Schedule"
+  }
 }

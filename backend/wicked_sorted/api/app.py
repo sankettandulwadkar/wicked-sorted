@@ -1,5 +1,7 @@
 """FastAPI app: versioned /v1 endpoints."""
 
+from datetime import date
+from datetime import datetime
 from functools import lru_cache
 import os
 from typing import Annotated, Any, Optional
@@ -11,6 +13,7 @@ from fastapi import File
 from fastapi import Form
 from fastapi import Header
 from fastapi import HTTPException
+from fastapi import Query
 from fastapi import Request
 from fastapi import UploadFile
 from fastapi.responses import Response
@@ -29,6 +32,7 @@ from wicked_sorted.models import Card
 from wicked_sorted.models import FoundItem
 from wicked_sorted.models import ItemIn
 from wicked_sorted.skills import match_memory
+from wicked_sorted.skills import pickup_calendar
 from wicked_sorted.skills import rules_pack
 from wicked_sorted.skills import usage_limits
 
@@ -241,6 +245,71 @@ async def sort_photo(
     if not cards:
         _refund_scan(who)
     return _response(town, cards)
+
+
+Weekday = Annotated[str, Query(pattern="^(mon|tue|wed|thu|fri)$")]
+
+
+class PickupDay(BaseModel):
+    """One upcoming pickup, and the holiday that moved it, if any."""
+
+    date: str
+    moved_for: str = ""
+
+
+class PickupInfo(BaseModel):
+    """What the app shows under Pickup reminders in Settings."""
+
+    curbside: bool
+    calendar: bool = False
+    official_calendar: str = ""
+    official_name: str = ""
+    note: str = ""
+    upcoming: list[PickupDay] = Field(default_factory=list)
+
+
+def _today() -> date:
+    return datetime.now(usage_limits.BOSTON).date()
+
+
+@app.get("/v1/pickup")
+def pickup_info(town: str, day: Optional[Weekday] = None) -> PickupInfo:
+    """The town's pickup calendar options, and the next pickups for a weekday."""
+    block = pickup_calendar.town_calendar(town)
+    if block is None:
+        return PickupInfo(curbside=False)
+    info = PickupInfo(
+        curbside=True,
+        calendar=block["holiday_shift"] == "rest_of_week",
+        official_calendar=block["official_calendar"],
+        official_name=block["official_name"],
+        note=block.get("note", ""),
+    )
+    if info.calendar and day:
+        extras = tuple(block["extra_holidays"])
+        info.upcoming = [
+            PickupDay(date=p.day.isoformat(), moved_for=p.moved_for)
+            for p in pickup_calendar.pickups(day, _today(), extras, weeks=3)
+        ]
+    return info
+
+
+@app.get("/v1/pickup.ics")
+def pickup_ics(town: str, day: Weekday) -> Response:
+    """A year of pickups, moved for holidays, to add to the phone's calendar."""
+    block = pickup_calendar.town_calendar(town)
+    if block is None or block["holiday_shift"] != "rest_of_week":
+        raise HTTPException(404, "We can't make a pickup calendar for this town.")
+    name = rules_pack.town_source(town)[0]
+    days = pickup_calendar.pickups(day, _today(), tuple(block["extra_holidays"]))
+    body = pickup_calendar.ics(name, days, block["source"], _today())
+    return Response(
+        body,
+        media_type="text/calendar",
+        headers={
+            "Content-Disposition": f'inline; filename="{name.lower()}-pickups.ics"'
+        },
+    )
 
 
 class WebFiles(StaticFiles):

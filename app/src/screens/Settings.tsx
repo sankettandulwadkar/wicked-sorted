@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { PickupReminders } from '../components/PickupReminders';
 import { clearSaved, loadLast } from '../lib/saved';
 
 interface Props {
@@ -29,10 +30,15 @@ export function Settings({ town, onChangeTown, onAbout, onBack }: Props) {
       </div>
 
       <div className="setting">
+        <p className="label">Pickup reminders</p>
+        <PickupReminders town={town} />
+      </div>
+
+      <div className="setting">
         <p className="label">Saved on this phone</p>
         <p>
-          Your town and your last results are saved on this phone only, so they still show
-          when you have no signal.
+          Your town, pickup day and last results are saved on this phone only, so they
+          still show when you have no signal.
         </p>
         {hasSaved ? (
           <button
