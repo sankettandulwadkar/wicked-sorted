@@ -241,9 +241,34 @@
       ]
     },
     {
+      "name": "Staples (Brighton)",
+      "address": "1660 Soldiers Field Rd, Brighton, MA 02135",
+      "hours": "During store hours",
+      "note": "Free for small tech like phones, laptops, chargers, cables, hard drives and earbuds, up to 7 items a day. Batteries are $2.99 a visit; monitors are $29.99 each.",
+      "accepts": [
+        "ma.dropoff.small_electronics"
+      ],
+      "website": "https://www.staples.com/sbd/cre/noheader/sustainability-center/recycling-services/electronics",
+      "lat": 42.35875,
+      "lng": -71.15335
+    },
+    {
+      "name": "Best Buy (Dorchester)",
+      "address": "14 Allstate Rd, Dorchester, MA 02125",
+      "hours": "During store hours",
+      "note": "Free for most small electronics. TVs up to 50 inches are $29.99 each, two a day.",
+      "accepts": [
+        "ma.dropoff.small_electronics",
+        "ma.dropoff.flat_tv"
+      ],
+      "website": "https://www.bestbuy.com/recycling",
+      "lat": 42.32788,
+      "lng": -71.06087
+    },
+    {
       "name": "Boston Zero Waste Days",
       "address": "",
-      "hours": "Check boston.gov for upcoming dates; arrive 8:30 a.m. to noon.",
+      "hours": "None scheduled right now. When the city adds dates, they're on boston.gov; arrive 8:30 a.m. to noon.",
       "note": "Free for Boston residents with proof of address.",
       "accepts": [
         "ma.dropoff.small_electronics",
@@ -262,7 +287,10 @@
     "https://www.boston.gov/departments/public-works/recycling-boston",
     "https://www.boston.gov/trash-and-recycling/trash",
     "https://www.boston.gov/trash-and-recycling/zero-waste-boston/zero-waste-days",
-    "https://www.boston.gov/trash-and-recycling/special-collection-items/clothing-and-textiles"
+    "https://www.boston.gov/trash-and-recycling/special-collection-items/clothing-and-textiles",
+    "https://www.boston.gov/departments/environment/zero-waste-boston",
+    "https://www.staples.com/sbd/cre/noheader/sustainability-center/recycling-services/electronics",
+    "https://www.bestbuy.com/recycling"
   ],
   "overrides": {},
   "pickup_calendar": {
