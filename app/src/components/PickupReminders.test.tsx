@@ -81,7 +81,8 @@ test('an address finds the pickup days and the live schedule', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Find my pickup days' }));
   expect(lookup).toHaveBeenCalledWith('Somerville', '93 Highland Ave');
   expect(await screen.findByText('Thursday')).toBeInTheDocument();
-  expect(screen.getByText(/Trash and recycling$/)).toBeInTheDocument();
+  // Our calendar lists the dates below, so they aren't shown twice.
+  expect(screen.queryByText(/Trash and recycling$/)).not.toBeInTheDocument();
   expect(
     screen.getByRole('link', { name: 'Follow Somerville’s live schedule' }),
   ).toHaveAttribute('href', 'webcal://example.org/home.ics');
@@ -124,6 +125,23 @@ test('Boston homes can have two pickup days', async () => {
     await screen.findByText('Your pickup days: Monday and Friday.'),
   ).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Mon' })).not.toBeInTheDocument();
+});
+
+test('a Boston address shows its days from the city schedule', async () => {
+  vi.spyOn(client, 'pickupInfo').mockResolvedValue({ ...SOMERVILLE, calendar: false });
+  vi.spyOn(client, 'lookupPickupDays').mockResolvedValue({
+    found: true,
+    place: '26 Court St, Boston',
+    days: ['mon', 'fri'],
+    upcoming: [{ date: '2026-12-07', what: 'Trash and recycling' }],
+    live_calendar: 'webcal://example.org/home.ics',
+  });
+  render(<PickupReminders town="Boston" />);
+  await userEvent.type(await screen.findByLabelText('Street address'), '26 Court St');
+  await userEvent.click(screen.getByRole('button', { name: 'Find my pickup days' }));
+  expect(await screen.findByText('Monday and Friday')).toBeInTheDocument();
+  expect(screen.getByText(/Trash and recycling$/)).toBeInTheDocument();
+  expect(localStorage.getItem('wicked-sorted.pickup-day')).toBe('mon,fri');
 });
 
 test('towns without curbside pickup say so', async () => {

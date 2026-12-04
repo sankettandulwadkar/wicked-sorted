@@ -83,21 +83,31 @@ function AddressForm({
   );
 }
 
-function Found({ found, town }: { found: AddressPickups; town: string }) {
+function Found({
+  found,
+  town,
+  showUpcoming,
+}: {
+  found: AddressPickups;
+  town: string;
+  showUpcoming: boolean;
+}) {
   return (
     <div className="found-days">
       <p>
         <strong>{found.place}</strong>: trash and recycling on{' '}
         <strong>{dayNames(found.days.join(','))}</strong>.
       </p>
-      <ul className="pickups">
-        {found.upcoming.map((pickup) => (
-          <li key={pickup.date}>
-            {pickupLabel(pickup.date)}
-            <span className="hint"> · {pickup.what}</span>
-          </li>
-        ))}
-      </ul>
+      {showUpcoming && (
+        <ul className="pickups">
+          {found.upcoming.map((pickup) => (
+            <li key={pickup.date}>
+              {pickupLabel(pickup.date)}
+              <span className="hint"> · {pickup.what}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <a className="button" href={found.live_calendar}>
         Follow {town}’s live schedule
       </a>
@@ -124,10 +134,22 @@ function Upcoming({ info }: { info: PickupInfo }) {
   );
 }
 
-function DayPicker({ day, onPick }: { day: string; onPick: (day: string) => void }) {
+function DayPicker({
+  day,
+  found,
+  onPick,
+}: {
+  day: string;
+  found: boolean;
+  onPick: (day: string) => void;
+}) {
   return (
     <>
-      <p>Which day is your trash and recycling picked up?</p>
+      <p>
+        {found
+          ? 'Not the right day? Pick yours:'
+          : 'Or pick the day your trash and recycling is picked up:'}
+      </p>
       <div className="chips" role="group" aria-label="Pickup day">
         {WEEKDAYS.map(([value, label]) => (
           <button
@@ -217,10 +239,10 @@ export function PickupReminders({ town }: { town: string }) {
           pick(next.days.join(','));
         }}
       />
-      {found && <Found found={found} town={town} />}
+      {found && <Found found={found} town={town} showUpcoming={!info.calendar} />}
       {info.calendar ? (
         <>
-          <DayPicker day={day} onPick={pick} />
+          <DayPicker day={day} found={found !== null} onPick={pick} />
           {oneDay && <PickupDetails town={town} day={day} info={info} />}
         </>
       ) : (
