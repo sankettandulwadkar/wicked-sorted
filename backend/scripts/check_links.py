@@ -1,19 +1,23 @@
-"""Checks every link in the rules pack and fails if any page is gone (404 or 410).
+"""Checks every link in the rules pack and fails on dead or broken pages.
 
 Run weekly by CI, so a town or state page that moves is caught before someone
-taps a dead link. Sites that block scripts (403, 429) or time out are only
-reported, since they usually open fine on a phone.
+taps a dead link. A server error (5xx) or a site that can't be reached is tried
+twice more (after 30 seconds, then 2 minutes) and fails the run only if it's
+still broken. Sites that block scripts (403, 429) are only reported, since they
+open fine on a phone.
 """
 
 from pathlib import Path
 import re
 import sys
+import time
 from urllib.error import HTTPError
 from urllib.request import Request
 from urllib.request import urlopen
 
 RULES = Path(__file__).resolve().parents[1] / "rules"
 GONE = {404, 410}
+RETRIES = (30, 120)  # seconds to wait before each new try of a broken link
 AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/605.1.15"
 
 
@@ -32,20 +36,31 @@ def status(url: str) -> int:
             return int(page.status)
     except HTTPError as error:
         return error.code
-    except OSError:
+    except OSError as error:
+        print(f"  {url}: {error!r}")
         return 0
 
 
+def broken(code: int) -> bool:
+    """True for a page that's gone, a server error, or no answer at all."""
+    return code in GONE or code >= 500 or code == 0
+
+
 def main() -> int:
-    """Prints any link that isn't a plain 200 and fails only on pages that are gone."""
-    gone = 0
+    """Prints any link that isn't a plain 200 and fails on broken ones."""
+    failed = 0
     for url in links():
         code = status(url)
+        for wait in RETRIES:
+            if not broken(code) or code in GONE:
+                break
+            time.sleep(wait)
+            code = status(url)
         if code != 200:
             print(f"{code or 'unreachable'} {url}")
-        gone += code in GONE
-    print(f"{gone} dead link(s).")
-    return 1 if gone else 0
+        failed += broken(code)
+    print(f"{failed} broken link(s).")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

@@ -78,5 +78,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: No dead links in the rules pack
+      - name: No dead or broken links in the rules pack
         run: python backend/scripts/check_links.py
