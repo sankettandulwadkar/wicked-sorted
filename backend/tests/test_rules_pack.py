@@ -75,3 +75,8 @@ def test_overlay_override_applies(tmp_path, monkeypatch):
     finally:
         rules_pack.load_state_pack.cache_clear()
         rules_pack.load_town_overlay.cache_clear()
+
+
+def test_receipts_go_in_the_trash():
+    category = rules_pack.find_category("receipts")
+    assert category is not None and category.stream == Stream.TRASH
