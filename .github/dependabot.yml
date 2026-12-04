@@ -35,6 +35,9 @@ updates:
       # eslint-plugin-react doesn't support ESLint 10 yet; try again when it does.
       - dependency-name: "eslint"
         versions: [">=10"]
+      # typescript-eslint supports TypeScript only up to 6.0 for now.
+      - dependency-name: "typescript"
+        versions: [">=7"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
