@@ -268,17 +268,20 @@ button.back {
 
 .settings-button {
   position: absolute;
+  top: 0;
+  bottom: 0;
   right: 0.5rem;
-  top: 50%;
-  transform: translateY(-50%);
+  /* Centered on the title's line: no margin, and the icon is an SVG so font
+     metrics can't push it down. */
+  margin: 0;
+  padding: 0;
   min-width: 44px;
-  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   background: none;
   color: #fff;
-  font-size: 2rem;
-  line-height: 1;
-  padding: 0;
   cursor: pointer;
 }
 
