@@ -2,11 +2,11 @@
 # run scripts/lock.sh after changing this file.
 fastapi==0.162.5
 pydantic==2.14.4
-anthropic==2.16.0
+anthropic==2.17.0
 python-multipart==0.0.32
 mangum==0.22.0
 httpx==0.29.0
 # Bundled so the Lambda runtime's own copy can't change under us.
 boto3==1.44.18
 # FastAPI 0.162 telemetry breaks with opentelemetry-api 1.46 (get_logger signature).
-opentelemetry-api==1.45.3
+opentelemetry-api==1.46.0
