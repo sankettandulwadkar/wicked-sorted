@@ -3,7 +3,7 @@ annotated-doc==0.0.6
 annotated-types==0.8.0
 anthropic==2.17.0
 anyio==4.16.0
-boto3==1.44.18
+boto3==1.44.19
 botocore==1.44.21
 certifi==2026.11.20
 docstring_parser==0.18.0
