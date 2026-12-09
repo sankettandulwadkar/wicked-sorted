@@ -17,7 +17,9 @@
         "aluminum can",
         "soda can",
         "beer can",
-        "seltzer can"
+        "seltzer can",
+        "la croix can",
+        "sparkling water can"
       ],
       "stream": "recycle",
       "prep": "Empty and rinse.",
@@ -149,6 +151,29 @@
       "source": "ma.src.beyond_the_bin",
       "kind": "Rechargeable and lithium batteries on their own (not inside a device)."
     },
+    "alkaline_battery": {
+      "rule_id": "ma.trash.alkaline_battery",
+      "names": [
+        "alkaline battery",
+        "aa battery",
+        "aaa battery",
+        "c battery",
+        "d battery",
+        "9 volt battery",
+        "9v battery",
+        "household battery",
+        "single use battery",
+        "duracell",
+        "energizer",
+        "alkaline batteries",
+        "aa batteries",
+        "aaa batteries"
+      ],
+      "stream": "trash",
+      "prep": "Most single-use household batteries (AA, AAA, C, D and 9-volt) are alkaline and can go in the trash in Massachusetts. Tape the ends of 9-volt batteries first. Rechargeable and lithium batteries need a drop-off.",
+      "source": "ma.src.recyclopedia",
+      "kind": "Single-use alkaline household batteries: AA, AAA, C, D and 9-volt."
+    },
     "lead_acid_battery": {
       "rule_id": "ma.dropoff.lead_acid_battery",
       "names": [
@@ -168,7 +193,8 @@
         "tube tv",
         "crt tv",
         "crt monitor",
-        "old tv"
+        "old tv",
+        "box tv"
       ],
       "stream": "special_dropoff",
       "trash_banned": true,

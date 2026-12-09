@@ -61,6 +61,9 @@ export function Settings({ town, onChangeTown, onAbout, onBack }: Props) {
         <button type="button" className="button" onClick={onAbout}>
           About our data
         </button>
+        <a className="button" href="/privacy/">
+          Privacy policy
+        </a>
       </div>
     </section>
   );

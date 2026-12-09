@@ -62,6 +62,20 @@ def find_category(text: str) -> Optional[Category]:
     return best
 
 
+def is_loose_match(text: str) -> bool:
+    """True when only one general word of a longer name matched.
+
+    "la croix can" matches "can" (a food can) and "box tv" matches "box"
+    (cardboard); the item matcher should get a say before we trust those.
+    """
+    category = find_category(text)
+    if category is None:
+        return False
+    query = normalize(text)
+    best = max((n for n in category.names if _matches(query, n)), key=len)
+    return " " not in best and query not in (best, f"{best}s")
+
+
 def lookup(item_name: str, town: str) -> Optional[RuleAnswer]:
     """Returns the rules for an item in a town, or None if no rule applies."""
     category = find_category(item_name)
