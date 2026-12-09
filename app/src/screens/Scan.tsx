@@ -72,7 +72,7 @@ export function Scan({
         </div>
       )}
       <h1>What needs a new home?</h1>
-      <label className="button primary">
+      <label className="button primary take-photo">
         Take a photo
         <PhotoInput label="Take a photo" camera busy={busy} onPhoto={onPhoto} />
       </label>
