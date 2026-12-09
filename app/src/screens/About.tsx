@@ -53,6 +53,7 @@ export function About({ onBack }: Props) {
       <p>
         <a href="/privacy/">Read the full privacy policy</a>.
       </p>
+      <p className="hint">Town borders © OpenStreetMap contributors.</p>
     </section>
   );
 }
