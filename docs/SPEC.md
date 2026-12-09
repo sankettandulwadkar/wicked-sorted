@@ -191,7 +191,7 @@ Repo: public, github.com/sankettandulwadkar/wicked-sorted. All checks live in th
 
 **If a secret leaks:** revoke and replace it immediately; removing it from Git history is not enough.
 
-**Testing plan:** unit tests for every agent and skill; rules-pack tests; a labeled accuracy test set of about 200 photos (Google's Open Images plus Sanket's household photos) that must reach at least 90% accuracy, aiming for 95%; a smoke test after every deploy.
+**Testing plan:** unit tests for every agent and skill; rules-pack tests; a labeled accuracy test set of about 200 photos (Google's Open Images plus Sanket's household photos) that must reach at least 90% accuracy, aiming for 95%; a smoke test after every deploy. A weekly match check (.github/workflows/match-check.yml, Mondays) types every word in backend/match_check/cases.json into the live matcher; when a word that landed on the right rule in match_check/baseline.json no longer does (failing at least two of three tries), it opens a PR with the report and the new baseline for Sanket's review.
 
 ## 9. Privacy
 
