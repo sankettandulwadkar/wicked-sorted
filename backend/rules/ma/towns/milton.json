@@ -44,6 +44,7 @@
   ],
   "overrides": {},
   "pickup_calendar": {
+    "schedule_area": "MiltonMA",
     "holiday_shift": "rest_of_week",
     "extra_holidays": [],
     "official_calendar": "https://miltonma.gov/366/Recycle-Right-Milton",
