@@ -7,6 +7,6 @@ python-multipart==0.0.32
 mangum==0.22.0
 httpx==0.29.0
 # Bundled so the Lambda runtime's own copy can't change under us.
-boto3==1.44.18
+boto3==1.44.19
 # FastAPI 0.162 telemetry breaks with opentelemetry-api 1.46 (get_logger signature).
 opentelemetry-api==1.45.3
