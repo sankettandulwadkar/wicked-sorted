@@ -189,7 +189,7 @@ test('changes to a typed town', async () => {
   render(<App />);
   await userEvent.click(screen.getByRole('button', { name: 'Change' }));
   await userEvent.type(screen.getByLabelText('Another Massachusetts town'), 'Worcester');
-  await userEvent.click(screen.getByRole('button', { name: 'Use this town' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Use' }));
   expect(screen.getByText('Worcester')).toBeInTheDocument();
 });
 
