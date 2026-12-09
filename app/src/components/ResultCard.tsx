@@ -73,12 +73,14 @@ export function ResultCard({
       {card.question && (
         <div className="question">
           <p>{card.question}</p>
-          <button type="button" onClick={() => onAnswer('works')}>
-            Yes
-          </button>
-          <button type="button" onClick={() => onAnswer('broken')}>
-            No
-          </button>
+          <div className="chips" role="group" aria-label={card.question}>
+            <button type="button" className="chip" onClick={() => onAnswer('works')}>
+              Yes
+            </button>
+            <button type="button" className="chip" onClick={() => onAnswer('broken')}>
+              No
+            </button>
+          </div>
         </div>
       )}
       {card.link && card.link !== townLink && (
