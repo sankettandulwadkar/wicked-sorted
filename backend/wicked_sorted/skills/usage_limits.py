@@ -23,6 +23,8 @@ LIMITS: dict[str, tuple[int, int, str]] = {
     "scan": (10, 40, "You've used today's 10 scans. More tomorrow."),
     "search": (30, 120, "You've used today's 30 searches. More tomorrow."),
     "address": (10, 60, "You've looked up 10 addresses today. More tomorrow."),
+    # Suggestions come as the person types, a few per address.
+    "address_suggest": (200, 1000, "Too many address searches today. More tomorrow."),
 }
 # Every sort request, including follow-ups like answering "Does it still work?".
 SORT_CALLS_PER_NETWORK = 400

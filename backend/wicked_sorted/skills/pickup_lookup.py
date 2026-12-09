@@ -20,6 +20,8 @@ TIMEOUT_SECONDS = 5.0
 # Weeks of the schedule read to work out the usual pickup days.
 WEEKS = 6
 UPCOMING = 3
+MIN_SUGGEST = 4
+MAX_SUGGESTIONS = 5
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 Get = Callable[[str, dict[str, str]], Any]
@@ -75,6 +77,44 @@ def _pickups(events: list[dict[str, Any]]) -> dict[date, list[str]]:
     return days
 
 
+def _in_area(found: Any, area: str) -> list[dict[str, Any]]:
+    return [p for p in found if isinstance(p, dict) and p.get("area_name") == area]
+
+
+def _best(found: Any, area: str, street: str) -> Optional[dict[str, Any]]:
+    """The town's home that is exactly this street address, else its first match.
+
+    "93 Highland Ave" also brings up "93 Highland Rd", listed first.
+    """
+    places = _in_area(found, area)
+    exact = [
+        p for p in places if _street(str(p.get("name", ""))).lower() == street.lower()
+    ]
+    matches = exact or places
+    return matches[0] if matches else None
+
+
+def _clean_name(name: str) -> str:
+    """Drops the 4-digit ZIP some towns add, like "26 Court St, Boston 2108"."""
+    return re.sub(r" \d{4,5}$", "", name)
+
+
+def suggest(area: str, text: str, get: Get = _get) -> list[str]:
+    """Addresses in the town's schedule that start like the typed text."""
+    street = _street(text)
+    if len(street) < MIN_SUGGEST:
+        return []
+    try:
+        found = get(
+            f"{API}/areas/{area}/services/waste/address-suggest",
+            {"q": street, "locale": "en"},
+        )
+        names = [_clean_name(str(p["name"])) for p in _in_area(found, area)]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return []
+    return list(dict.fromkeys(names))[:MAX_SUGGESTIONS]
+
+
 def usual_days(days: list[date]) -> list[str]:
     """Weekdays with a pickup in at least half the weeks read.
 
@@ -94,7 +134,7 @@ def lookup(area: str, address: str, today: date, get: Get = _get) -> Optional[Lo
             f"{API}/areas/{area}/services/waste/address-suggest",
             {"q": street, "locale": "en"},
         )
-        place = next((p for p in found if p.get("area_name") == area), None)
+        place = _best(found, area, street)
         if place is None:
             return None
         events = get(
@@ -111,7 +151,7 @@ def lookup(area: str, address: str, today: date, get: Get = _get) -> Optional[Lo
     pickups = _pickups(events)
     feed = f"api.recollect.net/api/places/{place['place_id']}/services/"
     return Lookup(
-        place=re.sub(r" \d{4,5}$", "", str(place.get("name", street))),
+        place=_clean_name(str(place.get("name", street))),
         days=usual_days(list(pickups)),
         upcoming=[
             Pickup(day, _label(pickups[day])) for day in sorted(pickups)[:UPCOMING]

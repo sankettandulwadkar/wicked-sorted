@@ -193,3 +193,20 @@ export async function lookupPickupDays(
     body: JSON.stringify({ town, address }),
   });
 }
+
+/**
+ * Addresses in the town's pickup schedule that start like the typed text.
+ * Sent in the body and never saved. Empty on any error: suggestions are a help.
+ */
+export async function suggestAddresses(town: string, text: string): Promise<string[]> {
+  try {
+    const body = await send<{ addresses: string[] }>('/v1/pickup/suggest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ town, text }),
+    });
+    return body.addresses;
+  } catch {
+    return [];
+  }
+}

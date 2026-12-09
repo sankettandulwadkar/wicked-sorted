@@ -99,6 +99,31 @@ test('an address finds the pickup days and the live schedule', async () => {
   ).toHaveAttribute('href', '/v1/pickup.ics?town=Somerville&day=thu');
 });
 
+test('typing suggests addresses from the schedule, and tapping one looks it up', async () => {
+  vi.spyOn(client, 'pickupInfo').mockResolvedValue(SOMERVILLE);
+  const suggest = vi
+    .spyOn(client, 'suggestAddresses')
+    .mockResolvedValue(['93 Highland Rd, Somerville', '93 Highland Ave, Somerville']);
+  const lookup = vi.spyOn(client, 'lookupPickupDays').mockResolvedValue({
+    found: true,
+    place: '93 Highland Ave, Somerville',
+    days: ['thu'],
+    upcoming: [],
+    live_calendar: 'webcal://example.org/home.ics',
+  });
+  render(<PickupReminders town="Somerville" />);
+  await userEvent.type(await screen.findByLabelText('Street address'), '93 High');
+  await userEvent.click(
+    await screen.findByRole('button', { name: '93 Highland Ave, Somerville' }),
+  );
+  expect(suggest).toHaveBeenLastCalledWith('Somerville', '93 High');
+  expect(lookup).toHaveBeenCalledWith('Somerville', '93 Highland Ave, Somerville');
+  expect(await screen.findByText('Thursday')).toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: /93 Highland Rd/ }),
+  ).not.toBeInTheDocument();
+});
+
 test('an address the town does not know asks to check it', async () => {
   vi.spyOn(client, 'pickupInfo').mockResolvedValue(SOMERVILLE);
   vi.spyOn(client, 'lookupPickupDays').mockResolvedValue({
