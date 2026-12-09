@@ -125,11 +125,8 @@ test('confirms photo items before sorting', async () => {
   await userEvent.click(within(cardboardClean).getByRole('button', { name: 'Greasy' }));
   expect(screen.queryByRole('group', { name: 'Is lamp clean?' })).toBeNull();
 
-  const lamp = screen.getByRole('group', { name: 'Condition of lamp' });
-  await userEvent.click(within(lamp).getByRole('button', { name: 'Broken' }));
-  const box = screen.getByRole('group', { name: 'Condition of cardboard box' });
-  await userEvent.click(within(box).getByRole('button', { name: 'Worn' }));
-  await userEvent.click(within(box).getByRole('button', { name: 'Worn' }));
+  // One line per item: no condition chips here; the card asks when it matters.
+  expect(screen.queryByRole('group', { name: 'Condition of lamp' })).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Remove shadow' }));
   await userEvent.type(screen.getByLabelText('Add a missed item'), 'pizza box');
   await userEvent.click(screen.getByRole('button', { name: 'Add' }));
@@ -138,7 +135,7 @@ test('confirms photo items before sorting', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Sort 3 items' }));
   expect(sortItems).toHaveBeenCalledWith('Somerville', [
     { name: 'cardboard box', condition: undefined, clean: false },
-    { name: 'lamp', condition: 'broken', clean: undefined },
+    { name: 'lamp', condition: 'works', clean: undefined },
     { name: 'pizza box', condition: undefined, clean: undefined },
   ]);
   expect(screen.getByText(/aren't covered yet/)).toBeInTheDocument();
