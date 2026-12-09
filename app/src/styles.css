@@ -170,7 +170,7 @@ a.button {
 
 .confirm-list li {
   border-top: 1px solid #e4dccb;
-  padding: 0.6rem 0;
+  padding: 0.4rem 0;
 }
 
 .confirm-row {
@@ -181,6 +181,15 @@ a.button {
 
 .confirm-row input {
   flex: 1;
+  margin: 0;
+}
+
+.confirm-row button {
+  margin: 0;
+}
+
+.confirm-list .chips {
+  margin-top: 0.4rem;
 }
 
 .chips {
@@ -235,7 +244,53 @@ button.back {
   background: none;
   font-weight: 600;
   min-height: 44px;
-  padding: 0.6rem 0;
+  min-width: 44px;
+  margin: 0;
+  padding: 0.6rem 1.5rem 0.6rem 0;
+}
+
+/* An action next to the town or results bar, styled like Change. */
+.tile {
+  margin: 0;
+  min-height: 44px;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  border-color: #c9c1b0;
+}
+
+.add-row {
+  margin-top: 0.5rem;
+}
+
+/* The Sort button stays on screen, full width, above the phone's bottom bar. */
+.sort-bar {
+  position: sticky;
+  bottom: 0;
+  margin: 1rem -1rem 0;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: #f1ede3;
+  border-top: 1px solid #e4dccb;
+}
+
+.sort-bar .button {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.sort-bar p {
+  margin: 0 0 0.5rem;
 }
 
 .wide {

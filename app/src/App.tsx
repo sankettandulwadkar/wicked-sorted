@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   ApiError,
@@ -49,6 +49,12 @@ export function App() {
   // Set when the results on screen are the saved ones, shown because there's no signal.
   const [offlineNote, setOfflineNote] = useState('');
   const online = useOnline();
+  // Each new screen starts at the top, not where the last one was scrolled to.
+  const screenName =
+    page ?? (picking || !town ? 'town' : result ? 'results' : found ? 'confirm' : 'home');
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screenName]);
 
   function showResult(sorted: SortResponse) {
     setResult(sorted);

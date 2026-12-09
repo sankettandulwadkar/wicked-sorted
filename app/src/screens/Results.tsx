@@ -95,7 +95,7 @@ export function Results({
   return (
     <section>
       <div className="town-bar">
-        <button type="button" className="back" onClick={onBack}>
+        <button type="button" className="tile" onClick={onBack}>
           ← Scan again
         </button>
         {mapped && (

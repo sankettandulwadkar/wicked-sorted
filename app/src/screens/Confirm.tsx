@@ -19,12 +19,6 @@ interface Props {
   onBack: () => void;
 }
 
-const CONDITIONS: { value: Condition; label: string }[] = [
-  { value: 'works', label: 'Works' },
-  { value: 'worn', label: 'Worn' },
-  { value: 'broken', label: 'Broken' },
-];
-
 function toRows(found: FoundItem[]): Row[] {
   return found.map((item, key) => ({
     key,
@@ -32,6 +26,17 @@ function toRows(found: FoundItem[]): Row[] {
     condition: item.condition ?? undefined,
     foodPackaging: item.food_packaging,
   }));
+}
+
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z"
+      />
+    </svg>
+  );
 }
 
 function Chip(props: { label: string; pressed: boolean; onClick: () => void }) {
@@ -69,12 +74,14 @@ export function Confirm({ found, busy, error, onSort, onBack }: Props) {
     .map((r) => ({ name: r.name.trim(), condition: r.condition, clean: r.clean }));
 
   return (
-    <section>
-      <button type="button" className="link" onClick={onBack}>
-        ← Retake photo
-      </button>
+    <section className="confirm">
+      <div className="town-bar">
+        <button type="button" className="tile" onClick={onBack}>
+          ← Retake photo
+        </button>
+      </div>
       <h1>Is this everything?</h1>
-      <p className="hint">Fix a name, remove extras, or tap how each item is.</p>
+      <p className="hint">Tap a name to fix it, or remove what isn&apos;t there.</p>
       {rows.length === 0 && <p>We didn&apos;t find any items. Add one below.</p>}
       <ul className="confirm-list">
         {rows.map((row, index) => (
@@ -88,26 +95,12 @@ export function Confirm({ found, busy, error, onSort, onBack }: Props) {
               />
               <button
                 type="button"
-                className="link"
+                className="icon-button"
                 aria-label={`Remove ${row.name}`}
                 onClick={() => setRows(rows.filter((r) => r.key !== row.key))}
               >
-                Remove
+                <TrashIcon />
               </button>
-            </div>
-            <div className="chips" role="group" aria-label={`Condition of ${row.name}`}>
-              {CONDITIONS.map((c) => (
-                <Chip
-                  key={c.value}
-                  label={c.label}
-                  pressed={row.condition === c.value}
-                  onClick={() =>
-                    update(row.key, {
-                      condition: row.condition === c.value ? undefined : c.value,
-                    })
-                  }
-                />
-              ))}
             </div>
             {row.foodPackaging && (
               <div className="chips" role="group" aria-label={`Is ${row.name} clean?`}>
@@ -131,31 +124,36 @@ export function Confirm({ found, busy, error, onSort, onBack }: Props) {
         ))}
       </ul>
       <form
+        className="add-row"
         onSubmit={(event) => {
           event.preventDefault();
           add();
         }}
       >
         <label htmlFor="add-item">Add a missed item</label>
-        <input
-          id="add-item"
-          placeholder="e.g. pizza box"
-          value={added}
-          maxLength={120}
-          onChange={(e) => setAdded(e.target.value)}
-        />
-        <button type="submit">Add</button>
+        <div className="confirm-row">
+          <input
+            id="add-item"
+            placeholder="e.g. pizza box"
+            value={added}
+            maxLength={120}
+            onChange={(e) => setAdded(e.target.value)}
+          />
+          <button type="submit">Add</button>
+        </div>
       </form>
-      <button
-        type="button"
-        className="button primary"
-        disabled={busy || items.length === 0}
-        onClick={() => onSort(items)}
-      >
-        {items.length === 1 ? 'Sort 1 item' : `Sort ${items.length} items`}
-      </button>
-      {busy && <p role="status">Sorting…</p>}
-      {error && <p role="alert">{error}</p>}
+      <div className="sort-bar">
+        {busy && <p role="status">Sorting…</p>}
+        {error && <p role="alert">{error}</p>}
+        <button
+          type="button"
+          className="button primary"
+          disabled={busy || items.length === 0}
+          onClick={() => onSort(items)}
+        >
+          {items.length === 1 ? 'Sort 1 item' : `Sort ${items.length} items`}
+        </button>
+      </div>
     </section>
   );
 }
