@@ -284,8 +284,10 @@ test('confirming a match teaches the matcher', async () => {
   const feedback = vi.spyOn(client, 'sendMatchFeedback').mockResolvedValue();
   await typeAndCheck(matchedCard({ match_learned: true }));
   expect(screen.queryByText(/% sure/)).not.toBeInTheDocument();
-  expect(screen.getByText(/learned from people like you/)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: "Yes, that's right" }));
+  expect(
+    screen.getByText(/as people like you taught us\. Is that right\?/),
+  ).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Yes' }));
   expect(feedback).toHaveBeenCalledWith('hoodie', 'clothes', true);
   expect(screen.getByText(/helps the app learn/)).toBeInTheDocument();
 });
@@ -293,8 +295,9 @@ test('confirming a match teaches the matcher', async () => {
 test('rejecting a match offers other names', async () => {
   const feedback = vi.spyOn(client, 'sendMatchFeedback').mockResolvedValue();
   await typeAndCheck(matchedCard());
-  await userEvent.click(screen.getByRole('button', { name: 'Not this' }));
+  await userEvent.click(screen.getByRole('button', { name: 'No' }));
   expect(feedback).toHaveBeenCalledWith('hoodie', 'clothes', false);
+  expect(screen.getByText('Which of these is it?')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'shirt' })).toBeInTheDocument();
 });
 
@@ -302,7 +305,7 @@ test('saying none of the names fit flags the missing rule', async () => {
   vi.spyOn(client, 'sendMatchFeedback').mockResolvedValue();
   const missing = vi.spyOn(client, 'reportMissing').mockResolvedValue();
   await typeAndCheck(matchedCard());
-  await userEvent.click(screen.getByRole('button', { name: 'Not this' }));
+  await userEvent.click(screen.getByRole('button', { name: 'No' }));
   await userEvent.click(screen.getByRole('button', { name: 'hoodie' }));
   expect(missing).toHaveBeenCalledWith('hoodie');
   expect(screen.getByText(/added it to our list/)).toBeInTheDocument();
@@ -311,7 +314,7 @@ test('saying none of the names fit flags the missing rule', async () => {
 test('rejecting a match with no other names asks to retype', async () => {
   vi.spyOn(client, 'sendMatchFeedback').mockResolvedValue();
   await typeAndCheck(matchedCard({ suggestions: [] }));
-  await userEvent.click(screen.getByRole('button', { name: 'Not this' }));
+  await userEvent.click(screen.getByRole('button', { name: 'No' }));
   expect(screen.getByText('Try typing it a different way.')).toBeInTheDocument();
 });
 
