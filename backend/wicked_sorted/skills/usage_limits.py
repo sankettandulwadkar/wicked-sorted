@@ -15,6 +15,7 @@ from typing import Any, Optional, Protocol
 from zoneinfo import ZoneInfo
 
 TABLE_VAR = "WS_USAGE_TABLE"
+SCALE_VAR = "WS_LIMIT_SCALE"
 DAY_SECONDS = 24 * 60 * 60
 BOSTON = ZoneInfo("America/New_York")
 
@@ -156,9 +157,25 @@ def _today() -> str:
     return datetime.now(BOSTON).strftime("%Y-%m-%d")
 
 
+def _scale() -> int:
+    """How many times the normal limits this stage allows.
+
+    The dev stage sets WS_LIMIT_SCALE so testers aren't stopped after 10 scans;
+    production leaves it unset and keeps the normal limits.
+    """
+    try:
+        return max(1, int(os.environ.get(SCALE_VAR, "1")))
+    except ValueError:
+        return 1
+
+
 def check(kind: str, install_id: str, network: str) -> Optional[str]:
     """Counts one scan or typed search. Returns the message to show at the limit."""
     per_phone, per_network, message = LIMITS[kind]
+    scale = _scale()
+    per_phone, per_network = per_phone * scale, per_network * scale
+    if scale > 1:
+        message = "You've reached today's testing limit. More tomorrow."
     day = _today()
     if install_id and not store().take(f"{kind}#{day}#{_hash(install_id)}", per_phone):
         return message
@@ -178,7 +195,8 @@ def refund(kind: str, install_id: str, network: str) -> None:
 def check_sort_call(network: str) -> Optional[str]:
     """Counts any sort request from a network; a backstop against scripted use."""
     counter = f"sort#{_today()}#net#{_hash(network)}"
-    return None if store().take(counter, SORT_CALLS_PER_NETWORK) else BUSY_MESSAGE
+    limit = SORT_CALLS_PER_NETWORK * _scale()
+    return None if store().take(counter, limit) else BUSY_MESSAGE
 
 
 def first_vote(install_id: str, word: str) -> bool:

@@ -107,6 +107,8 @@ class WickedSortedStack(cdk.Stack):
                 "WS_MATCH_TABLE": matches.table_name,
                 "WS_USAGE_TABLE": usage.table_name,
                 **({"WS_WEB_DIR": "web"} if serve_web else {}),
+                # Testers on dev get 20x the daily limits (200 scans a day).
+                **({"WS_LIMIT_SCALE": "20"} if stage == "dev" else {}),
             },
         )
         secret.grant_read(function)

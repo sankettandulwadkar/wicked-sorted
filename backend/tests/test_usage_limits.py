@@ -101,3 +101,17 @@ def test_refund_gives_a_scan_back():
     assert usage_limits.check("scan", "phone", "net")
     usage_limits.refund("scan", "phone", "net")
     assert usage_limits.check("scan", "phone", "net") is None
+
+
+def test_dev_stage_scales_the_limits(monkeypatch):
+    monkeypatch.setenv(usage_limits.SCALE_VAR, "3")
+    for _ in range(30):
+        assert usage_limits.check("scan", "tester", "net-dev") is None
+    assert "testing limit" in usage_limits.check("scan", "tester", "net-dev")
+
+
+def test_a_bad_scale_keeps_the_normal_limits(monkeypatch):
+    monkeypatch.setenv(usage_limits.SCALE_VAR, "lots")
+    for _ in range(10):
+        assert usage_limits.check("scan", "phone", "net-bad") is None
+    assert usage_limits.check("scan", "phone", "net-bad").startswith("You've used")
