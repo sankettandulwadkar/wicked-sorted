@@ -88,7 +88,7 @@ test('picks a town, types an item, and shows the card', async () => {
   ).toBeNull();
   expect(screen.getByText('Safety: Keep it dry.')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: '← Scan again' }));
-  expect(screen.getByText('What are you getting rid of?')).toBeInTheDocument();
+  expect(screen.getByText('What needs a new home?')).toBeInTheDocument();
   expect(localStorage.getItem('wicked-sorted.town')).toBe('Somerville');
 });
 
@@ -157,7 +157,7 @@ test('empty photo can be filled in by hand or retaken', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Sort 1 item' }));
   expect(screen.getByRole('alert')).toHaveTextContent('Try again.');
   await userEvent.click(screen.getByRole('button', { name: '← Retake photo' }));
-  expect(screen.getByText('What are you getting rid of?')).toBeInTheDocument();
+  expect(screen.getByText('What needs a new home?')).toBeInTheDocument();
 });
 
 test('shows the server message on failure', async () => {
@@ -251,7 +251,7 @@ test('tapping a suggestion re-sorts that name', async () => {
   expect(sortItems).toHaveBeenCalledWith('Somerville', [{ name: 'glass jar' }]);
   expect(screen.getByRole('article', { name: 'glass jar: Recycle' })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Scan something else' }));
-  expect(screen.getByText('What are you getting rid of?')).toBeInTheDocument();
+  expect(screen.getByText('What needs a new home?')).toBeInTheDocument();
 });
 
 function matchedCard(overrides = {}) {
@@ -412,7 +412,7 @@ test('settings can delete saved results and open About our data', async () => {
   expect(screen.getByRole('heading', { name: 'About our data' })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: '← Back' }));
   await userEvent.click(screen.getByRole('button', { name: '← Back' }));
-  expect(screen.getByText('What are you getting rid of?')).toBeInTheDocument();
+  expect(screen.getByText('What needs a new home?')).toBeInTheDocument();
 });
 
 test('offline, the scan screen offers the last results', async () => {

@@ -45,7 +45,7 @@ export function Scan({
           )}
         </div>
       )}
-      <h1>What are you getting rid of?</h1>
+      <h1>What needs a new home?</h1>
       <label className="button primary">
         Take or choose a photo
         <input
