@@ -346,6 +346,36 @@ def pickup_lookup_for_address(
     )
 
 
+class AddressStart(BaseModel):
+    """The start of a typed address. Never logged or stored."""
+
+    town: str = Field(min_length=1, max_length=60)
+    text: str = Field(min_length=1, max_length=120)
+
+
+class AddressSuggestions(BaseModel):
+    """Addresses in the town's pickup schedule that match what was typed."""
+
+    addresses: list[str] = Field(default_factory=list)
+
+
+@app.post("/v1/pickup/suggest")
+def pickup_address_suggestions(
+    request: AddressStart, who: Annotated[Caller, Depends(caller)]
+) -> AddressSuggestions:
+    """Suggests addresses as the person types, from the town's own schedule.
+
+    Like the lookup, the text is in the request body and is never logged.
+    """
+    block = pickup_calendar.town_calendar(request.town)
+    if block is None or "schedule_area" not in block:
+        return AddressSuggestions()
+    _limit(usage_limits.check("address_suggest", who.install_id, who.network))
+    return AddressSuggestions(
+        addresses=pickup_lookup.suggest(block["schedule_area"], request.text)
+    )
+
+
 @app.get("/v1/pickup.ics")
 def pickup_ics(town: str, day: Weekday) -> Response:
     """A year of pickups, moved for holidays, to add to the phone's calendar."""

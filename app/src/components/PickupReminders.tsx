@@ -5,6 +5,7 @@ import {
   lookupPickupDays,
   pickupCalendarUrl,
   pickupInfo,
+  suggestAddresses,
   type AddressPickups,
   type PickupInfo,
 } from '../api/client';
@@ -24,6 +25,34 @@ function OfficialLink({ info, text }: { info: PickupInfo; text: string }) {
   );
 }
 
+/** Waits this long after the last key before asking for suggestions. */
+const SUGGEST_DELAY_MS = 300;
+const SUGGEST_MIN_LETTERS = 4;
+
+/** Addresses from the town's schedule for what's typed, shown as the person types. */
+function useSuggestions(town: string, text: string): string[] {
+  const [answer, setAnswer] = useState<{ query: string; addresses: string[] }>({
+    query: '',
+    addresses: [],
+  });
+  const query = text.trim();
+  useEffect(() => {
+    if (query.length < SUGGEST_MIN_LETTERS) return;
+    let current = true;
+    const timer = setTimeout(() => {
+      void suggestAddresses(town, query).then(
+        (addresses) => current && setAnswer({ query, addresses }),
+      );
+    }, SUGGEST_DELAY_MS);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [town, query]);
+  // Only show answers for exactly what's in the box now.
+  return answer.query === query ? answer.addresses : [];
+}
+
 function AddressForm({
   town,
   canPick,
@@ -37,13 +66,16 @@ function AddressForm({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
 
-  async function find(event: FormEvent) {
-    event.preventDefault();
-    if (address.trim().length < 3) return;
+  const suggestions = useSuggestions(town, address).filter(
+    (name) => name.toLowerCase() !== address.trim().toLowerCase(),
+  );
+
+  async function find(text: string) {
+    if (text.trim().length < 3) return;
     setBusy(true);
     setProblem('');
     try {
-      const found = await lookupPickupDays(town, address.trim());
+      const found = await lookupPickupDays(town, text.trim());
       if (found.found) {
         setAddress('');
         onFound(found);
@@ -60,7 +92,12 @@ function AddressForm({
   }
 
   return (
-    <form onSubmit={(event) => void find(event)}>
+    <form
+      onSubmit={(event: FormEvent) => {
+        event.preventDefault();
+        void find(address);
+      }}
+    >
       <p>
         Want a reminder the night before trash and recycling day? Enter your street
         address and we’ll find your pickup days.
@@ -68,10 +105,27 @@ function AddressForm({
       <input
         aria-label="Street address"
         placeholder="Street address, like 12 Elm St"
-        autoComplete="street-address"
+        autoComplete="off"
         value={address}
         onChange={(event) => setAddress(event.target.value)}
       />
+      {suggestions.length > 0 && !busy && (
+        <ul className="address-suggestions" aria-label="Addresses in the schedule">
+          {suggestions.map((name) => (
+            <li key={name}>
+              <button
+                type="button"
+                onClick={() => {
+                  setAddress(name);
+                  void find(name);
+                }}
+              >
+                {name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <button type="submit" className="button primary" disabled={busy}>
         {busy ? 'Finding…' : 'Find my pickup days'}
       </button>

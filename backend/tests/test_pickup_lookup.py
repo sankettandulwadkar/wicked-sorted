@@ -146,3 +146,51 @@ def test_lookup_endpoint_when_the_home_is_not_found(monkeypatch):
         "upcoming": [],
         "live_calendar": "",
     }
+
+
+def test_exact_street_wins_over_the_first_match():
+    rd = {**PLACE, "name": "93 Highland Rd, Boston", "place_id": "RD"}
+    ave = {**PLACE, "name": "93 Highland Ave, Boston", "place_id": "AVE"}
+    found = pickup_lookup.lookup(
+        "Boston", "93 highland ave", TODAY, fake_get([rd, ave])
+    )
+    assert found.place == "93 Highland Ave, Boston"
+    assert "/places/AVE/" in found.live_calendar
+
+
+def test_suggests_addresses_in_the_town():
+    other = {**PLACE, "area_name": "Somerville", "name": "26 Court St, Somerville"}
+    unit = {**PLACE, "name": "11 - 26 Court St, Boston 2108"}
+    get = fake_get([PLACE, other, unit, PLACE])
+    assert pickup_lookup.suggest("Boston", "26 Cou", get) == [
+        "26 Court St, Boston",
+        "11 - 26 Court St, Boston",
+    ]
+    assert get.calls[0][1]["q"] == "26 Cou"
+
+
+def test_suggestions_wait_for_a_few_letters():
+    get = fake_get()
+    assert pickup_lookup.suggest("Boston", "26", get) == []
+    assert get.calls == []
+
+
+def test_suggestions_survive_a_schedule_service_error():
+    def broken(url, params):
+        raise httpx.ConnectError("down")
+
+    assert pickup_lookup.suggest("Boston", "26 Court", broken) == []
+
+
+def test_suggest_endpoint(monkeypatch):
+    monkeypatch.setattr(
+        pickup_lookup, "suggest", lambda area, text: [f"{text}, {area}"]
+    )
+    body = client.post(
+        "/v1/pickup/suggest", json={"town": "Cambridge", "text": "795 Mass"}
+    ).json()
+    assert body == {"addresses": ["795 Mass, CambridgeMA"]}
+    weston = client.post(
+        "/v1/pickup/suggest", json={"town": "Weston", "text": "1 Town"}
+    )
+    assert weston.json() == {"addresses": []}
