@@ -352,13 +352,75 @@ button.back {
   cursor: pointer;
 }
 
+/* Settings is a grouped list: one cream card per section, plain rows inside. */
 .setting {
-  border-top: 1px solid #ddd5c4;
-  padding: 1rem 0;
+  background: var(--cream);
+  border: 1px solid #e6dfcf;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  margin: 0 0 1rem;
 }
 
 .setting .label {
   margin: 0 0 0.4rem;
+}
+
+.setting > p:last-child {
+  margin-bottom: 0;
+}
+
+.row-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.6rem 0;
+  border: none;
+  border-top: 1px solid #e6dfcf;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.label + .row-link,
+.setting > p + .row-link {
+  border-top: none;
+}
+
+.row-link::after {
+  content: '›';
+  color: var(--muted);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.row-link.danger {
+  color: #b3261e;
+}
+
+.row-link.danger::after {
+  content: none;
+}
+
+/* A link styled like the Change pill (Follow the live schedule). */
+a.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.95rem;
+  border: 1px solid #a9c6e3;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--blue);
+  font-size: 0.95rem;
+  text-decoration: none;
+  box-sizing: border-box;
 }
 
 .about h2 {

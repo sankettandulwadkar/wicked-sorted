@@ -43,7 +43,7 @@ export function Settings({ town, onChangeTown, onAbout, onBack }: Props) {
         {hasSaved ? (
           <button
             type="button"
-            className="button"
+            className="row-link danger"
             onClick={() => {
               clearSaved();
               setHasSaved(false);
@@ -58,10 +58,10 @@ export function Settings({ town, onChangeTown, onAbout, onBack }: Props) {
 
       <div className="setting">
         <p className="label">Our data</p>
-        <button type="button" className="button" onClick={onAbout}>
+        <button type="button" className="row-link" onClick={onAbout}>
           About our data
         </button>
-        <a className="button" href="/privacy/">
+        <a className="row-link" href="/privacy/">
           Privacy policy
         </a>
       </div>
