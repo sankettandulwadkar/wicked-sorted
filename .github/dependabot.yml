@@ -13,6 +13,11 @@ updates:
     groups:
       python-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # opentelemetry-api 1.46 changed get_logger(), which crashes FastAPI's
+      # telemetry (it broke the dev deploy on 2026-12-04). Try again at 1.47.
+      - dependency-name: "opentelemetry-api"
+        versions: [">=1.46, <1.47"]
   - package-ecosystem: npm
     directory: /app
     schedule:
