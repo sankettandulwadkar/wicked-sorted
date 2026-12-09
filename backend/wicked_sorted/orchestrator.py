@@ -4,6 +4,7 @@ Agents never call each other; this module passes results between them.
 """
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 import anthropic
@@ -24,6 +25,9 @@ from wicked_sorted.skills import donation_list
 from wicked_sorted.skills import dropoff_finder
 from wicked_sorted.skills import place_hours
 from wicked_sorted.skills import rules_pack
+
+# Item matcher calls made at once for one pile (a pile has at most 20 items).
+MATCH_WORKERS = 8
 
 
 def _rules_for(
@@ -67,10 +71,15 @@ def sort_items(
     sell_cutoff: float,
     matcher: Optional[Matcher] = None,
 ) -> list[Card]:
-    """Returns one card per named item."""
+    """Returns one card per named item.
+
+    Unknown names each need a call to the item matcher, so they're looked up at
+    the same time; a big pile takes about as long as its slowest item.
+    """
+    with ThreadPoolExecutor(max_workers=MATCH_WORKERS) as pool:
+        looked_up = list(pool.map(lambda item: _rules_for(item, town, matcher), items))
     cards = []
-    for item in items:
-        rules, found = _rules_for(item, town, matcher)
+    for item, (rules, found) in zip(items, looked_up):
         orgs, sites = [], []
         if rules and rules.category.donatable:
             orgs = donation_list.orgs_for(rules.category.rule_id, town)
