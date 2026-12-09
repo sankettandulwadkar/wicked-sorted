@@ -164,7 +164,7 @@ function Found({
           ))}
         </ul>
       )}
-      <a className="button" href={found.live_calendar}>
+      <a className="pill" href={found.live_calendar}>
         Follow {town}’s live schedule
       </a>
       <p className="hint">
