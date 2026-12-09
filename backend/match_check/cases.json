@@ -291,8 +291,7 @@
     {
       "text": "aa batteries",
       "expect": [
-        "ma.hhw.mercury",
-        "ma.dropoff.lithium_battery"
+        "ma.trash.alkaline_battery"
       ]
     },
     {

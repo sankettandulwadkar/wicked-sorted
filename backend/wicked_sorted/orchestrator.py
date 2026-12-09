@@ -31,8 +31,15 @@ def _rules_for(
 ) -> tuple[Optional[RuleAnswer], Optional[Match]]:
     """Looks the item up by name, then asks the matcher if the name is unknown."""
     rules = rules_pack.lookup(item.name, town)
-    if rules or matcher is None:
+    if matcher is None:
         return rules, None
+    if rules:
+        if not rules_pack.is_loose_match(item.name):
+            return rules, None
+        # Only a general word matched; keep it unless the matcher knows better.
+        found = matcher(item.name)
+        better = rules_pack.lookup(found.match, town) if found.match else None
+        return (better, found) if better else (rules, None)
     found = matcher(item.name)
     if found.match:
         return rules_pack.lookup(found.match, town), found
