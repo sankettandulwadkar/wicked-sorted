@@ -13,6 +13,32 @@ interface Props {
   onShowSaved?: () => void;
 }
 
+interface PhotoInputProps {
+  label: string;
+  /** Opens the back camera straight away; otherwise the photo library. */
+  camera?: boolean;
+  busy: boolean;
+  onPhoto: (photo: File) => void;
+}
+
+function PhotoInput({ label, camera, busy, onPhoto }: PhotoInputProps) {
+  return (
+    <input
+      type="file"
+      accept="image/*"
+      capture={camera ? 'environment' : undefined}
+      aria-label={label}
+      disabled={busy}
+      hidden
+      onChange={(event) => {
+        const file = event.target.files?.[0];
+        if (file) onPhoto(file);
+        event.target.value = '';
+      }}
+    />
+  );
+}
+
 export function Scan({
   town,
   busy,
@@ -46,22 +72,16 @@ export function Scan({
         </div>
       )}
       <h1>What needs a new home?</h1>
-      <label className="button primary">
-        Take or choose a photo
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          aria-label="Take or choose a photo"
-          disabled={busy}
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) onPhoto(file);
-            event.target.value = '';
-          }}
-        />
+      <label className="button primary take-photo">
+        Take a photo
+        <PhotoInput label="Take a photo" camera busy={busy} onPhoto={onPhoto} />
       </label>
+      <div className="choose-photo">
+        <label className="change-town">
+          Choose from photos
+          <PhotoInput label="Choose from photos" busy={busy} onPhoto={onPhoto} />
+        </label>
+      </div>
       <form
         onSubmit={(event) => {
           event.preventDefault();
