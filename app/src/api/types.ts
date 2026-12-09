@@ -9,6 +9,9 @@ export interface Place {
   address: string;
   hours: string;
   directions_url: string;
+  /** Next step when there's no one address, like "Find a bin" or "Book a pickup". */
+  action_label?: string;
+  action_url?: string;
   /** Live from Google, e.g. "Open now · closes 3 p.m."; empty if unknown. */
   open_status: string;
   phone: string;

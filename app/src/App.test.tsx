@@ -38,6 +38,8 @@ const RESULT: SortResponse = {
           address: '',
           hours: '',
           directions_url: '',
+          action_label: 'Find a bin',
+          action_url: 'https://y.org/bins',
           open_status: '',
           phone: '',
         },
@@ -79,13 +81,15 @@ test('picks a town, types an item, and shows the card', async () => {
   );
   expect(screen.getByText('Open 24/7')).toBeInTheDocument();
   expect(screen.getByText('Open now · closes 3 p.m.')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: '(617) 555-0100' })).toHaveAttribute(
-    'href',
-    'tel:6175550100',
-  );
+  expect(
+    screen.getByRole('link', { name: 'Call Second Chances, (617) 555-0100' }),
+  ).toHaveAttribute('href', 'tel:6175550100');
   expect(
     screen.queryByRole('link', { name: 'Directions to Bin Without Address' }),
   ).toBeNull();
+  expect(
+    screen.getByRole('link', { name: 'Find a bin: Bin Without Address' }),
+  ).toHaveAttribute('href', 'https://y.org/bins');
   expect(screen.getByText('Safety: Keep it dry.')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: '← Scan again' }));
   expect(screen.getByText('What needs a new home?')).toBeInTheDocument();

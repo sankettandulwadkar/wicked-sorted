@@ -89,6 +89,11 @@ class Place(BaseModel):
     address: str = ""
     hours: str = ""
     directions_url: str = ""
+    action_label: str = Field(
+        default="",
+        description="Next step when there's no one address: Find a bin, Book a pickup",
+    )
+    action_url: str = ""
     open_status: str = ""
     phone: str = ""
     lat: Optional[float] = Field(

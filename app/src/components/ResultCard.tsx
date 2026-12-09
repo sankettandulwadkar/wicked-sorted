@@ -1,5 +1,5 @@
 import type { Condition } from '../api/client';
-import type { Card } from '../api/types';
+import type { Card, Place } from '../api/types';
 import { byDistance, formatMiles, type Here } from '../lib/distance';
 import { VERDICT_LABELS } from '../lib/verdict';
 import { MatchCheck } from './MatchCheck';
@@ -55,25 +55,8 @@ export function ResultCard({
                   </p>
                 )}
                 {place.hours && <p className="hours">{place.hours}</p>}
-                {place.phone && (
-                  <p>
-                    <a href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}>
-                      {place.phone}
-                    </a>
-                  </p>
-                )}
                 {place.note && <p className="place-note">{place.note}</p>}
-                {place.directions_url && (
-                  <a
-                    className="button"
-                    href={place.directions_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Directions to ${place.name}`}
-                  >
-                    Directions
-                  </a>
-                )}
+                <PlaceActions place={place} />
               </li>
             ))}
         </ul>
@@ -106,5 +89,40 @@ export function ResultCard({
         </p>
       )}
     </article>
+  );
+}
+
+/** One compact row of next steps: Directions (or Find a bin, Book a pickup) and Call. */
+function PlaceActions({ place }: { place: Place }) {
+  const step = place.directions_url
+    ? {
+        label: 'Directions',
+        url: place.directions_url,
+        aria: `Directions to ${place.name}`,
+      }
+    : place.action_label && place.action_url
+      ? {
+          label: place.action_label,
+          url: place.action_url,
+          aria: `${place.action_label}: ${place.name}`,
+        }
+      : null;
+  if (!step && !place.phone) return null;
+  return (
+    <p className="place-actions">
+      {step && (
+        <a href={step.url} target="_blank" rel="noreferrer" aria-label={step.aria}>
+          {step.label}
+        </a>
+      )}
+      {place.phone && (
+        <a
+          href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}
+          aria-label={`Call ${place.name}, ${place.phone}`}
+        >
+          Call
+        </a>
+      )}
+    </p>
   );
 }
