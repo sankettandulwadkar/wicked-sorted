@@ -57,7 +57,7 @@ function Choices({ card, onPick, onFeedback }: Props) {
 }
 
 /**
- * Shows how a typed word was read ("hoodie" as clothes) and lets the
+ * Shows how a typed word was read ("We sorted hoodie as clothes. Is that right?") and lets the
  * user confirm or correct it. Every answer helps the matcher learn.
  */
 export function MatchCheck(props: Props) {
@@ -70,9 +70,8 @@ export function MatchCheck(props: Props) {
   return (
     <div className="match-check">
       <p>
-        We read <strong>&ldquo;{card.item}&rdquo;</strong> as{' '}
-        <strong>{card.matched_as}</strong>
-        {card.match_learned && ' (learned from people like you)'}
+        We sorted <strong>{card.item}</strong> as <strong>{card.matched_as}</strong>
+        {card.match_learned && ', as people like you taught us'}. Is that right?
       </p>
       {answer === null && (
         <div className="chips" role="group" aria-label="Is that right?">
@@ -84,7 +83,7 @@ export function MatchCheck(props: Props) {
               setAnswer('yes');
             }}
           >
-            Yes, that&apos;s right
+            Yes
           </button>
           <button
             type="button"
@@ -94,12 +93,17 @@ export function MatchCheck(props: Props) {
               setAnswer('no');
             }}
           >
-            Not this
+            No
           </button>
         </div>
       )}
       {answer === 'yes' && <p className="hint">Thanks! That helps the app learn.</p>}
-      {answer === 'no' && <Choices {...props} />}
+      {answer === 'no' && (
+        <>
+          {card.suggestions.length > 0 && <p className="hint">Which of these is it?</p>}
+          <Choices {...props} />
+        </>
+      )}
     </div>
   );
 }
