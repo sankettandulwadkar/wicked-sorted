@@ -234,9 +234,25 @@ a.button {
   font-weight: 700;
 }
 
-.change-town {
+/* Small actions beside a title (Change, Scan again, Use location, Retake photo):
+   rounded pills like the Yes/No chips, lighter than the main buttons. The
+   ::before keeps a full 44px tap area around the smaller pill. */
+.change-town,
+.tile {
+  position: relative;
   margin: 0;
-  min-height: 44px;
+  border-radius: 999px;
+  border-color: #a9c6e3;
+  padding: 0.35rem 0.95rem;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.change-town::before,
+.tile::before {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
 }
 
 button.back {
@@ -250,10 +266,7 @@ button.back {
 }
 
 /* An action next to the town or results bar, styled like Change. */
-.tile {
-  margin: 0;
-  min-height: 44px;
-}
+
 
 .icon-button {
   display: inline-flex;
