@@ -50,9 +50,10 @@ class Result(NamedTuple):
 def rule_for(text: str, resolve: Resolve) -> str:
     """The rule a typed word lands on: plain lookup first, then the matcher."""
     category = rules_pack.find_category(text)
-    if category is None:
+    if category is None or rules_pack.is_loose_match(text):
         name = resolve(text)
-        category = rules_pack.find_category(name) if name else None
+        better = rules_pack.find_category(name) if name else None
+        category = better or category
     return category.rule_id if category else ""
 
 

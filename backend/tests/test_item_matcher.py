@@ -100,6 +100,38 @@ def test_known_name_skips_matcher():
     assert card[0].verdict == Stream.RECYCLE
 
 
+def test_a_general_word_match_asks_the_matcher():
+    # "box" alone would say cardboard; the matcher knows a tube TV.
+    found = Match(match="tube tv", confidence=0.9)
+    card = orchestrator.sort_items(
+        [ItemIn(name="boxy tv set")], "Somerville", 20.0, lambda text: found
+    )[0]
+    assert card.rule_ids == ["ma.dropoff.crt"]
+    assert card.matched_as == "tube tv"
+
+
+def test_a_general_word_match_stays_when_the_matcher_has_nothing():
+    card = orchestrator.sort_items(
+        [ItemIn(name="cereal box")], "Somerville", 20.0, lambda text: Match()
+    )[0]
+    assert card.verdict == Stream.RECYCLE
+    assert card.matched_as == ""
+
+
+def test_loose_matches():
+    assert rules_pack.is_loose_match("cereal box")
+    assert not rules_pack.is_loose_match("box")
+    assert not rules_pack.is_loose_match("boxes")
+    assert not rules_pack.is_loose_match("pizza box")
+    assert not rules_pack.is_loose_match("zzz")
+
+
+def test_alkaline_batteries_go_in_the_trash():
+    card = orchestrator.sort_items([ItemIn(name="AA batteries")], "Somerville", 20.0)[0]
+    assert card.verdict == Stream.TRASH
+    assert "alkaline" in card.next_step
+
+
 def test_people_raise_confidence_then_skip_claude():
     client = SyncClient(parsed=Match(match="clothes", confidence=0.6))
     matcher = item_matcher.cached_matcher(client)
