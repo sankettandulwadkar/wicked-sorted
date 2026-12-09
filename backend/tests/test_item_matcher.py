@@ -1,3 +1,4 @@
+import threading
 from types import SimpleNamespace
 
 import anthropic
@@ -98,6 +99,22 @@ def test_known_name_skips_matcher():
         [ItemIn(name="soda can")], "Somerville", 20.0, matcher
     )
     assert card[0].verdict == Stream.RECYCLE
+
+
+def test_unknown_items_are_matched_at_the_same_time():
+    # Each fake call waits for the other two; one at a time, it would time out.
+    together = threading.Barrier(3, timeout=5)
+
+    def matcher(text):
+        together.wait()
+        return Match(match="clothes", confidence=0.9)
+
+    names = ["hoodie", "cardigan", "poncho"]
+    cards = orchestrator.sort_items(
+        [ItemIn(name=n) for n in names], "Somerville", 20.0, matcher
+    )
+    assert [c.item for c in cards] == names
+    assert all(c.matched_as == "clothes" for c in cards)
 
 
 def test_people_raise_confidence_then_skip_claude():
