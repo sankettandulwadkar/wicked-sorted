@@ -108,7 +108,7 @@ test('confirms photo items before sorting', async () => {
     .mockResolvedValue({ town_covered: false, cards: [] });
   render(<App />);
   const file = new File(['img'], 'pile.jpg', { type: 'image/jpeg' });
-  await userEvent.upload(screen.getByLabelText('Take or choose a photo'), file);
+  await userEvent.upload(screen.getByLabelText('Take a photo'), file);
   expect(identify).toHaveBeenCalledWith(small);
 
   const name = screen.getByLabelText('Item 1 name');
@@ -149,7 +149,7 @@ test('empty photo can be filled in by hand or retaken', async () => {
   vi.spyOn(client, 'sortItems').mockRejectedValue(new client.ApiError('Try again.'));
   render(<App />);
   const file = new File(['img'], 'pile.jpg', { type: 'image/jpeg' });
-  await userEvent.upload(screen.getByLabelText('Take or choose a photo'), file);
+  await userEvent.upload(screen.getByLabelText('Take a photo'), file);
   expect(screen.getByText(/Add one below/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Sort 0 items' })).toBeDisabled();
   await userEvent.type(screen.getByLabelText('Add a missed item'), 'lamp');
@@ -176,7 +176,7 @@ test('shows a generic message when the photo cannot be read', async () => {
   vi.spyOn(photo, 'shrinkPhoto').mockRejectedValue(new Error('bad'));
   render(<App />);
   const file = new File(['img'], 'pile.jpg', { type: 'image/jpeg' });
-  await userEvent.upload(screen.getByLabelText('Take or choose a photo'), file);
+  await userEvent.upload(screen.getByLabelText('Take a photo'), file);
   expect(screen.getByRole('alert')).toHaveTextContent("We couldn't read that photo.");
 });
 
@@ -430,4 +430,11 @@ test('offline, the scan screen offers the last results', async () => {
   expect(screen.getByText(/You're offline/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'See my last results' }));
   expect(screen.getByRole('heading', { name: 'jacket' })).toBeInTheDocument();
+});
+
+test('a photo can come from the camera or the photo library', async () => {
+  render(<App />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Somerville' }));
+  expect(screen.getByLabelText('Take a photo')).toHaveAttribute('capture', 'environment');
+  expect(screen.getByLabelText('Choose from photos')).not.toHaveAttribute('capture');
 });
