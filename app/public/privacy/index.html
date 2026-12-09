@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1E73BE" />
+    <title>Privacy · Wicked Sorted</title>
+    <style>
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        color: #1d232a;
+        background: #f1ede3;
+        line-height: 1.5;
+      }
+      header {
+        background: #1e73be;
+        color: #fff;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 1.2rem;
+        padding: 0.7rem 1rem;
+        text-align: center;
+      }
+      header a {
+        color: #fff;
+        text-decoration: none;
+      }
+      main {
+        max-width: 34rem;
+        margin: 0 auto;
+        padding: 1rem;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin-top: 1.6rem;
+      }
+      .hint {
+        color: #5b6470;
+      }
+      a {
+        color: #1e73be;
+      }
+    </style>
+  </head>
+  <body>
+    <header><a href="/">Wicked Sorted</a></header>
+    <main>
+      <p><a href="/">← Back to the app</a></p>
+      <h1>Privacy</h1>
+      <p class="hint">
+        Last updated December 9, 2026. This is the policy for the family pilot; it will be
+        reviewed before the app opens to the public.
+      </p>
+
+      <p>
+        Wicked Sorted tells you how to recycle, donate, drop off or throw away things in
+        Massachusetts. We built it to need as little about you as possible: there are no
+        accounts, no ads and no tracking across apps or sites, and we never sell data.
+      </p>
+
+      <h2>Photos</h2>
+      <p>
+        When you scan a pile, the photo is sent to Anthropic, the company that makes the
+        Claude AI model, to name the items in it. It's used once and dropped. We don't
+        store photos, and Anthropic doesn't use them to train its models.
+      </p>
+
+      <h2>Typed items</h2>
+      <p>
+        When you type an item we don't know by name, the words are sent to Anthropic to
+        work out what you mean. We log the words and how we read them for up to 30 days,
+        to fix mistakes. They aren't linked to you.
+      </p>
+      <p>
+        If you answer "Is that right?", we keep the word and a count of yes and no
+        answers, never who answered. To count one answer per phone, we keep a scrambled
+        code made from the app's random ID and the word; it can't be turned back into
+        either.
+      </p>
+
+      <h2>Your address, for pickup days</h2>
+      <p>
+        If you look up your pickup days, the street address you type is sent to your
+        town's pickup schedule service, ReCollect, which runs the official schedules for
+        Boston, Cambridge, Milton and Somerville. The suggestions shown while you type
+        come from the same place. We don't log or save your address, on our servers or
+        your phone. Only your pickup days are kept, on your phone.
+      </p>
+      <p>
+        If you add pickups to your calendar, our calendar file only knows your town and
+        pickup weekday. If you follow your town's live schedule, your calendar app gets it
+        straight from ReCollect.
+      </p>
+
+      <h2>Your location</h2>
+      <p>
+        "Use location" works out distances on your phone. Your location is never sent to
+        us or saved, and it's only asked for when you tap the button.
+      </p>
+
+      <h2>What stays on your phone</h2>
+      <p>
+        Your town, pickup days and last results are saved in your browser on this phone,
+        so they still show with no signal. You can delete the saved results in Settings,
+        or clear everything by clearing this site's data in your browser.
+      </p>
+
+      <h2>Limits and abuse protection</h2>
+      <p>
+        The app makes a random ID the first time it opens. To keep daily limits (like 10
+        scans a day), our server counts uses by a scrambled version of that ID and of your
+        network address. These counts are deleted within two days.
+      </p>
+
+      <h2>Services we use</h2>
+      <ul>
+        <li>
+          <strong>Anthropic</strong> names the items in photos and reads typed items.
+        </li>
+        <li>
+          <strong>Amazon Web Services</strong> runs our server and stores the counts
+          above.
+        </li>
+        <li>
+          <strong>Google Maps</strong> gives live open-now hours and phone numbers for
+          drop-off places (we send the place's name and address, nothing about you).
+          Directions links open Google Maps.
+        </li>
+        <li><strong>ReCollect</strong> looks up pickup days from your address.</li>
+      </ul>
+      <p>
+        Selling suggestions (eBay and others) aren't in the app yet. When they are, only
+        item names will be sent, never photos or anything about you, and this page will
+        say so.
+      </p>
+
+      <h2>Children</h2>
+      <p>
+        The app isn't made for children under 13, and we don't knowingly collect anything
+        from them.
+      </p>
+
+      <h2>Changes and questions</h2>
+      <p>
+        If this policy changes, we'll update this page and its date. Questions:
+        <a href="mailto:wickedsorted@gmail.com">wickedsorted@gmail.com</a>.
+      </p>
+    </main>
+  </body>
+</html>

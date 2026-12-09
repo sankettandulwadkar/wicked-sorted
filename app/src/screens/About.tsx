@@ -50,6 +50,9 @@ export function About({ onBack }: Props) {
           voted.
         </li>
       </ul>
+      <p>
+        <a href="/privacy/">Read the full privacy policy</a>.
+      </p>
     </section>
   );
 }
