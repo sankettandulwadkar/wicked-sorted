@@ -1,0 +1,393 @@
+{
+  "about": "Words people type or that photos name, and the rule each must land on. Checked weekly against the live matcher by scripts/check_matches.py. A case lists every rule_id that is a right answer; an empty list means the word is too vague and must come back as choices, not a match.",
+  "cases": [
+    {
+      "text": "hoodie",
+      "expect": [
+        "ma.dropoff.textiles"
+      ]
+    },
+    {
+      "text": "sweater",
+      "expect": [
+        "ma.dropoff.textiles"
+      ]
+    },
+    {
+      "text": "socks",
+      "expect": [
+        "ma.dropoff.textiles"
+      ]
+    },
+    {
+      "text": "bed sheets",
+      "expect": [
+        "ma.dropoff.textiles"
+      ]
+    },
+    {
+      "text": "sneakers",
+      "expect": [
+        "ma.dropoff.textiles"
+      ]
+    },
+    {
+      "text": "pickle jar",
+      "expect": [
+        "ma.recycle.glass_bottle"
+      ]
+    },
+    {
+      "text": "salsa jar",
+      "expect": [
+        "ma.recycle.glass_bottle"
+      ]
+    },
+    {
+      "text": "kombucha bottle",
+      "expect": [
+        "ma.recycle.glass_bottle"
+      ]
+    },
+    {
+      "text": "ketchup bottle",
+      "expect": [
+        "ma.recycle.plastic_bottle"
+      ]
+    },
+    {
+      "text": "laundry detergent jug",
+      "expect": [
+        "ma.recycle.plastic_bottle"
+      ]
+    },
+    {
+      "text": "la croix can",
+      "expect": [
+        "ma.recycle.aluminum_can"
+      ]
+    },
+    {
+      "text": "amazon box",
+      "expect": [
+        "ma.recycle.cardboard"
+      ]
+    },
+    {
+      "text": "cereal box",
+      "expect": [
+        "ma.recycle.cardboard",
+        "ma.recycle.paper"
+      ]
+    },
+    {
+      "text": "printer paper",
+      "expect": [
+        "ma.recycle.paper"
+      ]
+    },
+    {
+      "text": "takeout box",
+      "expect": [
+        "ma.recycle.takeout_container",
+        "ma.recycle.cardboard"
+      ]
+    },
+    {
+      "text": "hummus container",
+      "expect": [
+        "ma.recycle.plastic_tub"
+      ]
+    },
+    {
+      "text": "starbucks cup",
+      "expect": [
+        "ma.recycle.paper_cup",
+        "ma.recycle.plastic_cup"
+      ]
+    },
+    {
+      "text": "oat milk carton",
+      "expect": [
+        "ma.trash.carton"
+      ]
+    },
+    {
+      "text": "bag of chips",
+      "expect": [
+        "ma.trash.chip_bag"
+      ]
+    },
+    {
+      "text": "granola bar wrapper",
+      "expect": [
+        "ma.trash.chip_bag"
+      ]
+    },
+    {
+      "text": "ziploc bag",
+      "expect": [
+        "ma.dropoff.plastic_bag"
+      ]
+    },
+    {
+      "text": "styrofoam tray",
+      "expect": [
+        "ma.trash.foam"
+      ]
+    },
+    {
+      "text": "used napkin",
+      "expect": [
+        "ma.trash.paper_towel"
+      ]
+    },
+    {
+      "text": "apple core",
+      "expect": [
+        "ma.trash.food_scraps"
+      ]
+    },
+    {
+      "text": "eggshells",
+      "expect": [
+        "ma.trash.food_scraps"
+      ]
+    },
+    {
+      "text": "coffee mug",
+      "expect": [
+        "ma.trash.dishware"
+      ]
+    },
+    {
+      "text": "wine glass",
+      "expect": [
+        "ma.trash.dishware"
+      ]
+    },
+    {
+      "text": "plastic fork",
+      "expect": [
+        "ma.trash.straw_utensil"
+      ]
+    },
+    {
+      "text": "hair spray",
+      "expect": [
+        "ma.trash.aerosol"
+      ]
+    },
+    {
+      "text": "wire hanger",
+      "expect": [
+        "ma.trash.plastic_hanger",
+        "ma.dropoff.scrap_metal"
+      ]
+    },
+    {
+      "text": "cast iron pan",
+      "expect": [
+        "ma.dropoff.scrap_metal"
+      ]
+    },
+    {
+      "text": "iphone",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "old laptop",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "wireless mouse",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "usb receiver",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "usb receiver adapter",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "desktop power outlet hub",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "charging cable",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "portable ssd",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "smartwatch",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "apple watch",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "airpods",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "hdmi cable",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "nintendo switch",
+      "expect": [
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "toaster",
+      "expect": [
+        "ma.dropoff.small_electronics",
+        "ma.dropoff.scrap_metal"
+      ]
+    },
+    {
+      "text": "receipt",
+      "expect": [
+        "ma.trash.receipt"
+      ]
+    },
+    {
+      "text": "cvs receipt",
+      "expect": [
+        "ma.trash.receipt"
+      ]
+    },
+    {
+      "text": "aa batteries",
+      "expect": [
+        "ma.hhw.mercury",
+        "ma.dropoff.lithium_battery"
+      ]
+    },
+    {
+      "text": "vape pen",
+      "expect": [
+        "ma.dropoff.lithium_battery",
+        "ma.dropoff.small_electronics"
+      ]
+    },
+    {
+      "text": "50 inch tv",
+      "expect": [
+        "ma.dropoff.flat_tv"
+      ]
+    },
+    {
+      "text": "lcd monitor",
+      "expect": [
+        "ma.dropoff.flat_tv"
+      ]
+    },
+    {
+      "text": "box tv",
+      "expect": [
+        "ma.dropoff.crt"
+      ]
+    },
+    {
+      "text": "tylenol",
+      "expect": [
+        "ma.hhw.medication"
+      ]
+    },
+    {
+      "text": "insulin needle",
+      "expect": [
+        "ma.hhw.sharps"
+      ]
+    },
+    {
+      "text": "bike tire",
+      "expect": [
+        "ma.dropoff.tire"
+      ]
+    },
+    {
+      "text": "futon",
+      "expect": [
+        "ma.bulky.furniture",
+        "ma.bulky.mattress"
+      ]
+    },
+    {
+      "text": "bookshelf",
+      "expect": [
+        "ma.bulky.furniture"
+      ]
+    },
+    {
+      "text": "area rug",
+      "expect": [
+        "ma.bulky.carpet"
+      ]
+    },
+    {
+      "text": "mini fridge",
+      "expect": [
+        "ma.bulky.white_goods"
+      ]
+    },
+    {
+      "text": "air conditioner",
+      "expect": [
+        "ma.bulky.white_goods"
+      ]
+    },
+    {
+      "text": "grill propane tank",
+      "expect": [
+        "ma.hhw.propane"
+      ]
+    },
+    {
+      "text": "wood stain",
+      "expect": [
+        "ma.hhw.oil_paint"
+      ]
+    },
+    {
+      "text": "glass",
+      "expect": []
+    },
+    {
+      "text": "stuff",
+      "expect": []
+    }
+  ]
+}

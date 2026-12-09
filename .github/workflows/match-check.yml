@@ -1,0 +1,68 @@
+name: match-check
+
+# Weekly: types every word in backend/match_check/cases.json into the live item
+# matcher. If a word that used to land on the right rule doesn't any more, it
+# opens a pull request with the report and the new baseline for Sanket to
+# review. Merging it accepts the new results; closing it keeps the old ones.
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  matches:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements-dev.txt
+            backend/requirements-lock.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Check every word still lands on the right rule
+        id: check
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::warning::Add the ANTHROPIC_API_KEY repository secret to run the match check."
+            exit 0
+          fi
+          if python scripts/check_matches.py; then
+            echo "regressed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "regressed=true" >> "$GITHUB_OUTPUT"
+          fi
+          cat match_check/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Open a pull request for review
+        if: steps.check.outputs.regressed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="match-check/$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add match_check/baseline.json
+          git commit -m "Match check: some words land on the wrong rule"
+          git push -u origin "$branch"
+          {
+            echo "The weekly match check found words that used to land on the right rule and don't any more."
+            echo
+            cat match_check/report.md
+            echo
+            echo "Merging accepts these results as the new baseline. To fix a word instead, add its name to backend/rules/ma/state.json or adjust the matcher prompt, then close this PR."
+          } > body.md
+          gh pr create --base main --head "$branch" \
+            --title "Match check: some words land on the wrong rule" \
+            --body-file body.md --assignee sankettandulwadkar
