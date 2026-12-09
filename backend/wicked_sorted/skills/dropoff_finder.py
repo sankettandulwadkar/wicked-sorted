@@ -30,6 +30,8 @@ def _place(site: dict[str, Any], spot: dict[str, Any], is_bin: bool) -> Place:
         address=spot.get("address", ""),
         hours=site.get("hours", ""),
         directions_url=directions_url(spot.get("address", "")),
+        action_label=site.get("action_label", ""),
+        action_url=site.get("action_url", ""),
         lat=spot.get("lat"),
         lng=spot.get("lng"),
         live_hours=not is_bin,

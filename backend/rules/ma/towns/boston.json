@@ -277,7 +277,9 @@
         "ma.dropoff.lead_acid_battery",
         "ma.dropoff.textiles"
       ],
-      "website": "https://www.boston.gov/trash-and-recycling/zero-waste-boston/zero-waste-days"
+      "website": "https://www.boston.gov/trash-and-recycling/zero-waste-boston/zero-waste-days",
+      "action_label": "See dates",
+      "action_url": "https://www.boston.gov/trash-and-recycling/zero-waste-boston/zero-waste-days"
     }
   ],
   "links": {

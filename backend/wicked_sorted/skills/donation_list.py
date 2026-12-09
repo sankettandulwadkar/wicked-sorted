@@ -31,6 +31,8 @@ class DonationOrg(BaseModel):
     address: str = ""
     hours: str = ""
     source: str = ""
+    action_label: str = ""
+    action_url: str = ""
     lat: Optional[float] = None
     lng: Optional[float] = None
 
@@ -60,6 +62,8 @@ def orgs_for(rule_id: str, town: str) -> list[Place]:
             address=o.address,
             hours=o.hours,
             directions_url=directions_url(o.address),
+            action_label=o.action_label,
+            action_url=o.action_url,
             lat=o.lat,
             lng=o.lng,
         )

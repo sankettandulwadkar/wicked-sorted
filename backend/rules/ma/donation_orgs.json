@@ -1,6 +1,6 @@
 {
   "version": "2026-12-03",
-  "last_updated": "2026-12-03",
+  "last_updated": "2026-12-09",
   "note": "The 10 approved organizations (spec section 6). 'accepts' lists rules-pack rule IDs confirmed so far; 'other_items' is for categories not modeled yet. Confirm details with each organization before launch.",
   "organizations": [
     {
@@ -16,8 +16,11 @@
       "accepts": [
         "ma.dropoff.textiles"
       ],
-      "note": "Clothing donation bins, open 24/7. No children's clothes, costumes, or used socks or underwear.",
-      "website": "https://secondchances.org"
+      "note": "Outdoor clothing bins, open 24/7. Use a small or medium bag, no hangers or boxes. They can't take donations at their office.",
+      "website": "https://secondchances.org",
+      "action_label": "Find a bin",
+      "action_url": "https://secondchances.org/donate-clothing/#where",
+      "source": "https://secondchances.org/donate-clothing/"
     },
     {
       "id": "boomerangs",
@@ -33,8 +36,13 @@
         "books",
         "music"
       ],
-      "note": "Central Square, Cambridge. Call before you drop off. Gently used items only.",
-      "website": "https://shop.mtwyouth.org/pages/boomerangscambridgestore"
+      "note": "Central Square. Call before you drop off. Gently used items only.",
+      "website": "https://shop.mtwyouth.org/pages/boomerangscambridgestore",
+      "address": "563 Massachusetts Ave, Cambridge, MA 02139",
+      "hours": "Tue–Sun 10 a.m.–6 p.m.; closed Mondays",
+      "source": "https://shop.mtwyouth.org/pages/boomerangscambridgestore",
+      "lat": 42.3648,
+      "lng": -71.1021
     },
     {
       "id": "sister_thrift",
@@ -88,7 +96,10 @@
         "children's books"
       ],
       "note": "Children's items; no toys or baby gear.",
-      "website": "https://www.cradlestocrayons.org"
+      "website": "https://www.cradlestocrayons.org",
+      "action_label": "Find a drop-off",
+      "action_url": "https://www.cradlestocrayons.org/boston/take-action/donate-goods/find-local-drop-off/",
+      "source": "https://www.cradlestocrayons.org/boston/take-action/donate-goods/find-local-drop-off/"
     },
     {
       "id": "solutions_at_work",
@@ -121,8 +132,11 @@
         "furniture",
         "home goods"
       ],
-      "note": "Furniture and home goods for families moving out of homelessness.",
-      "website": "https://www.furnishinghopema.org"
+      "note": "Send photos first. Once approved, drop off in Acton (Tue, Thu and Sat, 9 a.m.–noon), or book a pickup for 6 or more large pieces (they ask for a donation toward the movers).",
+      "website": "https://www.furnishinghopema.org",
+      "action_label": "Email photos first",
+      "action_url": "mailto:info@furnishinghopema.org?subject=Furniture%20Donation",
+      "source": "https://www.furnishinghopema.org/donate-1"
     },
     {
       "id": "new_life",
@@ -152,8 +166,13 @@
       "other_items": [
         "musical instruments"
       ],
-      "note": "Musical instruments.",
-      "website": "https://www.cmcb.org"
+      "note": "Brass, strings, woodwinds, guitars, ukuleles, percussion and digital keyboards in good shape; nothing that needs major repair. Call 617-482-7494 before you bring one.",
+      "website": "https://www.cmcb.org",
+      "address": "34 Warren Ave, Boston, MA 02116",
+      "source": "https://cmcb.org/contact-us/",
+      "lat": 42.3449,
+      "lng": -71.0715,
+      "hours": "Mon–Fri 10 a.m.–8 p.m., Sat 9 a.m.–5:30 p.m.; closed Sundays"
     },
     {
       "id": "donatestuff",
@@ -165,7 +184,10 @@
         "household items"
       ],
       "note": "Free home pickup.",
-      "website": "https://www.donatestuff.com"
+      "website": "https://www.donatestuff.com",
+      "action_label": "Book a pickup",
+      "action_url": "https://donatestuff.com/schedule-donation/",
+      "source": "https://donatestuff.com/donation-pick-up-in-massachusetts/"
     }
   ]
 }

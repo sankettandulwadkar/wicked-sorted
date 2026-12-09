@@ -152,6 +152,33 @@ form {
   margin: 0.2rem 0;
 }
 
+/* Next steps for a place: small pills on one row, so cards stay short. */
+.place-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.45rem 0 0.1rem;
+}
+
+.place-actions a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid #a9c6e3;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--blue);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.place-actions a::before {
+  content: '';
+  position: absolute;
+  inset: -7px -3px;
+}
+
 .hours,
 .address,
 .place-note {
