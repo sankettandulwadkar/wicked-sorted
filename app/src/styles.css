@@ -697,7 +697,7 @@ p.was-right {
 
 /* "Want to sell it instead?": quiet, under the answer, never highlighted. */
 .sell {
-  margin-top: 0.5rem;
+  margin-top: 0.9rem;
   font-size: 0.95rem;
 }
 
