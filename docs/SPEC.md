@@ -108,6 +108,7 @@ One skill set is shared by all agents (town rules lookup, hazard check, nearby-p
 | Rules updater | 1st of each month; pickup schedules every Sat and Sun | Refreshes the rules pack from MassDEP and town pages; changes failing the rules tests are held back and flagged |
 | Verification agent | Before any place report expires (90 days) | Re-checks the place's website and Google Maps status and hours; saves a fresh verified status or flags it for Sanket |
 | Report triage | Daily | Groups wrong-answer and closed-place reports; opens a pull request with rules fixes |
+| Weekly email | Mondays 8 a.m. Boston time | Emails wickedsorted@gmail.com last week's anonymous totals (scans and searches by day, change from the week before, thumbs by verdict, taps), every report, and words with no rule yet (SNS email; wicked_sorted/weekly_report.py) |
 | Bug-fix agent | CloudWatch error alarm via EventBridge | Finds the cause, writes a fix and a test, opens a pull request |
 | Dependency updater | Weekly | Opens pull requests for security patches |
 | Cost watcher | Daily | Emails wickedsorted@gmail.com if a scan exceeds $0.05 or spend nears the monthly cap |

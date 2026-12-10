@@ -16,11 +16,15 @@ from aws_cdk import aws_budgets as budgets
 from aws_cdk import aws_cloudfront as cloudfront
 from aws_cdk import aws_cloudfront_origins as origins
 from aws_cdk import aws_dynamodb as dynamodb
+from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_logs as logs
 from aws_cdk import aws_s3 as s3
 from aws_cdk import aws_s3_deployment as s3deploy
+from aws_cdk import aws_scheduler as scheduler
 from aws_cdk import aws_secretsmanager as secretsmanager
+from aws_cdk import aws_sns as sns
+from aws_cdk import aws_sns_subscriptions as subscriptions
 from constructs import Construct
 
 ROOT = Path(__file__).resolve().parent
@@ -150,6 +154,7 @@ class WickedSortedStack(cdk.Stack):
             auto_deploy=True,
             throttle=apigw.ThrottleSettings(rate_limit=5, burst_limit=10),
         )
+        self._weekly_email(stage, totals, report_table, log_group)
         integration = integrations.HttpLambdaIntegration("ApiIntegration", function)
         paths = ["/v1/{proxy+}"] + (["/", "/{proxy+}"] if serve_web else [])
         for path in paths:
@@ -157,6 +162,65 @@ class WickedSortedStack(cdk.Stack):
                 path=path, methods=[apigw.HttpMethod.ANY], integration=integration
             )
         return api
+
+    def _weekly_email(
+        self,
+        stage: str,
+        totals: dynamodb.TableV2,
+        report_table: dynamodb.TableV2,
+        api_logs: logs.LogGroup,
+    ) -> None:
+        """Emails last week's totals and reports every Monday, 8 a.m. Boston time.
+
+        The email goes through SNS: wickedsorted@gmail.com confirms the
+        subscription once (a link in Amazon's first email).
+        """
+        topic = sns.Topic(self, "WeeklyEmail", display_name="Wicked Sorted")
+        topic.add_subscription(subscriptions.EmailSubscription(ALERT_EMAIL))
+        weekly = lambda_.Function(
+            self,
+            "WeeklyEmailFunction",
+            runtime=lambda_.Runtime.PYTHON_3_12,
+            architecture=lambda_.Architecture.ARM_64,
+            handler="wicked_sorted.weekly_report.handler",
+            code=lambda_.Code.from_asset(str(LAMBDA_BUILD)),
+            memory_size=256,
+            timeout=cdk.Duration.minutes(2),
+            log_retention=logs.RetentionDays.ONE_MONTH,
+            environment={
+                "WS_STAGE": stage,
+                "WS_TOTALS_TABLE": totals.table_name,
+                "WS_REPORTS_TABLE": report_table.table_name,
+                "WS_API_LOG_GROUP": api_logs.log_group_name,
+                "WS_WEEKLY_TOPIC": topic.topic_arn,
+            },
+        )
+        totals.grant_read_data(weekly)
+        report_table.grant_read_data(weekly)
+        topic.grant_publish(weekly)
+        weekly.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["logs:FilterLogEvents"], resources=[api_logs.log_group_arn]
+            )
+        )
+        invoke_role = iam.Role(
+            self,
+            "WeeklyEmailSchedulerRole",
+            assumed_by=iam.ServicePrincipal("scheduler.amazonaws.com"),
+        )
+        weekly.grant_invoke(invoke_role)
+        scheduler.CfnSchedule(
+            self,
+            "WeeklyEmailSchedule",
+            schedule_expression="cron(0 8 ? * MON *)",
+            schedule_expression_timezone="America/New_York",
+            flexible_time_window=scheduler.CfnSchedule.FlexibleTimeWindowProperty(
+                mode="OFF"
+            ),
+            target=scheduler.CfnSchedule.TargetProperty(
+                arn=weekly.function_arn, role_arn=invoke_role.role_arn
+            ),
+        )
 
     def _site(self, api: apigw.HttpApi) -> cloudfront.Distribution:
         bucket = s3.Bucket(
