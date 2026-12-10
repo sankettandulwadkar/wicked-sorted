@@ -210,3 +210,48 @@ export async function suggestAddresses(town: string, text: string): Promise<stri
     return [];
   }
 }
+
+/** Adds one to an anonymous pilot total, like "thumbs_up#recycle". Never throws. */
+export async function countEvent(name: string): Promise<void> {
+  try {
+    await fetch(
+      '/v1/event',
+      withId({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      }),
+    );
+  } catch {
+    // Totals are best effort.
+  }
+}
+
+export type ReportReason = 'wrong_bin' | 'place_wrong' | 'other';
+
+export interface ProblemReport {
+  town: string;
+  item: string;
+  verdict: string;
+  rule_ids: string[];
+  place?: string;
+  reason: ReportReason;
+  note?: string;
+}
+
+/** Sends a wrong-answer or wrong-place report; true once it's saved. */
+export async function sendReport(report: ProblemReport): Promise<boolean> {
+  try {
+    const response = await fetch(
+      '/v1/report',
+      withId({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(report),
+      }),
+    );
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

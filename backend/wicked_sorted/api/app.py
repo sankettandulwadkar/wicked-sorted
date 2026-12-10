@@ -34,6 +34,8 @@ from wicked_sorted.models import ItemIn
 from wicked_sorted.skills import match_memory
 from wicked_sorted.skills import pickup_calendar
 from wicked_sorted.skills import pickup_lookup
+from wicked_sorted.skills import pilot_totals
+from wicked_sorted.skills import reports
 from wicked_sorted.skills import rules_pack
 from wicked_sorted.skills import usage_limits
 
@@ -136,6 +138,7 @@ def _limit(message: Optional[str]) -> None:
 def _start_scan(who: Caller) -> None:
     """Counts one photo scan; 429 at the daily limit."""
     _limit(usage_limits.check("scan", who.install_id, who.network))
+    pilot_totals.count("scan")
 
 
 def _refund_scan(who: Caller) -> None:
@@ -153,6 +156,7 @@ def sort_items(
     _limit(usage_limits.check_sort_call(who.network))
     if request.typed:
         _limit(usage_limits.check("search", who.install_id, who.network))
+        pilot_totals.count("search")
     cards = orchestrator.sort_items(
         request.items, request.town, request.sell_cutoff, matcher
     )
@@ -174,6 +178,30 @@ def match_feedback(
     if not usage_limits.first_vote(who.install_id, match_memory.key(feedback.text)):
         return  # This phone already voted on this word.
     match_memory.record(feedback.text, feedback.name, feedback.correct)
+
+
+class PilotEvent(BaseModel):
+    """One anonymous tap the app counts, like "thumbs_up#recycle"."""
+
+    name: str = Field(min_length=1, max_length=40)
+
+
+@app.post("/v1/event", status_code=204)
+def count_event(event: PilotEvent, who: Annotated[Caller, Depends(caller)]) -> None:
+    """Adds one to today's anonymous total for a thumbs rating or a tap."""
+    if event.name not in pilot_totals.EVENTS:
+        raise HTTPException(422, "Unknown event.")
+    _limit(usage_limits.check("event", who.install_id, who.network))
+    pilot_totals.count(event.name)
+
+
+@app.post("/v1/report", status_code=204)
+def report_problem(
+    report: reports.Report, who: Annotated[Caller, Depends(caller)]
+) -> None:
+    """Keeps a wrong-answer or wrong-place report for the daily triage."""
+    _limit(usage_limits.check("report", who.install_id, who.network))
+    reports.save(report)
 
 
 class MissingItem(BaseModel):

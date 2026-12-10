@@ -583,3 +583,65 @@ a.pill {
 .other-town .add-row button {
   margin: 0;
 }
+
+/* "Was this right?" at the bottom of each card. */
+.was-right {
+  border-top: 1px dashed #d8cfbb;
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+}
+
+p.was-right {
+  margin-bottom: 0;
+}
+
+.was-right-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.was-right-row span {
+  margin-right: auto;
+}
+
+.chip.thumb {
+  padding: 0.25rem 0.75rem;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.report-form p {
+  margin: 0 0 0.2rem;
+}
+
+.report-form .chips + .chips {
+  margin-top: 0.5rem;
+}
+
+.report-form label {
+  display: block;
+  margin-top: 0.7rem;
+}
+
+.report-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.5rem;
+  border: 1px solid #b9b2a3;
+  border-radius: 6px;
+}
+
+.report-buttons {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.report-buttons .button {
+  margin: 0;
+}

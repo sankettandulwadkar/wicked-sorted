@@ -26,6 +26,13 @@ LIMITS: dict[str, tuple[int, int, str]] = {
     "address": (10, 60, "You've looked up 10 addresses today. More tomorrow."),
     # Suggestions come as the person types, a few per address.
     "address_suggest": (200, 1000, "Too many address searches today. More tomorrow."),
+    "report": (
+        20,
+        100,
+        "You've sent a lot of reports today. Thank you! More tomorrow.",
+    ),
+    # Thumbs and taps on Directions, Call and so on, for the pilot totals.
+    "event": (300, 2000, "Too many requests today. More tomorrow."),
 }
 # Every sort request, including follow-ups like answering "Does it still work?".
 SORT_CALLS_PER_NETWORK = 400
