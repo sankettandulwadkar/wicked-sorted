@@ -56,3 +56,17 @@ test('a thumbs down opens a short report about the place', async () => {
   });
   expect(await screen.findByText(/We'll check it/)).toBeInTheDocument();
 });
+
+test('a failed report can be tried again, or cancelled', async () => {
+  vi.spyOn(client, 'countEvent').mockResolvedValue();
+  vi.spyOn(client, 'sendReport').mockResolvedValue(false);
+  render(<WasThisRight card={CARD} />);
+  await userEvent.click(
+    screen.getByRole('button', { name: 'No, winter coat was wrong' }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Something else' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Send report' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't send/);
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(screen.getByText('Was this right?')).toBeInTheDocument();
+});

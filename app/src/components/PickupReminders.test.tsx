@@ -39,6 +39,11 @@ test('picking a day shows the next pickups and the calendar link', async () => {
   expect(
     screen.getByRole('link', { name: 'Add pickups to my calendar' }),
   ).toHaveAttribute('href', '/v1/pickup.ics?town=Somerville&day=thu');
+  const countEvent = vi.spyOn(client, 'countEvent').mockResolvedValue();
+  const calendar = screen.getByRole('link', { name: 'Add pickups to my calendar' });
+  calendar.addEventListener('click', (event) => event.preventDefault());
+  await userEvent.click(calendar);
+  expect(countEvent).toHaveBeenCalledWith('action#add_to_calendar');
   expect(screen.getByRole('button', { name: 'Thu' })).toHaveAttribute(
     'aria-pressed',
     'true',
