@@ -91,6 +91,29 @@ test('picks a town, types an item, and shows the card', async () => {
     screen.getByRole('link', { name: 'Find a bin: Bin Without Address' }),
   ).toHaveAttribute('href', 'https://y.org/bins');
   expect(screen.getByText('Safety: Keep it dry.')).toBeInTheDocument();
+  // Taps on a place's links add to the anonymous pilot totals.
+  const countEvent = vi.spyOn(client, 'countEvent').mockResolvedValue();
+  const stay = (event: Event) => {
+    if ((event.target as Element).closest('a')) event.preventDefault();
+  };
+  document.addEventListener('click', stay);
+  await userEvent.click(
+    screen.getByRole('link', { name: 'Directions to Second Chances' }),
+  );
+  await userEvent.click(
+    screen.getByRole('link', { name: 'Call Second Chances, (617) 555-0100' }),
+  );
+  await userEvent.click(screen.getByRole('link', { name: 'Second Chances' }));
+  await userEvent.click(
+    screen.getByRole('link', { name: 'Find a bin: Bin Without Address' }),
+  );
+  expect(countEvent.mock.calls.map(([name]) => name)).toEqual([
+    'action#directions',
+    'action#call',
+    'action#website',
+    'action#find_bin',
+  ]);
+  document.removeEventListener('click', stay);
   await userEvent.click(screen.getByRole('button', { name: '← Scan again' }));
   expect(screen.getByText('What needs a new home?')).toBeInTheDocument();
   expect(localStorage.getItem('wicked-sorted.town')).toBe('Somerville');

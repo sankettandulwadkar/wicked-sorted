@@ -151,3 +151,33 @@ describe('pickup calendar', () => {
     );
   });
 });
+
+test('pilot events are posted and never throw', async () => {
+  const fetch = mockFetch(async () => new Response(null, { status: 204 }));
+  await client.countEvent('thumbs_up#recycle');
+  const [path, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+  expect(path).toBe('/v1/event');
+  expect(JSON.parse(init.body as string)).toEqual({ name: 'thumbs_up#recycle' });
+  mockFetch(async () => {
+    throw new Error('offline');
+  });
+  await expect(client.countEvent('action#call')).resolves.toBeUndefined();
+});
+
+test('a report says whether it was saved', async () => {
+  const report = {
+    town: 'Boston',
+    item: 'mug',
+    verdict: 'trash',
+    rule_ids: [],
+    reason: 'other' as const,
+  };
+  mockFetch(async () => new Response(null, { status: 204 }));
+  await expect(client.sendReport(report)).resolves.toBe(true);
+  mockFetch(async () => new Response(null, { status: 429 }));
+  await expect(client.sendReport(report)).resolves.toBe(false);
+  mockFetch(async () => {
+    throw new Error('offline');
+  });
+  await expect(client.sendReport(report)).resolves.toBe(false);
+});

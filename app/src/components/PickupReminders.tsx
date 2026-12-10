@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 
 import {
   ApiError,
+  countEvent,
   lookupPickupDays,
   pickupCalendarUrl,
   pickupInfo,
@@ -243,7 +244,11 @@ function PickupDetails({
   return (
     <>
       {details && details.upcoming.length > 0 && <Upcoming info={details} />}
-      <a className="button primary" href={pickupCalendarUrl(town, day)}>
+      <a
+        className="button primary"
+        href={pickupCalendarUrl(town, day)}
+        onClick={() => void countEvent('action#add_to_calendar')}
+      >
         Add pickups to my calendar
       </a>
       <p className="hint">

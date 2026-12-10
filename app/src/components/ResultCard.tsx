@@ -1,8 +1,9 @@
-import type { Condition } from '../api/client';
+import { countEvent, type Condition } from '../api/client';
 import type { Card, Place } from '../api/types';
 import { byDistance, formatMiles, type Here } from '../lib/distance';
 import { VERDICT_LABELS } from '../lib/verdict';
 import { MatchCheck } from './MatchCheck';
+import { WasThisRight } from './WasThisRight';
 
 interface Props {
   card: Card;
@@ -42,7 +43,12 @@ export function ResultCard({
             .slice(0, SHOWN_PLACES)
             .map(({ place, miles }) => (
               <li key={`${place.name}-${place.address}`}>
-                <a href={place.website} target="_blank" rel="noreferrer">
+                <a
+                  href={place.website}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => void countEvent('action#website')}
+                >
                   {place.name}
                 </a>
                 {miles != null && (
@@ -90,21 +96,33 @@ export function ResultCard({
           </a>
         </p>
       )}
+      <WasThisRight card={card} />
     </article>
   );
 }
+
+/** Pilot-total names for the next-step links a place can have. */
+const ACTION_EVENTS: Record<string, string> = {
+  'Find a bin': 'find_bin',
+  'Find a drop-off': 'find_drop_off',
+  'Book a pickup': 'book_pickup',
+  'Email photos first': 'email_first',
+  'See dates': 'see_dates',
+};
 
 /** One compact row of next steps: Directions (or Find a bin, Book a pickup) and Call. */
 function PlaceActions({ place }: { place: Place }) {
   const step = place.directions_url
     ? {
         label: 'Directions',
+        event: 'directions',
         url: place.directions_url,
         aria: `Directions to ${place.name}`,
       }
     : place.action_label && place.action_url
       ? {
           label: place.action_label,
+          event: ACTION_EVENTS[place.action_label] ?? 'website',
           url: place.action_url,
           aria: `${place.action_label}: ${place.name}`,
         }
@@ -113,7 +131,13 @@ function PlaceActions({ place }: { place: Place }) {
   return (
     <p className="place-actions">
       {step && (
-        <a href={step.url} target="_blank" rel="noreferrer" aria-label={step.aria}>
+        <a
+          href={step.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={step.aria}
+          onClick={() => void countEvent(`action#${step.event}`)}
+        >
           {step.label}
         </a>
       )}
@@ -121,6 +145,7 @@ function PlaceActions({ place }: { place: Place }) {
         <a
           href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}
           aria-label={`Call ${place.name}, ${place.phone}`}
+          onClick={() => void countEvent('action#call')}
         >
           Call
         </a>
