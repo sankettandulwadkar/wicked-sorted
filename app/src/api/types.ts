@@ -39,6 +39,13 @@ export interface Card {
   match_confidence: number;
   /** True when the match came from people's confirmations. */
   match_learned: boolean;
+  /** Item names in the app's language, keyed by the English name the API knows. */
+  names?: Record<string, string>;
+}
+
+/** An item name in the card's language, for display; the English name otherwise. */
+export function shownName(card: Pick<Card, 'names'>, name: string): string {
+  return card.names?.[name] || name;
 }
 
 export interface SortResponse {
@@ -57,6 +64,8 @@ export interface FoundItem {
   name: string;
   condition: 'works' | 'worn' | 'broken' | null;
   food_packaging: boolean;
+  /** The name in the app's language, for display; empty in English. */
+  label?: string;
 }
 
 export interface IdentifyResponse {

@@ -61,7 +61,7 @@ On the web pilot, reminders are a calendar file: in Settings the person finds or
 
 **Accessibility.** Screen-reader labels on every button, card and image (VoiceOver and TalkBack); text scales with the phone's setting; every verdict shows a word, never color alone.
 
-**Languages.** English, Spanish and Portuguese. Rules are stored once in English; agents write answers in the user's language on the fly. Fixed app labels are translated once and ship in the app.
+**Languages.** English, Spanish and Portuguese. Rules are stored once in English. Card text is translated by a small Claude model the first time a sentence is seen and saved under a fingerprint of the exact English text, so a changed rule is translated fresh and a stale translation is never shown; saved translations are deleted after 180 days. Common card sentences are translated ahead of time (`backend/scripts/pretranslate.py`). Numbers, addresses, links and the names of places and programs stay as written. Item names are translated for display only; the app still sends the English name. If Claude can't be reached, the card shows in English. Fixed app labels are translated once and ship in the app.
 
 ## 4. Visual design
 

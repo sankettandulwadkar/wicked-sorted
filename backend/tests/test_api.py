@@ -127,8 +127,13 @@ def test_identify_lists_items_with_food_packaging_flag():
     finally:
         app.dependency_overrides.clear()
     assert response.json()["items"] == [
-        {"name": "soda can (x2)", "condition": None, "food_packaging": True},
-        {"name": "jacket", "condition": "worn", "food_packaging": False},
+        {
+            "name": "soda can (x2)",
+            "condition": None,
+            "food_packaging": True,
+            "label": "",
+        },
+        {"name": "jacket", "condition": "worn", "food_packaging": False, "label": ""},
     ]
 
 

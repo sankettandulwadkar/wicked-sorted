@@ -1,3 +1,5 @@
+import { currentLanguage } from '../i18n/language';
+import { text } from '../i18n/text';
 import type { IdentifyResponse, SortResponse } from './types';
 
 export class ApiError extends Error {
@@ -5,15 +7,11 @@ export class ApiError extends Error {
   offline = false;
 }
 
-const OFFLINE_MESSAGE = "You're offline. Try again when you have a connection.";
-
-const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';
-
 async function readResponse<T>(response: Response): Promise<T> {
   if (response.ok) {
     return (await response.json()) as T;
   }
-  let message = FALLBACK_MESSAGE;
+  let message = text().somethingWrong;
   try {
     const body = (await response.json()) as { detail?: unknown };
     if (typeof body.detail === 'string') {
@@ -51,7 +49,7 @@ async function send<T = SortResponse>(path: string, init: RequestInit): Promise<
   try {
     response = await fetch(path, withId(init));
   } catch {
-    const error = new ApiError(OFFLINE_MESSAGE);
+    const error = new ApiError(text().offline);
     error.offline = true;
     throw error;
   }
@@ -76,7 +74,7 @@ export function sortItems(
   return send('/v1/sort', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ town, items, typed }),
+    body: JSON.stringify({ town, items, typed, lang: currentLanguage() }),
   });
 }
 
@@ -94,6 +92,7 @@ export function sortPhoto(town: string, photo: Blob): Promise<SortResponse> {
   const form = new FormData();
   form.append('photo', photo, 'scan.jpg');
   form.append('town', town);
+  form.append('lang', currentLanguage());
   return send('/v1/sort/photo', { method: 'POST', body: form });
 }
 
@@ -101,6 +100,7 @@ export function sortPhoto(town: string, photo: Blob): Promise<SortResponse> {
 export function identifyPhoto(photo: Blob): Promise<IdentifyResponse> {
   const form = new FormData();
   form.append('photo', photo, 'scan.jpg');
+  form.append('lang', currentLanguage());
   return send<IdentifyResponse>('/v1/identify', { method: 'POST', body: form });
 }
 

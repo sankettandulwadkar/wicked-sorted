@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
 import { reportMissing } from '../api/client';
-import type { Card } from '../api/types';
+import { shownName, type Card } from '../api/types';
+import { useText } from '../i18n/text';
 
 interface Props {
   card: Card;
@@ -13,19 +14,15 @@ interface Props {
 
 function Choices({ card, onPick, onFeedback }: Props) {
   const [missing, setMissing] = useState(false);
+  const t = useText();
   if (missing) {
-    return (
-      <p className="hint">
-        Thanks! We don&apos;t have a rule for {card.item} yet, so we&apos;ve added it to
-        our list. Until then, check your town&apos;s rules below.
-      </p>
-    );
+    return <p className="hint">{t.addedMissing(shownName(card, card.item))}</p>;
   }
   if (card.suggestions.length === 0) {
-    return <p className="hint">Try typing it a different way.</p>;
+    return <p className="hint">{t.typeDifferently}</p>;
   }
   return (
-    <div className="chips" role="group" aria-label="Did you mean">
+    <div className="chips" role="group" aria-label={t.didYouMean}>
       {/* The name we read comes first: it's right, we just have no rule yet. */}
       <button
         type="button"
@@ -35,7 +32,7 @@ function Choices({ card, onPick, onFeedback }: Props) {
           setMissing(true);
         }}
       >
-        {card.item}
+        {shownName(card, card.item)}
       </button>
       {card.suggestions
         .filter((name) => name !== card.item)
@@ -49,7 +46,7 @@ function Choices({ card, onPick, onFeedback }: Props) {
               onPick(name);
             }}
           >
-            {name}
+            {shownName(card, name)}
           </button>
         ))}
     </div>
@@ -63,6 +60,7 @@ function Choices({ card, onPick, onFeedback }: Props) {
 export function MatchCheck(props: Props) {
   const { card, onFeedback } = props;
   const [answer, setAnswer] = useState<'yes' | 'no' | null>(null);
+  const t = useText();
 
   if (!card.matched_as) {
     return card.suggestions.length > 0 ? <Choices {...props} /> : null;
@@ -70,11 +68,15 @@ export function MatchCheck(props: Props) {
   return (
     <div className="match-check">
       <p>
-        We sorted <strong>{card.item}</strong> as <strong>{card.matched_as}</strong>
-        {card.match_learned && ', as people like you taught us'}. Is that right?
+        {t.sortedAs[0]}
+        <strong>{shownName(card, card.item)}</strong>
+        {t.sortedAs[1]}
+        <strong>{shownName(card, card.matched_as)}</strong>
+        {card.match_learned && t.sortedAsLearned}
+        {t.sortedAs[2]}
       </p>
       {answer === null && (
-        <div className="chips" role="group" aria-label="Is that right?">
+        <div className="chips" role="group" aria-label={t.isThatRight}>
           <button
             type="button"
             className="chip"
@@ -83,7 +85,7 @@ export function MatchCheck(props: Props) {
               setAnswer('yes');
             }}
           >
-            Yes
+            {t.yes}
           </button>
           <button
             type="button"
@@ -93,14 +95,14 @@ export function MatchCheck(props: Props) {
               setAnswer('no');
             }}
           >
-            No
+            {t.no}
           </button>
         </div>
       )}
-      {answer === 'yes' && <p className="hint">Thanks! That helps the app learn.</p>}
+      {answer === 'yes' && <p className="hint">{t.thanksLearn}</p>}
       {answer === 'no' && (
         <>
-          {card.suggestions.length > 0 && <p className="hint">Which of these is it?</p>}
+          {card.suggestions.length > 0 && <p className="hint">{t.whichOfThese}</p>}
           <Choices {...props} />
         </>
       )}

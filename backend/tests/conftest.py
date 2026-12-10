@@ -24,6 +24,21 @@ def no_live_matcher():
 
 
 @pytest.fixture(autouse=True)
+def no_live_translator(monkeypatch):
+    """Tests never ask Claude to translate unless they pass a fake translator."""
+    from wicked_sorted.api.app import app
+    from wicked_sorted.api.app import card_translator
+    from wicked_sorted.skills import translations
+
+    monkeypatch.delenv(translations.TABLE_VAR, raising=False)
+    translations.use_store(translations.MemoryTranslations())
+    app.dependency_overrides[card_translator] = lambda: None
+    yield
+    app.dependency_overrides.pop(card_translator, None)
+    translations.use_store(None)
+
+
+@pytest.fixture(autouse=True)
 def fresh_match_memory(monkeypatch):
     """Every test starts with an empty, in-memory match memory."""
     monkeypatch.delenv(match_memory.TABLE_VAR, raising=False)

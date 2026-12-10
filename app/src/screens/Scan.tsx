@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { useText } from '../i18n/text';
+
 interface Props {
   town: string;
   busy: boolean;
@@ -50,36 +52,34 @@ export function Scan({
   onShowSaved,
 }: Props) {
   const [typed, setTyped] = useState('');
+  const t = useText();
   return (
     <section>
       <div className="town-bar">
         <span className="town-name">{town}</span>
         <button type="button" className="change-town" onClick={onChangeTown}>
-          Change
+          {t.change}
         </button>
       </div>
       {!online && (
         <div className="notice" role="status">
-          <p>
-            You&apos;re offline. Scans and searches will work again once you have a
-            connection.
-          </p>
+          <p>{t.offlineScan}</p>
           {onShowSaved && (
             <button type="button" className="button" onClick={onShowSaved}>
-              See my last results
+              {t.seeLastResults}
             </button>
           )}
         </div>
       )}
-      <h1>What needs a new home?</h1>
+      <h1>{t.headline}</h1>
       <label className="button primary take-photo">
-        Take a photo
-        <PhotoInput label="Take a photo" camera busy={busy} onPhoto={onPhoto} />
+        {t.takePhoto}
+        <PhotoInput label={t.takePhoto} camera busy={busy} onPhoto={onPhoto} />
       </label>
       <div className="choose-photo">
         <label className="change-town">
-          Choose from photos
-          <PhotoInput label="Choose from photos" busy={busy} onPhoto={onPhoto} />
+          {t.choosePhoto}
+          <PhotoInput label={t.choosePhoto} busy={busy} onPhoto={onPhoto} />
         </label>
       </div>
       <form
@@ -88,19 +88,19 @@ export function Scan({
           if (typed.trim()) onTyped(typed.trim());
         }}
       >
-        <label htmlFor="typed">Or type an item</label>
+        <label htmlFor="typed">{t.orType}</label>
         <input
           id="typed"
-          placeholder="e.g. jacket, TV, pizza box"
+          placeholder={t.typePlaceholder}
           value={typed}
           disabled={busy}
           onChange={(e) => setTyped(e.target.value)}
         />
         <button type="submit" disabled={busy}>
-          Check
+          {t.check}
         </button>
       </form>
-      {busy && <p role="status">Sorting…</p>}
+      {busy && <p role="status">{t.sorting}</p>}
       {error && <p role="alert">{error}</p>}
     </section>
   );

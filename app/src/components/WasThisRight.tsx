@@ -1,14 +1,11 @@
 import { useId, useState } from 'react';
 
 import { countEvent, sendReport, type ReportReason } from '../api/client';
-import type { Card } from '../api/types';
+import { shownName, type Card } from '../api/types';
+import { useText } from '../i18n/text';
 import { loadTown } from '../lib/town';
 
-const REASONS: [ReportReason, string][] = [
-  ['wrong_bin', 'Wrong place to put it'],
-  ['place_wrong', 'A place is closed or wrong'],
-  ['other', 'Something else'],
-];
+const REASONS: ReportReason[] = ['wrong_bin', 'place_wrong', 'other'];
 
 type Step = 'ask' | 'thanks' | 'report' | 'sent';
 
@@ -21,6 +18,8 @@ export function WasThisRight({ card }: { card: Card }) {
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const noteId = useId();
+  const t = useText();
+  const name = shownName(card, card.item);
   const placeNames = [...new Set(card.places.map((p) => p.name))].slice(0, 3);
 
   function rate(up: boolean) {
@@ -46,20 +45,18 @@ export function WasThisRight({ card }: { card: Card }) {
     else setFailed(true);
   }
 
-  if (step === 'thanks')
-    return <p className="hint was-right">Thanks for letting us know!</p>;
-  if (step === 'sent')
-    return <p className="hint was-right">Thanks! We&apos;ll check it and fix it.</p>;
+  if (step === 'thanks') return <p className="hint was-right">{t.thanksForLetting}</p>;
+  if (step === 'sent') return <p className="hint was-right">{t.reportSent}</p>;
 
   return (
     <div className="was-right">
       {step === 'ask' && (
         <div className="was-right-row">
-          <span>Was this right?</span>
+          <span>{t.wasThisRight}</span>
           <button
             type="button"
             className="chip thumb"
-            aria-label={`Yes, ${card.item} was right`}
+            aria-label={t.wasRight(name)}
             onClick={() => rate(true)}
           >
             👍
@@ -67,7 +64,7 @@ export function WasThisRight({ card }: { card: Card }) {
           <button
             type="button"
             className="chip thumb"
-            aria-label={`No, ${card.item} was wrong`}
+            aria-label={t.wasWrong(name)}
             onClick={() => rate(false)}
           >
             👎
@@ -82,9 +79,9 @@ export function WasThisRight({ card }: { card: Card }) {
             void send();
           }}
         >
-          <p>What was wrong?</p>
-          <div className="chips" role="group" aria-label="What was wrong?">
-            {REASONS.map(([value, label]) => (
+          <p>{t.whatWasWrong}</p>
+          <div className="chips" role="group" aria-label={t.whatWasWrong}>
+            {REASONS.map((value) => (
               <button
                 key={value}
                 type="button"
@@ -92,12 +89,12 @@ export function WasThisRight({ card }: { card: Card }) {
                 aria-pressed={reason === value}
                 onClick={() => setReason(value)}
               >
-                {label}
+                {t.reasons[value]}
               </button>
             ))}
           </div>
           {reason === 'place_wrong' && placeNames.length > 1 && (
-            <div className="chips" role="group" aria-label="Which place?">
+            <div className="chips" role="group" aria-label={t.whichPlace}>
               {placeNames.map((name) => (
                 <button
                   key={name}
@@ -111,13 +108,13 @@ export function WasThisRight({ card }: { card: Card }) {
               ))}
             </div>
           )}
-          <label htmlFor={noteId}>Tell us more (optional)</label>
+          <label htmlFor={noteId}>{t.tellUsMore}</label>
           <textarea
             id={noteId}
             rows={2}
             maxLength={300}
             value={note}
-            placeholder="Please leave out names, phone numbers and addresses."
+            placeholder={t.notePlaceholder}
             onChange={(event) => setNote(event.target.value)}
           />
           <div className="report-buttons">
@@ -126,13 +123,13 @@ export function WasThisRight({ card }: { card: Card }) {
               className="button primary"
               disabled={!reason || sending}
             >
-              {sending ? 'Sending…' : 'Send report'}
+              {sending ? t.sending : t.sendReport}
             </button>
             <button type="button" className="link" onClick={() => setStep('ask')}>
-              Cancel
+              {t.cancel}
             </button>
           </div>
-          {failed && <p role="alert">We couldn&apos;t send it. Please try again.</p>}
+          {failed && <p role="alert">{t.sendFailed}</p>}
         </form>
       )}
     </div>

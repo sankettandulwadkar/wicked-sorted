@@ -9,6 +9,9 @@ import {
 } from './api/client';
 import type { Condition, ItemIn } from './api/client';
 import type { FoundItem, SortResponse } from './api/types';
+import { currentLanguage, saveLanguageChoice, type Language } from './i18n/language';
+import { LanguageProvider } from './i18n/text';
+import { STRINGS } from './i18n/strings';
 import type { Here } from './lib/distance';
 import { shrinkPhoto } from './lib/photo';
 import { loadLast, saveLast, savedLabel } from './lib/saved';
@@ -37,6 +40,8 @@ function GearIcon() {
 }
 
 export function App() {
+  const [language, setLanguage] = useState<Language>(currentLanguage);
+  const t = STRINGS[language];
   const [town, setTown] = useState<string | null>(loadTown);
   const [picking, setPicking] = useState(false);
   const [found, setFound] = useState<FoundItem[] | null>(null);
@@ -79,9 +84,7 @@ export function App() {
     const saved = loadLast();
     if (!saved) return false;
     setResult(saved.result);
-    setOfflineNote(
-      `You're offline. These are your last results, from ${savedLabel(saved)} (${saved.town}).`,
-    );
+    setOfflineNote(t.offlineSaved(savedLabel(saved), saved.town));
     return true;
   }
 
@@ -92,9 +95,7 @@ export function App() {
       done(await request());
     } catch (caught) {
       if (caught instanceof ApiError && caught.offline && showSaved()) return;
-      setError(
-        caught instanceof ApiError ? caught.message : "We couldn't read that photo.",
-      );
+      setError(caught instanceof ApiError ? caught.message : t.photoUnreadable);
     } finally {
       setBusy(false);
     }
@@ -209,15 +210,20 @@ export function App() {
     }
   }
 
+  function chooseLanguage(choice: Language | null) {
+    saveLanguageChoice(choice);
+    setLanguage(currentLanguage());
+  }
+
   return (
-    <>
+    <LanguageProvider language={language} choose={chooseLanguage}>
       <header className="app-header">
         Wicked Sorted
         {town && !page && (
           <button
             type="button"
             className="settings-button"
-            aria-label="Settings"
+            aria-label={t.settings}
             onClick={() => {
               setPage('settings');
               setPicking(false);
@@ -228,6 +234,6 @@ export function App() {
         )}
       </header>
       <main>{renderScreen()}</main>
-    </>
+    </LanguageProvider>
   );
 }

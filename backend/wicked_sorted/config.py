@@ -14,3 +14,7 @@ PHOTO_TYPES = ("image/jpeg", "image/png", "image/webp")
 MATCH_MODEL = os.environ.get("WS_MATCH_MODEL", "claude-opus-5-5")
 MATCH_EFFORT = os.environ.get("WS_MATCH_EFFORT", "low")
 MATCH_TIMEOUT_SECONDS = float(os.environ.get("WS_MATCH_TIMEOUT_SECONDS", "8"))
+# Card text translation: a small, fast model is plenty for short sentences.
+TRANSLATE_MODEL = os.environ.get("WS_TRANSLATE_MODEL", "claude-haiku-5-5")
+TRANSLATE_EFFORT = os.environ.get("WS_TRANSLATE_EFFORT", "low")
+TRANSLATE_TIMEOUT_SECONDS = float(os.environ.get("WS_TRANSLATE_TIMEOUT_SECONDS", "10"))
