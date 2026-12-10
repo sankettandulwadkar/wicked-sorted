@@ -24,11 +24,11 @@ from pydantic import Field
 
 from wicked_sorted import config
 from wicked_sorted import orchestrator
+from wicked_sorted.agents import listing_writer
 from wicked_sorted.agents import translator
 from wicked_sorted.agents.item_matcher import cached_matcher
 from wicked_sorted.agents.item_matcher import log_missing
 from wicked_sorted.agents.item_matcher import Matcher
-from wicked_sorted.agents.judge import DEFAULT_SELL_CUTOFF
 from wicked_sorted.agents.vision import VisionError
 from wicked_sorted.models import Card
 from wicked_sorted.models import FoundItem
@@ -53,7 +53,6 @@ class SortRequest(BaseModel):
 
     town: str = Field(min_length=1, max_length=60)
     items: list[ItemIn] = Field(min_length=1, max_length=MAX_ITEMS)
-    sell_cutoff: float = Field(default=DEFAULT_SELL_CUTOFF, ge=0)
     typed: bool = Field(
         default=False, description="A new typed search, which counts toward the limit"
     )
@@ -171,9 +170,7 @@ def sort_items(
     if request.typed:
         _limit(usage_limits.check("search", who.install_id, who.network))
         pilot_totals.count("search")
-    cards = orchestrator.sort_items(
-        request.items, request.town, request.sell_cutoff, matcher
-    )
+    cards = orchestrator.sort_items(request.items, request.town, matcher)
     cards = translator.translate_cards(cards, request.lang, translate)
     return _response(request.town, cards)
 
@@ -223,6 +220,30 @@ class MissingItem(BaseModel):
     """A word someone says we read right, but have no rule for yet."""
 
     text: str = Field(min_length=1, max_length=60)
+
+
+@lru_cache(maxsize=1)
+def listing_writer_dep() -> Optional[listing_writer.Writer]:
+    """Returns the listing writer, or None when no Claude key is set."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return None
+    return listing_writer.claude_writer()  # pragma: no cover - needs a Claude key
+
+
+@app.post("/v1/listing")
+def write_listing(
+    request: listing_writer.ListingRequest,
+    writer: Annotated[Optional[listing_writer.Writer], Depends(listing_writer_dep)],
+    who: Annotated[Caller, Depends(caller)],
+) -> listing_writer.Listing:
+    """Writes a short listing to copy, for "Want to sell it instead?"."""
+    _limit(usage_limits.check("listing", who.install_id, who.network))
+    listing = writer(request) if writer else None
+    if listing is None:
+        usage_limits.refund("listing", who.install_id, who.network)
+        raise HTTPException(502, "We couldn't write a listing right now. Try again.")
+    pilot_totals.count("action#write_listing")
+    return listing
 
 
 @app.post("/v1/match/missing", status_code=204)
@@ -280,16 +301,13 @@ async def sort_photo(
     client: Annotated[anthropic.AsyncAnthropic, Depends(vision_client)],
     who: Annotated[Caller, Depends(caller)],
     translate: Annotated[Optional[translator.Translate], Depends(card_translator)],
-    sell_cutoff: Annotated[float, Form(ge=0)] = DEFAULT_SELL_CUTOFF,
     lang: Annotated[str, Form(pattern=LANG_PATTERN)] = "en",
 ) -> SortResponse:
     """Names the items in a photo and returns a verdict card for each."""
     data, content_type = await _read_photo(photo)
     _start_scan(who)
     try:
-        cards = await orchestrator.sort_photo(
-            client, data, content_type, town, sell_cutoff
-        )
+        cards = await orchestrator.sort_photo(client, data, content_type, town)
     except VisionError as error:
         _refund_scan(who)
         raise _retake() from error

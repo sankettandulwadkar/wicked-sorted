@@ -118,7 +118,12 @@ class Card(BaseModel):
     rule_ids: list[str] = Field(default_factory=list)
     safety_tip: str = ""
     question: str = ""
-    sell: bool = False
+    sell: bool = Field(
+        default=False, description="Show the quiet 'Want to sell it instead?' link"
+    )
+    condition: Optional[Condition] = Field(
+        default=None, description="As the user or the photo said; for the listing"
+    )
     places: list[Place] = Field(default_factory=list)
     last_updated: str = ""
     link: str = ""

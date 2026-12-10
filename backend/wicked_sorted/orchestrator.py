@@ -68,7 +68,6 @@ def _explain_match(card: Card, found: Optional[Match]) -> None:
 def sort_items(
     items: list[ItemIn],
     town: str,
-    sell_cutoff: float,
     matcher: Optional[Matcher] = None,
 ) -> list[Card]:
     """Returns one card per named item.
@@ -85,7 +84,7 @@ def sort_items(
             orgs = donation_list.orgs_for(rules.category.rule_id, town)
         if rules:
             sites = dropoff_finder.sites_for(rules.category.rule_id, town)
-        card = judge(item, rules, orgs, dropoff_sites=sites, sell_cutoff=sell_cutoff)
+        card = judge(item, rules, orgs, dropoff_sites=sites)
         _explain_match(card, found)
         cards.append(card)
     return place_hours.add_live_hours(cards)
@@ -136,7 +135,6 @@ async def sort_photo(
     photo: bytes,
     media_type: str,
     town: str,
-    sell_cutoff: float,
 ) -> list[Card]:
     """Names the items in a photo, then returns one card per item.
 
@@ -144,4 +142,4 @@ async def sort_photo(
         VisionError: the photo couldn't be read; only this failure stops a scan.
     """
     found = await _vision(client, photo, media_type)
-    return sort_items([_to_item(f) for f in found], town, sell_cutoff)
+    return sort_items([_to_item(f) for f in found], town)

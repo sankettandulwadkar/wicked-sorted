@@ -16,7 +16,7 @@ from wicked_sorted.models import Stream
 
 def _photo(client):
     return asyncio.run(
-        orchestrator.sort_photo(client, b"x", "image/jpeg", "Somerville", 20.0)
+        orchestrator.sort_photo(client, b"x", "image/jpeg", "Somerville")
     )
 
 

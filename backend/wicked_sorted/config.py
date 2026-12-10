@@ -18,3 +18,7 @@ MATCH_TIMEOUT_SECONDS = float(os.environ.get("WS_MATCH_TIMEOUT_SECONDS", "8"))
 TRANSLATE_MODEL = os.environ.get("WS_TRANSLATE_MODEL", "claude-haiku-5-5")
 TRANSLATE_EFFORT = os.environ.get("WS_TRANSLATE_EFFORT", "low")
 TRANSLATE_TIMEOUT_SECONDS = float(os.environ.get("WS_TRANSLATE_TIMEOUT_SECONDS", "10"))
+# Listing writer: short text, so the small model again.
+LISTING_MODEL = os.environ.get("WS_LISTING_MODEL", "claude-haiku-5-5")
+LISTING_EFFORT = os.environ.get("WS_LISTING_EFFORT", "low")
+LISTING_TIMEOUT_SECONDS = float(os.environ.get("WS_LISTING_TIMEOUT_SECONDS", "12"))
