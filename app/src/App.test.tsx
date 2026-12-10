@@ -72,6 +72,8 @@ test('picks a town, types an item, and shows the card', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Check' }));
   expect(sortTyped).toHaveBeenCalledWith('Somerville', ['jacket']);
   expect(screen.getByRole('article', { name: 'jacket: Donate' })).toBeInTheDocument();
+  // Screen readers land on the new screen's title.
+  expect(screen.getByRole('heading', { level: 1, name: 'Your result' })).toHaveFocus();
   expect(screen.getByRole('link', { name: 'Second Chances' })).toBeInTheDocument();
   expect(
     screen.getByRole('link', { name: 'Directions to Second Chances' }),
