@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   ApiError,
@@ -52,8 +52,20 @@ export function App() {
   // Each new screen starts at the top, not where the last one was scrolled to.
   const screenName =
     page ?? (picking || !town ? 'town' : result ? 'results' : found ? 'confirm' : 'home');
+  const firstScreen = useRef(true);
   useEffect(() => {
     window.scrollTo(0, 0);
+    // Screen readers hear the new screen's title; skipped on first load so the
+    // page opens normally.
+    if (firstScreen.current) {
+      firstScreen.current = false;
+      return;
+    }
+    const title = document.querySelector<HTMLElement>('main h1');
+    if (title) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
   }, [screenName]);
 
   function showResult(sorted: SortResponse) {

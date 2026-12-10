@@ -94,6 +94,11 @@ export function Results({
   const mapped = result.cards.some((card) => card.places.some((p) => p.lat != null));
   return (
     <section>
+      <h1 className="visually-hidden">
+        {result.cards.length === 1
+          ? 'Your result'
+          : `Your ${result.cards.length} results`}
+      </h1>
       <div className="town-bar">
         <button type="button" className="tile" onClick={onBack}>
           ← Scan again
