@@ -23,9 +23,9 @@ def test_claude_writes_a_listing_without_a_price_in_the_chosen_language():
     assert listing_writer.write_listing(client, request) == LISTING
     prompt = client.messages.calls[0]["messages"][0]["content"]
     assert "Item: winter coat" in prompt
-    assert "shows wear" in prompt
+    assert "shows some wear" in prompt
     assert "in Spanish" in prompt
-    assert "Never mention a price" in prompt
+    assert "Never mention a price, value" in prompt
     assert "Never invent a brand" in prompt
 
 
