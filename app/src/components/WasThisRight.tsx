@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { countEvent, sendReport, type ReportReason } from '../api/client';
 import type { Card } from '../api/types';
@@ -20,6 +20,7 @@ export function WasThisRight({ card }: { card: Card }) {
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const noteId = useId();
   const placeNames = [...new Set(card.places.map((p) => p.name))].slice(0, 3);
 
   function rate(up: boolean) {
@@ -110,9 +111,9 @@ export function WasThisRight({ card }: { card: Card }) {
               ))}
             </div>
           )}
-          <label htmlFor={`note-${card.item}`}>Tell us more (optional)</label>
+          <label htmlFor={noteId}>Tell us more (optional)</label>
           <textarea
-            id={`note-${card.item}`}
+            id={noteId}
             rows={2}
             maxLength={300}
             value={note}
