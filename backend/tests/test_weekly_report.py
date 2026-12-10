@@ -38,7 +38,7 @@ def test_the_email_sums_last_week_and_compares_to_the_week_before():
     subject, body = weekly_report.build(
         "dev", MONDAY, totals, reports, Counter({"coaster": 2})
     )
-    assert subject == "Wicked Sorted weekly (dev): 15 scans, 4 searches, 1 reports"
+    assert subject == "Wicked Sorted weekly (dev): 15 scans, 4 searches, 1 report"
     assert "Dec 07 to Dec 13, 2026" in body
     assert "Mon Dec 07     10         0" in body
     assert "Scans: +50% vs. the week before (10)" in body

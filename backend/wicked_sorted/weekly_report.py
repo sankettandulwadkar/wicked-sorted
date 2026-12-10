@@ -139,6 +139,11 @@ def _missing(words: Counter[str]) -> list[str]:
     return lines + [f"  {word:<30} {count:>3}" for word, count in words.most_common(15)]
 
 
+def _count(number: int, noun: str) -> str:
+    plural = noun + ("es" if noun.endswith("ch") else "s")
+    return f"{number} {noun if number == 1 else plural}"
+
+
 def build(
     stage: str,
     today: date,
@@ -151,8 +156,8 @@ def build(
     week = _week_counts(totals, start)
     span = f"{start:%b %d} to {end:%b %d, %Y}"
     subject = (
-        f"Wicked Sorted weekly ({stage}): {week['scan']} scans, "
-        f"{week['search']} searches, {len(reports)} reports"
+        f"Wicked Sorted weekly ({stage}): {_count(week['scan'], 'scan')}, "
+        f"{_count(week['search'], 'search')}, {_count(len(reports), 'report')}"
     )
     sections = [
         [f"Wicked Sorted, week of {span} ({stage})"],
