@@ -28,7 +28,10 @@ export interface Card {
   rule_ids: string[];
   safety_tip: string;
   question: string;
+  /** Show the quiet "Want to sell it instead?" link. */
   sell: boolean;
+  /** As the person or the photo said; used for the listing. */
+  condition?: 'works' | 'worn' | 'broken' | null;
   places: Place[];
   last_updated: string;
   link: string;

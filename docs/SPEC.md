@@ -6,7 +6,7 @@ This tab is the single source of truth for building Wicked Sorted. Where it diff
 
 Wicked Sorted is a phone app for Massachusetts residents. You photograph an item, or a whole pile, or type an item's name, and the app tells you what to do with it, based on Massachusetts and local town rules.
 
-**Order of answers:** Donate first, then Recycle (curbside) or Special drop-off, then Trash only when allowed. Selling is only ever a quiet secondary option for usable items whose estimated price is at or above the user's cutoff (default $20, user-adjustable): a small link below the donate and recycle steps, never highlighted and never worded as a push to sell.
+**Order of answers:** Donate first, then Recycle (curbside) or Special drop-off, then Trash only when allowed. Selling is only ever a quiet secondary option for usable items that local groups would also take: a small "Want to sell it instead?" link below the donate and recycle steps, never highlighted and never worded as a push to sell. The app never suggests a price.
 
 **Pilot towns:** Boston, Somerville, Cambridge and Milton (curbside pickup), and Weston (transfer station with annual permit and pay-as-you-throw bags). Other Massachusetts towns get the statewide answer with a note that local details aren't covered yet. Outside Massachusetts the app shows "Not available here yet". Other New England states come later, each as its own state rules pack.
 
@@ -40,12 +40,12 @@ Wicked Sorted is a phone app for Massachusetts residents. You photograph an item
 - **Trash:** only when allowed, with the town's bag or sticker rule.
 - **Bulky items:** how to book the town's bulk pickup and the cost (e.g., Boston's pickup request, Milton's $35 large-item sticker).
 - **Safety tips** on hazardous items (e.g., tape lithium battery ends).
-- **Sell (secondary):** an estimated price range labeled "Estimate", a field for the user's own asking price, and a listing to copy.
+- **Sell (secondary):** search links that show what the item sold for (eBay sold listings) and where to list it (Facebook Marketplace, Craigslist Boston), and a short listing written by Claude to copy, with [brackets] for details like brand or size. No price estimate; the user sets their own.
 - **Was this right?** Thumbs up or down on every card, plus a fuller "Report a wrong answer" option.
 - **This place is closed or wrong:** a one-tap report on every location.
 - **Directions** opens Google Maps (app if installed, otherwise browser) using a standard link, at no API cost.
 
-**Settings:** town; selling cutoff (default $20); language (follows the phone by default, manual English / Spanish / Portuguese switch); Pickup reminders on/off (off by default) with reminder time (default 7 pm the evening before); next pickup; delete scan history; About our data.
+**Settings:** town; language (follows the phone by default, manual English / Spanish / Portuguese switch); Pickup reminders on/off (off by default) with reminder time (default 7 pm the evening before); next pickup; delete scan history; About our data.
 
 **About our data** (from Settings and an info icon on every card) explains refresh timing: pickup schedules every Saturday and Sunday; recycling rules, drop-off sites, town details, donation lists and hours on the 1st of each month; trash bans quarterly. It says a mid-month town change may show the old rule until the 1st, and to check the town's website for anything urgent.
 
@@ -85,21 +85,20 @@ Verdict colors follow what people already know from bins and signs, not a team t
 
 ## 5. Agents
 
-One skill set is shared by all agents (town rules lookup, hazard check, nearby-place search, price estimate, listing writer). Every agent returns structured JSON; agents never call each other directly.
+One skill set is shared by all agents (town rules lookup, hazard check, nearby-place search, listing writer). Every agent returns structured JSON; agents never call each other directly.
 
 **Per-scan agents**
 
 | Agent | Job | Model / tools |
 | --- | --- | --- |
 | Vision | Name each item, its condition and material (skipped for typed items) | Larger Claude model |
-| Valuation | Estimated price range from eBay used listings, capped by Walmart's new price | Smaller model + eBay Browse API, Walmart affiliate API |
 | Local rules | Bin or drop-off, prep, trash allowed, bulky pickup, safety tip; cites rule IDs | Smaller model + rules pack |
 | Donation finder | 2–3 nearby organizations that take the item, with donation hours | Donation list + Google Places |
 | Drop-off finder | Sites for e-waste and hard items, with hours and fees | Beyond the Bin data + town overlays |
 | Judge | Picks the verdict and checks it against the rules | Larger model + hard rules in code |
-| Listing writer | Listing title and description when Sell is shown | Smaller model |
+| Listing writer | Listing title and description, only when the user taps "Write a listing for me" (10 a day per phone) | Smaller model |
 
-**Judge order:** (1) hard rules in code first: hazardous or MA-banned items can never be Trash, and the model can't override this; (2) Donate if usable and an organization accepts it; (3) Recycle or Special drop-off per the rules pack; (4) Trash only if nothing above applies and rules allow it; (5) Sell added as a secondary option when the estimate's low end is at or above the cutoff. Rule-less answers become "Not sure" with the town's link. Each agent has a \~5-second timeout; only a Vision failure stops the scan (the user retakes the photo).
+**Judge order:** (1) hard rules in code first: hazardous or MA-banned items can never be Trash, and the model can't override this; (2) Donate if usable and an organization accepts it; (3) Recycle or Special drop-off per the rules pack; (4) Trash only if nothing above applies and rules allow it; (5) Sell added as a secondary option when the item is usable (works or worn) and donatable. Rule-less answers become "Not sure" with the town's link. Each agent has a \~5-second timeout; only a Vision failure stops the scan (the user retakes the photo).
 
 **Background agents**
 
@@ -128,12 +127,10 @@ Background agents never merge or deploy. They use a GitHub token limited to the 
 | Pilot town websites | Pickup schedules, holiday rules, transfer-station hours and fees, bag/sticker rules, bulky pickup | Schedules every Sat and Sun; the rest on the 1st |
 | Donation list (10 organizations) | What each accepts, donation hours | 1st of each month |
 | Google Maps Platform (Places API (New), Routes API, Maps JavaScript API) | General hours, open status, distances, maps | Live |
-| eBay Browse API | Used asking prices (estimate) | Per request, cached 7 days |
-| Walmart affiliate product API | New-price ceiling | Per request, cached 7 days |
 
-**Price fallback for Phase 1.** If eBay and Walmart access is still pending at the end of the week of Dec 1, 2026, Phase 1 gets prices from [SoldComps.io](https://soldcomps.io) instead. It returns actual sold prices, and its free tier (2,000 credits a month) covers the pilot with the 7-day cache. It sits behind the same price-lookup skill, so switching to eBay and Walmart once they're approved only means changing that skill. Note: SoldComps is a third-party service that collects eBay data itself, so it's less official and could change or shut down.
+**No price lookups (decided Dec 10, 2026).** eBay turned down the developer registration, so eBay, Walmart and SoldComps.io are dropped. Selling uses plain search links instead, which need no keys and send nothing about the user.
 
-No MA source has a public API, so the **rules pack** is our own versioned JSON (state pack + one overlay per town), stored in S3 with versioning on and tested by rules tests. Sold-price data isn't needed: prices are always labeled "Estimate".
+No MA source has a public API, so the **rules pack** is our own versioned JSON (state pack + one overlay per town), stored in S3 with versioning on and tested by rules tests.
 
 **Approved donation organizations:** Boomerangs (Boston; free furniture pickup) · Furnishing Hope of Massachusetts (Cambridge-based) · New Life Furniture Bank of MA · Boston Building Resources · Sister Thrift (Watertown, Framingham) · Community Music Center of Boston (instruments) · Second Chances (bins in Boston, Cambridge, Somerville) · Cradles to Crayons (children's items; no toys or baby gear) · Solutions at Work (Cambridge) · DonateStuff (free pickup). Donation-specific hours override general store hours when they differ.
 
@@ -161,8 +158,8 @@ A few rules have no Massachusetts source, so the rules pack cites this section (
 | Scheduled jobs | EventBridge Scheduler running Lambda |
 | Logs and crashes | CloudWatch; logs kept 30 days. App errors go to a crash endpoint on our backend; after a hard crash the report is sent on next launch |
 | Infrastructure | AWS CDK, separate dev and prod stacks; region us-east-1 |
-| Secrets | AWS Secrets Manager: wicked-sorted/dev and wicked-sorted/prod, keys ANTHROPIC\_API\_KEY, EBAY\_CLIENT\_ID, EBAY\_CLIENT\_SECRET, WALMART\_API\_KEY, GOOGLE\_MAPS\_API\_KEY, SOLDCOMPS\_API\_KEY, GITHUB\_TOKEN. Local development uses a .env file excluded by .gitignore |
-| Feature switches | On/off flags in an S3 config file (e.g., hide selling until eBay keys work) |
+| Secrets | AWS Secrets Manager: wicked-sorted/dev and wicked-sorted/prod, keys ANTHROPIC\_API\_KEY, GOOGLE\_MAPS\_API\_KEY, GITHUB\_TOKEN. Local development uses a .env file excluded by .gitignore |
+| Feature switches | On/off flags in an S3 config file (e.g., hide selling) |
 | Maps | Google Maps Platform on all platforms |
 | Hosting | Web app and privacy page on S3 + CloudFront at wickedsorted.sankettandulwadkar.com (privacy at /privacy); one DNS record in Squarespace; free AWS certificate |
 
@@ -196,7 +193,7 @@ Repo: public, github.com/sankettandulwadkar/wicked-sorted. All checks live in th
 
 ## 9. Privacy
 
-The privacy policy is published at /privacy/ on the app's domain (app/public/privacy/index.html, linked from Settings and About our data). It describes what the app does today and is updated with each feature that sends data anywhere new. Key points: no accounts; photos go to Anthropic for analysis and are not stored; location is approximate and not stored; history and settings stay on the phone; crash reports carry no photos or names; wrong-answer and place reports are stored and emailed to wickedsorted@gmail.com; anonymous usage totals only (scans per day, thumbs ratings, chosen actions), never linked to a person or device; no selling of data, no advertisers, no cross-app tracking. Services named: Anthropic, AWS, Google Maps, eBay, Walmart, SoldComps.io (item names only, never photos or user details). Use as is for the family pilot. Before public launch: a free review if possible (e.g., a law school clinic), re-check against the app, match Apple's privacy labels and Google's Data safety form, and set the effective date.
+The privacy policy is published at /privacy/ on the app's domain (app/public/privacy/index.html, linked from Settings and About our data). It describes what the app does today and is updated with each feature that sends data anywhere new. Key points: no accounts; photos go to Anthropic for analysis and are not stored; location is approximate and not stored; history and settings stay on the phone; crash reports carry no photos or names; wrong-answer and place reports are stored and emailed to wickedsorted@gmail.com; anonymous usage totals only (scans per day, thumbs ratings, chosen actions), never linked to a person or device; no selling of data, no advertisers, no cross-app tracking. Services named: Anthropic, AWS, Google Maps, ReCollect. Selling links open eBay, Facebook Marketplace or Craigslist directly in the user's browser; the app sends them nothing. Use as is for the family pilot. Before public launch: a free review if possible (e.g., a law school clinic), re-check against the app, match Apple's privacy labels and Google's Data safety form, and set the effective date.
 
 ## 10. Weekly milestones
 
@@ -205,19 +202,19 @@ The privacy policy is published at /privacy/ on the app's domain (app/public/pri
 | Dec 6 | Thin slice on Sanket's phone via a link: photo → items → MA statewide + Somerville rules → verdict cards. Repo, lint and coverage checks set up. |
 | Dec 13 | All 5 pilot towns, judge hard rules, donation and drop-off finders with hours and Directions, Confirm items screen. |
 | Dec 20 | Settings, About our data, pickup reminders with holiday rules, typed search, rate limits, offline handling. |
-| Dec 27 | Spanish and Portuguese, accessibility, thumbs and pilot totals, privacy page live; selling if eBay keys are ready. |
+| Dec 27 | Spanish and Portuguese, accessibility, thumbs and pilot totals, privacy page live; selling with search links and a listing to copy. |
 | Jan 3 | Background agents, accuracy test set at 90%+, test builds on our phones. |
 | Jan 10 | Wider pilot through TestFlight and Google Play. |
 
-Phases after that: MA launch (town overlays added town by town, App Store release), then New England (one state pack each for NH, RI, CT, ME, VT). Selling and eBay/Walmart work can start whenever their keys arrive; it doesn't block anything else.
+Phases after that: MA launch (town overlays added town by town, App Store release), then New England (one state pack each for NH, RI, CT, ME, VT). 
 
 ## 11. Sanket's tasks
 
 - [x] Support email: wickedsorted@gmail.com
 - [x] AWS user wicked-sorted with limited policies; secrets wicked-sorted/dev and /prod created
 - [x] Google Maps key (restricted to 3 APIs) and Anthropic key added to both secrets
-- [ ] eBay: wait for account review, then turn on "Not persisting eBay data" (Notifications page next to the App ID) to activate production keys; sandbox keys in dev, production in prod
-- [ ] Walmart: get affiliate approval and API key
+- [x] ~~eBay developer keys~~ Dropped Dec 10, 2026 (registration turned down); selling uses search links
+- [x] ~~Walmart affiliate key~~ Dropped Dec 10, 2026
 - [ ] GitHub: create the public repo wicked-sorted, turn on secret scanning and push protection, basic branch protection on main; after the first push, require the lint, gitleaks and coverage checks
 - [ ] GitHub token: fine-grained, wicked-sorted repo only (contents and pull requests), added to both secrets as GITHUB\_TOKEN
 - [ ] List of personal details to block from the repo (personal email, phone, home address)
@@ -237,7 +234,7 @@ Account note: the Google Cloud project and the Anthropic account are on Sanket's
 
 **Ways to cover running costs (goal: about $50/month):**
 
-- **Affiliate links:** earn a small commission through the Walmart affiliate program and the eBay Partner Network when users buy or sell through the app's links.
+- **Affiliate links:** earn a small commission through the eBay Partner Network when users tap the app's eBay link (no API keys needed).
 - **Local sponsors:** labeled "Sponsored" spots, as above.
 - **Towns:** offer towns a paid plan for full local coverage, as cities do with Recycle Coach.
 - **Tip jar:** an optional "Support Wicked Sorted" button.

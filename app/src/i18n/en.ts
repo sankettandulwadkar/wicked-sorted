@@ -139,6 +139,22 @@ export const en = {
   sendReport: 'Send report',
   cancel: 'Cancel',
   sendFailed: "We couldn't send it. Please try again.",
+  sell: {
+    offer: 'Want to sell it instead?',
+    intro: (item: string) =>
+      `See what ${item} sold for nearby, then set your own price. We don't suggest one.`,
+    sites: {
+      ebay: 'eBay sold prices',
+      facebook: 'Facebook Marketplace',
+      craigslist: 'Craigslist',
+    } as Record<string, string>,
+    write: 'Write a listing for me',
+    writing: 'Writing…',
+    yourListing: 'Your listing',
+    fillIn: 'Fill in the [brackets], add a photo and your price, then paste it.',
+    copy: 'Copy listing',
+    copied: 'Copied!',
+  },
   // Pickup reminders
   needConnection: 'Pickup reminders need a connection.',
   noCurbside: (town: string) =>

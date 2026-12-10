@@ -4,6 +4,7 @@ import type { Strings } from '../i18n/strings';
 import { useText } from '../i18n/text';
 import { byDistance, formatMiles, type Here } from '../lib/distance';
 import { MatchCheck } from './MatchCheck';
+import { SellOption } from './SellOption';
 import { WasThisRight } from './WasThisRight';
 
 interface Props {
@@ -96,6 +97,7 @@ export function ResultCard({
           </a>
         </p>
       )}
+      <SellOption card={card} />
       <WasThisRight card={card} />
     </article>
   );
