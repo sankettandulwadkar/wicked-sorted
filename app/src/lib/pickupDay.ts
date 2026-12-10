@@ -1,3 +1,5 @@
+import { text } from '../i18n/text';
+
 /**
  * The person's pickup weekday, saved on the phone only. Boston homes can have
  * two, saved as "mon,fri". Their address is never saved.
@@ -24,27 +26,19 @@ export function savePickupDay(day: string): void {
 /** Turns "2026-12-10" into "Thu, Dec 10". */
 export function pickupLabel(iso: string): string {
   const [year, month, day] = iso.split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+  return new Date(year, month - 1, day).toLocaleDateString(text().locale, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
   });
 }
 
-const DAY_NAMES: Record<string, string> = {
-  mon: 'Monday',
-  tue: 'Tuesday',
-  wed: 'Wednesday',
-  thu: 'Thursday',
-  fri: 'Friday',
-  sat: 'Saturday',
-};
-
 /** Turns "mon,fri" into "Monday and Friday". */
 export function dayNames(days: string): string {
+  const t = text();
   return days
     .split(',')
     .filter(Boolean)
-    .map((day) => DAY_NAMES[day] ?? day)
-    .join(' and ');
+    .map((day) => t.weekdays[day] ?? day)
+    .join(t.and);
 }

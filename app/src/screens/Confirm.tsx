@@ -2,10 +2,13 @@ import { useState } from 'react';
 
 import type { Condition, ItemIn } from '../api/client';
 import type { FoundItem } from '../api/types';
+import { useText } from '../i18n/text';
 
 interface Row {
   key: number;
   name: string;
+  /** The English name from the photo, sent when the shown name wasn't changed. */
+  english?: string;
   condition?: Condition;
   clean?: boolean;
   foodPackaging: boolean;
@@ -22,7 +25,8 @@ interface Props {
 function toRows(found: FoundItem[]): Row[] {
   return found.map((item, key) => ({
     key,
-    name: item.name,
+    name: item.label || item.name,
+    english: item.label ? item.name : undefined,
     condition: item.condition ?? undefined,
     foodPackaging: item.food_packaging,
   }));
@@ -56,6 +60,7 @@ export function Confirm({ found, busy, error, onSort, onBack }: Props) {
   const [rows, setRows] = useState<Row[]>(() => toRows(found));
   const [nextKey, setNextKey] = useState(found.length);
   const [added, setAdded] = useState('');
+  const t = useText();
 
   function update(key: number, change: Partial<Row>) {
     setRows((current) => current.map((r) => (r.key === key ? { ...r, ...change } : r)));
@@ -71,24 +76,30 @@ export function Confirm({ found, busy, error, onSort, onBack }: Props) {
 
   const items: ItemIn[] = rows
     .filter((r) => r.name.trim())
-    .map((r) => ({ name: r.name.trim(), condition: r.condition, clean: r.clean }));
+    .map((r) => ({
+      // A translated name the person didn't touch goes back as the English one.
+      name:
+        r.english && r.name === (found[r.key]?.label ?? '') ? r.english : r.name.trim(),
+      condition: r.condition,
+      clean: r.clean,
+    }));
 
   return (
     <section className="confirm">
       <div className="town-bar">
         <button type="button" className="tile" onClick={onBack}>
-          ← Retake photo
+          {t.retake}
         </button>
       </div>
-      <h1>Is this everything?</h1>
-      <p className="hint">Tap a name to fix it, or remove what isn&apos;t there.</p>
-      {rows.length === 0 && <p>We didn&apos;t find any items. Add one below.</p>}
+      <h1>{t.isThisEverything}</h1>
+      <p className="hint">{t.fixHint}</p>
+      {rows.length === 0 && <p>{t.noneFoundAdd}</p>}
       <ul className="confirm-list">
         {rows.map((row, index) => (
           <li key={row.key}>
             <div className="confirm-row">
               <input
-                aria-label={`Item ${index + 1} name`}
+                aria-label={t.itemName(index + 1)}
                 value={row.name}
                 maxLength={120}
                 onChange={(e) => update(row.key, { name: e.target.value })}
@@ -96,23 +107,23 @@ export function Confirm({ found, busy, error, onSort, onBack }: Props) {
               <button
                 type="button"
                 className="icon-button"
-                aria-label={`Remove ${row.name}`}
+                aria-label={t.remove(row.name)}
                 onClick={() => setRows(rows.filter((r) => r.key !== row.key))}
               >
                 <TrashIcon />
               </button>
             </div>
             {row.foodPackaging && (
-              <div className="chips" role="group" aria-label={`Is ${row.name} clean?`}>
+              <div className="chips" role="group" aria-label={t.isClean(row.name)}>
                 <Chip
-                  label="Clean"
+                  label={t.clean}
                   pressed={row.clean === true}
                   onClick={() =>
                     update(row.key, { clean: row.clean === true ? undefined : true })
                   }
                 />
                 <Chip
-                  label="Greasy"
+                  label={t.greasy}
                   pressed={row.clean === false}
                   onClick={() =>
                     update(row.key, { clean: row.clean === false ? undefined : false })
@@ -130,20 +141,20 @@ export function Confirm({ found, busy, error, onSort, onBack }: Props) {
           add();
         }}
       >
-        <label htmlFor="add-item">Add a missed item</label>
+        <label htmlFor="add-item">{t.addMissed}</label>
         <div className="confirm-row">
           <input
             id="add-item"
-            placeholder="e.g. pizza box"
+            placeholder={t.addPlaceholder}
             value={added}
             maxLength={120}
             onChange={(e) => setAdded(e.target.value)}
           />
-          <button type="submit">Add</button>
+          <button type="submit">{t.add}</button>
         </div>
       </form>
       <div className="sort-bar">
-        {busy && <p role="status">Sorting…</p>}
+        {busy && <p role="status">{t.sorting}</p>}
         {error && <p role="alert">{error}</p>}
         <button
           type="button"
@@ -151,7 +162,7 @@ export function Confirm({ found, busy, error, onSort, onBack }: Props) {
           disabled={busy || items.length === 0}
           onClick={() => onSort(items)}
         >
-          {items.length === 1 ? 'Sort 1 item' : `Sort ${items.length} items`}
+          {t.sortCount(items.length)}
         </button>
       </div>
     </section>

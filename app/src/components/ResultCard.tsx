@@ -1,7 +1,8 @@
 import { countEvent, type Condition } from '../api/client';
-import type { Card, Place } from '../api/types';
+import { shownName, type Card, type Place } from '../api/types';
+import type { Strings } from '../i18n/strings';
+import { useText } from '../i18n/text';
 import { byDistance, formatMiles, type Here } from '../lib/distance';
-import { VERDICT_LABELS } from '../lib/verdict';
 import { MatchCheck } from './MatchCheck';
 import { WasThisRight } from './WasThisRight';
 
@@ -27,14 +28,13 @@ export function ResultCard({
   townLink,
   here,
 }: Props) {
-  const label = VERDICT_LABELS[card.verdict];
+  const t = useText();
+  const label = t.verdicts[card.verdict];
+  const name = shownName(card, card.item);
   return (
-    <article
-      className={`card verdict-${card.verdict}`}
-      aria-label={`${card.item}: ${label}`}
-    >
+    <article className={`card verdict-${card.verdict}`} aria-label={`${name}: ${label}`}>
       <p className="label">{label}</p>
-      <h2>{card.item}</h2>
+      <h2>{name}</h2>
       <p>{card.reason}</p>
       <p className="next-step">{card.next_step}</p>
       {card.places.length > 0 && (
@@ -70,21 +70,21 @@ export function ResultCard({
       {card.places.length > SHOWN_PLACES && (
         <p className="hint">
           {here
-            ? `The ${SHOWN_PLACES} closest of ${card.places.length} places.`
-            : `${card.places.length} places take this. Tap "Use location" to see the closest.`}
+            ? t.closestOf(SHOWN_PLACES, card.places.length)
+            : t.placesTakeThis(card.places.length, t.useLocation)}
         </p>
       )}
-      {card.safety_tip && <p className="tip">Safety: {card.safety_tip}</p>}
+      {card.safety_tip && <p className="tip">{t.safety(card.safety_tip)}</p>}
       <MatchCheck card={card} onPick={onSuggest} onFeedback={onFeedback} />
       {card.question && (
         <div className="question">
           <p>{card.question}</p>
           <div className="chips" role="group" aria-label={card.question}>
             <button type="button" className="chip" onClick={() => onAnswer('works')}>
-              Yes
+              {t.yes}
             </button>
             <button type="button" className="chip" onClick={() => onAnswer('broken')}>
-              No
+              {t.no}
             </button>
           </div>
         </div>
@@ -92,7 +92,7 @@ export function ResultCard({
       {card.link && card.link !== townLink && (
         <p className="meta">
           <a href={card.link} target="_blank" rel="noreferrer">
-            Find a drop-off site
+            {t.findDropOffSite}
           </a>
         </p>
       )}
@@ -110,23 +110,37 @@ const ACTION_EVENTS: Record<string, string> = {
   'See dates': 'see_dates',
 };
 
+interface Step {
+  label: string;
+  event: string;
+  url: string;
+  aria: string;
+}
+
+/** Directions when there's an address; otherwise the place's own next step, if any. */
+function nextStep(place: Place, t: Strings): Step | null {
+  if (place.directions_url) {
+    return {
+      label: t.directions,
+      event: 'directions',
+      url: place.directions_url,
+      aria: t.directionsTo(place.name),
+    };
+  }
+  if (!place.action_label || !place.action_url) return null;
+  const label = t.actions[place.action_label] ?? place.action_label;
+  return {
+    label,
+    event: ACTION_EVENTS[place.action_label] ?? 'website',
+    url: place.action_url,
+    aria: `${label}: ${place.name}`,
+  };
+}
+
 /** One compact row of next steps: Directions (or Find a bin, Book a pickup) and Call. */
 function PlaceActions({ place }: { place: Place }) {
-  const step = place.directions_url
-    ? {
-        label: 'Directions',
-        event: 'directions',
-        url: place.directions_url,
-        aria: `Directions to ${place.name}`,
-      }
-    : place.action_label && place.action_url
-      ? {
-          label: place.action_label,
-          event: ACTION_EVENTS[place.action_label] ?? 'website',
-          url: place.action_url,
-          aria: `${place.action_label}: ${place.name}`,
-        }
-      : null;
+  const t = useText();
+  const step = nextStep(place, t);
   if (!step && !place.phone) return null;
   return (
     <p className="place-actions">
@@ -144,10 +158,10 @@ function PlaceActions({ place }: { place: Place }) {
       {place.phone && (
         <a
           href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}
-          aria-label={`Call ${place.name}, ${place.phone}`}
+          aria-label={t.callPlace(place.name, place.phone)}
           onClick={() => void countEvent('action#call')}
         >
-          Call
+          {t.call}
         </a>
       )}
     </p>

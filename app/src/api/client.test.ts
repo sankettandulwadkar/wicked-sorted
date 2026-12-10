@@ -29,7 +29,21 @@ test('typed items are posted as JSON', async () => {
     town: 'Somerville',
     items: [{ name: 'cardboard' }],
     typed: true,
+    lang: 'en',
   });
+});
+
+test('sorts ask for the chosen language', async () => {
+  localStorage.setItem('wicked-sorted.language', 'es');
+  const fetch = mockFetch(async () => new Response(JSON.stringify(ok)));
+  await sortTyped('Boston', ['abrigo']);
+  const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+  expect(JSON.parse(init.body as string)).toMatchObject({ lang: 'es' });
+  mockFetch(async () => {
+    throw new Error('offline');
+  });
+  await expect(sortTyped('Boston', ['abrigo'])).rejects.toThrow('No tienes conexión');
+  localStorage.removeItem('wicked-sorted.language');
 });
 
 test('every request carries the same random install ID', async () => {

@@ -3,13 +3,14 @@ import type { SortResponse } from '../api/types';
 import { useState } from 'react';
 
 import { ResultCard } from '../components/ResultCard';
+import { text, useText } from '../i18n/text';
 import { locate, type Here } from '../lib/distance';
 
 /** Turns "2026-12-03" into "Dec 3, 2026". */
 export function formatDate(iso: string): string {
   const [year, month, day] = iso.split('-').map(Number);
   if (!year || !month || !day) return iso;
-  return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+  return new Date(year, month - 1, day).toLocaleDateString(text().locale, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -41,8 +42,9 @@ function NearMe({
   state: LocateState;
   setState: (state: LocateState) => void;
 }) {
+  const t = useText();
   if (here) {
-    return <span className="hint near-me">Closest first</span>;
+    return <span className="hint near-me">{t.closestFirst}</span>;
   }
   return (
     <button
@@ -54,12 +56,13 @@ function NearMe({
         locate().then(onHere, () => setState('failed'));
       }}
     >
-      {state === 'busy' ? 'Finding…' : state === 'failed' ? 'Try again' : 'Use location'}
+      {state === 'busy' ? t.finding : state === 'failed' ? t.tryAgain : t.useLocation}
     </button>
   );
 }
 
 function Notices({ result, notice }: Pick<Props, 'result' | 'notice'>) {
+  const t = useText();
   return (
     <>
       {notice && (
@@ -67,15 +70,8 @@ function Notices({ result, notice }: Pick<Props, 'result' | 'notice'>) {
           {notice}
         </p>
       )}
-      {!result.town_covered && (
-        <p className="notice">
-          Local details for your town aren&apos;t covered yet, so these are statewide
-          answers.
-        </p>
-      )}
-      {result.cards.length === 0 && (
-        <p>We didn&apos;t find any items. Try another photo.</p>
-      )}
+      {!result.town_covered && <p className="notice">{t.notCovered}</p>}
+      {result.cards.length === 0 && <p>{t.noneFoundPhoto}</p>}
     </>
   );
 }
@@ -91,27 +87,20 @@ export function Results({
   onHere,
 }: Props) {
   const [locating, setLocating] = useState<LocateState>('idle');
+  const t = useText();
   const mapped = result.cards.some((card) => card.places.some((p) => p.lat != null));
   return (
     <section>
-      <h1 className="visually-hidden">
-        {result.cards.length === 1
-          ? 'Your result'
-          : `Your ${result.cards.length} results`}
-      </h1>
+      <h1 className="visually-hidden">{t.yourResults(result.cards.length)}</h1>
       <div className="town-bar">
         <button type="button" className="tile" onClick={onBack}>
-          ← Scan again
+          {t.scanAgain}
         </button>
         {mapped && (
           <NearMe here={here} onHere={onHere} state={locating} setState={setLocating} />
         )}
       </div>
-      {locating === 'failed' && !here && (
-        <p className="hint">
-          We couldn&apos;t get your location. Check location access for this site.
-        </p>
-      )}
+      {locating === 'failed' && !here && <p className="hint">{t.noLocationCheck}</p>}
       <Notices result={result} notice={notice} />
       {result.cards.map((card, index) => (
         <ResultCard
@@ -126,19 +115,19 @@ export function Results({
       ))}
       {result.cards.length > 0 && result.rules_checked && (
         <p className="meta rules-source">
-          Rules checked {formatDate(result.rules_checked)}
+          {t.rulesChecked(formatDate(result.rules_checked))}
           {result.rules_link && (
             <>
               {' · '}
               <a href={result.rules_link} target="_blank" rel="noreferrer">
-                {result.rules_town ? `${result.rules_town}’s rules` : 'Town rules'}
+                {t.townRules(result.rules_town ?? '')}
               </a>
             </>
           )}
         </p>
       )}
       <button type="button" className="button primary wide" onClick={onBack}>
-        Scan something else
+        {t.scanSomethingElse}
       </button>
     </section>
   );

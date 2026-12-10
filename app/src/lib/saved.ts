@@ -1,3 +1,4 @@
+import { text } from '../i18n/text';
 import type { SortResponse } from '../api/types';
 
 /** The last results, kept on the phone so they still show with no signal. */
@@ -35,7 +36,7 @@ export function clearSaved(): void {
 
 /** "Dec 4, 7:40 PM". */
 export function savedLabel(saved: SavedResult): string {
-  return new Date(saved.savedAt).toLocaleString('en-US', {
+  return new Date(saved.savedAt).toLocaleString(text().locale, {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',

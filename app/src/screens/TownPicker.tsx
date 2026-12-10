@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useText } from '../i18n/text';
 import { locate } from '../lib/distance';
 import { PILOT_TOWNS } from '../lib/town';
 import { townAt } from '../lib/townFromPlace';
@@ -8,19 +9,20 @@ interface Props {
   onPick: (town: string) => void;
 }
 
-/** One useful line and a color for each pilot town's card. */
-const TOWN_CARDS: Record<string, { line: string; color: string }> = {
-  Boston: { line: 'Weekly curbside · Zero Waste Days', color: '#1d5fa8' },
-  Cambridge: { line: 'Weekly curbside · compost carts', color: '#a3312a' },
-  Milton: { line: 'Weekly curbside, same day as trash', color: '#2e7d4f' },
-  Somerville: { line: 'Weekly curbside · Zero-Sort', color: '#d9822b' },
-  Weston: { line: 'Transfer Station · no curbside', color: '#6b4c9a' },
+/** A color for each pilot town's card; its one useful line is in the strings. */
+const TOWN_COLORS: Record<string, string> = {
+  Boston: '#1d5fa8',
+  Cambridge: '#a3312a',
+  Milton: '#2e7d4f',
+  Somerville: '#d9822b',
+  Weston: '#6b4c9a',
 };
 
 export function TownPicker({ onPick }: Props) {
   const [other, setOther] = useState('');
   const [finding, setFinding] = useState(false);
   const [problem, setProblem] = useState('');
+  const t = useText();
 
   async function useLocation() {
     setFinding(true);
@@ -31,9 +33,9 @@ export function TownPicker({ onPick }: Props) {
         onPick(town);
         return;
       }
-      setProblem('You’re outside our pilot towns. Type your town below.');
+      setProblem(t.outsidePilot);
     } catch {
-      setProblem('We couldn’t get your location. Pick your town instead.');
+      setProblem(t.noLocationPick);
     } finally {
       setFinding(false);
     }
@@ -41,17 +43,17 @@ export function TownPicker({ onPick }: Props) {
 
   return (
     <section className="town-picker">
-      <h1>Pick your town</h1>
-      <p>We use your town&apos;s rules. It&apos;s saved on this phone only.</p>
+      <h1>{t.pickTown}</h1>
+      <p>{t.townIntro}</p>
       <button
         type="button"
         className="change-town"
         onClick={useLocation}
         disabled={finding}
       >
-        {finding ? 'Finding your town…' : 'Use my location'}
+        {finding ? t.findingTown : t.useMyLocation}
       </button>
-      <p className="hint">Your location is checked on this phone and never sent.</p>
+      <p className="hint">{t.locationStays}</p>
       {problem && <p role="alert">{problem}</p>}
       <div className="town-list">
         {PILOT_TOWNS.map((town) => (
@@ -60,12 +62,12 @@ export function TownPicker({ onPick }: Props) {
             type="button"
             className="town-card"
             aria-label={town}
-            style={{ borderLeftColor: TOWN_CARDS[town]?.color }}
+            style={{ borderLeftColor: TOWN_COLORS[town] }}
             onClick={() => onPick(town)}
           >
             <span className="town-card-name">{town}</span>
-            {TOWN_CARDS[town] && (
-              <span className="town-card-line">{TOWN_CARDS[town].line}</span>
+            {t.townLines[town] && (
+              <span className="town-card-line">{t.townLines[town]}</span>
             )}
           </button>
         ))}
@@ -77,15 +79,15 @@ export function TownPicker({ onPick }: Props) {
           if (other.trim()) onPick(other.trim());
         }}
       >
-        <label htmlFor="other-town">Another Massachusetts town</label>
+        <label htmlFor="other-town">{t.anotherTown}</label>
         <div className="add-row">
           <input
             id="other-town"
-            placeholder="e.g. Arlington"
+            placeholder={t.townPlaceholder}
             value={other}
             onChange={(e) => setOther(e.target.value)}
           />
-          <button type="submit">Use</button>
+          <button type="submit">{t.use}</button>
         </div>
       </form>
     </section>
