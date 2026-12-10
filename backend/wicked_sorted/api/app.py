@@ -16,6 +16,7 @@ from fastapi import HTTPException
 from fastapi import Query
 from fastapi import Request
 from fastapi import UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -23,6 +24,7 @@ from pydantic import Field
 
 from wicked_sorted import config
 from wicked_sorted import orchestrator
+from wicked_sorted.agents import translator
 from wicked_sorted.agents.item_matcher import cached_matcher
 from wicked_sorted.agents.item_matcher import log_missing
 from wicked_sorted.agents.item_matcher import Matcher
@@ -40,6 +42,8 @@ from wicked_sorted.skills import rules_pack
 from wicked_sorted.skills import usage_limits
 
 MAX_ITEMS = 20
+# The app's languages: English, Spanish and Portuguese.
+LANG_PATTERN = "^(en|es|pt)$"
 
 app = FastAPI(title="Wicked Sorted API", version="0.1.0")
 
@@ -53,6 +57,7 @@ class SortRequest(BaseModel):
     typed: bool = Field(
         default=False, description="A new typed search, which counts toward the limit"
     )
+    lang: str = Field(default="en", pattern=LANG_PATTERN)
 
 
 class SortResponse(BaseModel):
@@ -91,6 +96,14 @@ def item_matcher() -> Optional[Matcher]:
     if not os.environ.get("ANTHROPIC_API_KEY"):
         return None
     return cached_matcher(anthropic.Anthropic())
+
+
+@lru_cache(maxsize=1)
+def card_translator() -> Optional[translator.Translate]:
+    """Returns the card translator, or None when no Claude key is set."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return None
+    return translator.claude_translator()  # pragma: no cover - needs a Claude key
 
 
 def _response(town: str, cards: list[Card]) -> SortResponse:
@@ -150,6 +163,7 @@ def _refund_scan(who: Caller) -> None:
 def sort_items(
     request: SortRequest,
     matcher: Annotated[Optional[Matcher], Depends(item_matcher)],
+    translate: Annotated[Optional[translator.Translate], Depends(card_translator)],
     who: Annotated[Caller, Depends(caller)],
 ) -> SortResponse:
     """Returns a verdict card for each named (typed) item."""
@@ -160,6 +174,7 @@ def sort_items(
     cards = orchestrator.sort_items(
         request.items, request.town, request.sell_cutoff, matcher
     )
+    cards = translator.translate_cards(cards, request.lang, translate)
     return _response(request.town, cards)
 
 
@@ -235,6 +250,8 @@ async def identify(
     photo: Annotated[UploadFile, File()],
     client: Annotated[anthropic.AsyncAnthropic, Depends(vision_client)],
     who: Annotated[Caller, Depends(caller)],
+    translate: Annotated[Optional[translator.Translate], Depends(card_translator)],
+    lang: Annotated[str, Form(pattern=LANG_PATTERN)] = "en",
 ) -> IdentifyResponse:
     """Names the items in a photo so the user can confirm them before sorting.
 
@@ -250,16 +267,21 @@ async def identify(
         raise _retake() from error
     if not items:
         _refund_scan(who)
+    items = await run_in_threadpool(translator.translate_found, items, lang, translate)
     return IdentifyResponse(items=items)
 
 
 @app.post("/v1/sort/photo")
+# FastAPI passes each form field and dependency as its own argument.
+# pylint: disable-next=too-many-arguments,too-many-positional-arguments
 async def sort_photo(
     photo: Annotated[UploadFile, File()],
     town: Annotated[str, Form(min_length=1, max_length=60)],
     client: Annotated[anthropic.AsyncAnthropic, Depends(vision_client)],
     who: Annotated[Caller, Depends(caller)],
+    translate: Annotated[Optional[translator.Translate], Depends(card_translator)],
     sell_cutoff: Annotated[float, Form(ge=0)] = DEFAULT_SELL_CUTOFF,
+    lang: Annotated[str, Form(pattern=LANG_PATTERN)] = "en",
 ) -> SortResponse:
     """Names the items in a photo and returns a verdict card for each."""
     data, content_type = await _read_photo(photo)
@@ -273,6 +295,7 @@ async def sort_photo(
         raise _retake() from error
     if not cards:
         _refund_scan(who)
+    cards = await run_in_threadpool(translator.translate_cards, cards, lang, translate)
     return _response(town, cards)
 
 

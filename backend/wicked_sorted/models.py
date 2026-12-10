@@ -78,6 +78,9 @@ class FoundItem(BaseModel):
     food_packaging: bool = Field(
         default=False, description="True when Clean / Greasy chips apply"
     )
+    label: str = Field(
+        default="", description="The name in the app's language, for display"
+    )
 
 
 class Place(BaseModel):
@@ -127,3 +130,7 @@ class Card(BaseModel):
     )
     match_confidence: float = 0.0
     match_learned: bool = False
+    names: dict[str, str] = Field(
+        default_factory=dict,
+        description="Item names in the app's language, keyed by the English name",
+    )
