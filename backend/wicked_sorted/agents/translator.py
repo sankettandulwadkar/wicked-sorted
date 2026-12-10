@@ -12,6 +12,7 @@ If Claude can't be reached, the card is shown in English rather than not at
 all, and nothing is saved, so the next person gets a fresh try.
 """
 
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 import json
 import logging
@@ -27,8 +28,10 @@ from wicked_sorted.models import FoundItem
 from wicked_sorted.skills import translations
 
 LOG = logging.getLogger("wicked_sorted.translate")
-# Sentences per Claude call; a whole pile of cards is usually one call.
-BATCH = 60
+# Sentences per Claude call. A pile's sentences go out in small batches at the
+# same time, so a big pile takes about as long as one card.
+BATCH = 12
+PARALLEL = 8
 
 PROMPT = """Translate each English sentence below into {language} for a
 recycling and donation app used by residents of Massachusetts.
@@ -106,13 +109,15 @@ def translate_texts(
     result = {t: saved[k] for t, k in keys.items() if k in saved}
     missing = [t for t in wanted if t not in result]
     if missing and translate is not None:
-        for start in range(0, len(missing), BATCH):
-            chunk = missing[start : start + BATCH]
-            answer = translate(lang, chunk)
-            if answer is None:
-                continue
-            new = dict(zip(chunk, answer))
-            translations.store().put_many({keys[t]: new[t] for t in chunk})
+        chunks = [missing[i : i + BATCH] for i in range(0, len(missing), BATCH)]
+        with ThreadPoolExecutor(max_workers=min(PARALLEL, len(chunks))) as pool:
+            answers = list(pool.map(lambda chunk: translate(lang, chunk), chunks))
+        new: dict[str, str] = {}
+        for chunk, answer in zip(chunks, answers):
+            if answer is not None:
+                new.update(zip(chunk, answer))
+        if new:
+            translations.store().put_many({keys[t]: v for t, v in new.items()})
             result.update(new)
     return result
 

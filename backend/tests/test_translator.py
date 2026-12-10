@@ -97,7 +97,7 @@ def test_big_piles_are_sent_in_batches():
     texts = [f"Sentence {n}." for n in range(translator.BATCH + 5)]
     done = translator.translate_texts("es", texts, fake)
     assert len(done) == len(texts)
-    assert [len(chunk) for _, chunk in fake.asked] == [translator.BATCH, 5]
+    assert sorted(len(chunk) for _, chunk in fake.asked) == [5, translator.BATCH]
 
 
 def test_claude_is_asked_with_the_rules_and_its_answer_is_checked():
