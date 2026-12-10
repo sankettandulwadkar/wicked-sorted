@@ -5,11 +5,16 @@ Run with the wicked-sorted AWS profile:
 """
 
 from collections import defaultdict
+from pathlib import Path
 import sys
 
 import boto3  # type: ignore[import-untyped]
 
-from wicked_sorted.skills.pilot_totals import DynamoTotals
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+# pylint: disable=wrong-import-position
+from wicked_sorted.skills.pilot_totals import DynamoTotals  # noqa: E402
 
 
 def _table_name(stage: str) -> str:
