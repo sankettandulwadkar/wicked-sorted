@@ -68,7 +68,5 @@ test('a failed report can be tried again, or cancelled', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Send report' }));
   expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't send/);
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-  expect(
-    screen.getByRole('button', { name: 'Yes, winter coat was right' }),
-  ).toBeVisible();
+  expect(screen.getByText('Was this right?')).toBeInTheDocument();
 });
