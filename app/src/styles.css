@@ -633,10 +633,13 @@ a.pill {
   margin: 0;
 }
 
-/* "Was this right?" at the bottom of each card. */
+/* Small thumbs in the bottom corner of each card. */
 .was-right {
+  margin-top: 0.5rem;
+}
+
+.was-right:has(.report-form) {
   border-top: 1px dashed #d8cfbb;
-  margin-top: 0.6rem;
   padding-top: 0.5rem;
 }
 
@@ -646,18 +649,17 @@ p.was-right {
 
 .was-right-row {
   display: flex;
-  align-items: center;
+  justify-content: flex-end;
   gap: 0.5rem;
-  color: var(--muted);
 }
 
-.was-right-row span {
-  margin-right: auto;
+.thumbs-help {
+  text-align: center;
 }
 
 .chip.thumb {
-  padding: 0.25rem 0.75rem;
-  font-size: 1.05rem;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.95rem;
   line-height: 1.2;
 }
 

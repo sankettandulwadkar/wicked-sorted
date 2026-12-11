@@ -9,7 +9,10 @@ const REASONS: ReportReason[] = ['wrong_bin', 'place_wrong', 'other'];
 
 type Step = 'ask' | 'thanks' | 'report' | 'sent';
 
-/** "Was this right?" with thumbs, and a short report form after a thumbs down. */
+/**
+ * Small thumbs in the corner of each card (the line under the results says what
+ * they're for), and a short report form after a thumbs down.
+ */
 export function WasThisRight({ card }: { card: Card }) {
   const [step, setStep] = useState<Step>('ask');
   const [reason, setReason] = useState<ReportReason | null>(null);
@@ -52,11 +55,11 @@ export function WasThisRight({ card }: { card: Card }) {
     <div className="was-right">
       {step === 'ask' && (
         <div className="was-right-row">
-          <span>{t.wasThisRight}</span>
           <button
             type="button"
             className="chip thumb"
             aria-label={t.wasRight(name)}
+            title={t.wasRight(name)}
             onClick={() => rate(true)}
           >
             👍
@@ -65,6 +68,7 @@ export function WasThisRight({ card }: { card: Card }) {
             type="button"
             className="chip thumb"
             aria-label={t.wasWrong(name)}
+            title={t.wasWrong(name)}
             onClick={() => rate(false)}
           >
             👎

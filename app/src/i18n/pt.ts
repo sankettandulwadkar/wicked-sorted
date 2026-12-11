@@ -111,7 +111,7 @@ export const pt: Strings = {
   isThatRight: 'Está certo?',
   thanksLearn: 'Obrigado! Isso ajuda o app a aprender.',
   whichOfThese: 'Qual destes é?',
-  wasThisRight: 'Isto estava certo?',
+  thumbsHelp: 'Algo errado? Toque 👎 nesse item e conte para nós.',
   wasRight: (item) => `Sim, ${item} estava certo`,
   wasWrong: (item) => `Não, ${item} estava errado`,
   thanksForLetting: 'Obrigado por avisar!',

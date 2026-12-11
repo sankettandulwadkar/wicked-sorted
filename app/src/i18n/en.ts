@@ -120,8 +120,8 @@ export const en = {
   isThatRight: 'Is that right?',
   thanksLearn: 'Thanks! That helps the app learn.',
   whichOfThese: 'Which of these is it?',
-  // Was this right?
-  wasThisRight: 'Was this right?',
+  // Thumbs on each card
+  thumbsHelp: 'Something wrong? Tap 👎 on that item and tell us.',
   wasRight: (item: string) => `Yes, ${item} was right`,
   wasWrong: (item: string) => `No, ${item} was wrong`,
   thanksForLetting: 'Thanks for letting us know!',

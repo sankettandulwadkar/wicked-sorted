@@ -113,6 +113,7 @@ export function Results({
           here={here}
         />
       ))}
+      {result.cards.length > 0 && <p className="hint thumbs-help">{t.thumbsHelp}</p>}
       {result.cards.length > 0 && result.rules_checked && (
         <p className="meta rules-source">
           {t.rulesChecked(formatDate(result.rules_checked))}
