@@ -124,6 +124,7 @@ export const en = {
   wasThisRight: 'Was this right?',
   wasRight: (item: string) => `Yes, ${item} was right`,
   wasWrong: (item: string) => `No, ${item} was wrong`,
+  reportedClosed: 'Reported closed or wrong by 2 people. Check before going.',
   thanksForLetting: 'Thanks for letting us know!',
   reportSent: "Thanks! We'll check it and fix it.",
   whatWasWrong: 'What was wrong?',

@@ -9,18 +9,52 @@ const REASONS: ReportReason[] = ['wrong_bin', 'place_wrong', 'other'];
 
 type Step = 'ask' | 'thanks' | 'report' | 'sent';
 
+interface PlaceChoice {
+  name: string;
+  address: string;
+  label: string;
+}
+
+/** The place a report is about: the one picked, or the only one shown. */
+function reportedPlace(
+  reason: ReportReason,
+  places: PlaceChoice[],
+  picked: number | null,
+): { place: string; address: string } {
+  const place = places.length === 1 ? places[0] : places[picked ?? -1];
+  if (reason !== 'place_wrong' || !place) return { place: '', address: '' };
+  return { place: place.name, address: place.address };
+}
+
+/** Up to 4 places to pick from; a street is added when names repeat. */
+export function placeChoices(card: Card): PlaceChoice[] {
+  const seen = new Set<string>();
+  const unique = card.places.filter((p) => {
+    const id = `${p.name}|${p.address}`;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+  const choices = unique.slice(0, 4);
+  return choices.map(({ name, address = '' }) => {
+    const repeated = choices.filter((p) => p.name === name).length > 1;
+    const street = address.split(',')[0];
+    return { name, address, label: repeated && street ? `${name}, ${street}` : name };
+  });
+}
+
 /** "Was this right?" with thumbs, and a short report form after a thumbs down. */
 export function WasThisRight({ card }: { card: Card }) {
   const [step, setStep] = useState<Step>('ask');
   const [reason, setReason] = useState<ReportReason | null>(null);
-  const [place, setPlace] = useState('');
+  const [picked, setPicked] = useState<number | null>(null);
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const noteId = useId();
   const t = useText();
   const name = shownName(card, card.item);
-  const placeNames = [...new Set(card.places.map((p) => p.name))].slice(0, 3);
+  const places = placeChoices(card);
 
   function rate(up: boolean) {
     void countEvent(`${up ? 'thumbs_up' : 'thumbs_down'}#${card.verdict}`);
@@ -36,7 +70,7 @@ export function WasThisRight({ card }: { card: Card }) {
       item: card.item,
       verdict: card.verdict,
       rule_ids: card.rule_ids,
-      place: reason === 'place_wrong' ? place : '',
+      ...reportedPlace(reason, places, picked),
       reason,
       note: note.trim(),
     });
@@ -93,17 +127,17 @@ export function WasThisRight({ card }: { card: Card }) {
               </button>
             ))}
           </div>
-          {reason === 'place_wrong' && placeNames.length > 1 && (
+          {reason === 'place_wrong' && places.length > 1 && (
             <div className="chips" role="group" aria-label={t.whichPlace}>
-              {placeNames.map((name) => (
+              {places.map((choice, index) => (
                 <button
-                  key={name}
+                  key={`${choice.name}-${choice.address}`}
                   type="button"
                   className="chip"
-                  aria-pressed={place === name}
-                  onClick={() => setPlace(name)}
+                  aria-pressed={picked === index}
+                  onClick={() => setPicked(index)}
                 >
-                  {name}
+                  {choice.label}
                 </button>
               ))}
             </div>

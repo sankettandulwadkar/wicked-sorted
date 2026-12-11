@@ -103,6 +103,9 @@ class Place(BaseModel):
         default=None, description="Map position, so the phone can sort by distance"
     )
     lng: Optional[float] = None
+    reported_closed: bool = Field(
+        default=False, description="Two or more people said it's closed or wrong"
+    )
     live_hours: bool = Field(
         default=True, exclude=True, description="False for bins: no Google lookup"
     )

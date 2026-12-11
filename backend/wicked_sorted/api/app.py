@@ -37,6 +37,7 @@ from wicked_sorted.skills import match_memory
 from wicked_sorted.skills import pickup_calendar
 from wicked_sorted.skills import pickup_lookup
 from wicked_sorted.skills import pilot_totals
+from wicked_sorted.skills import place_flags
 from wicked_sorted.skills import reports
 from wicked_sorted.skills import rules_pack
 from wicked_sorted.skills import usage_limits
@@ -214,6 +215,8 @@ def report_problem(
     """Keeps a wrong-answer or wrong-place report for the daily triage."""
     _limit(usage_limits.check("report", who.install_id, who.network))
     reports.save(report)
+    if report.reason == "place_wrong" and report.place:
+        place_flags.report(report.town, report.place, report.address, who.install_id)
 
 
 class MissingItem(BaseModel):

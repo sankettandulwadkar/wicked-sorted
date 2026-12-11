@@ -114,6 +114,7 @@ export const pt: Strings = {
   wasThisRight: 'Isto estava certo?',
   wasRight: (item) => `Sim, ${item} estava certo`,
   wasWrong: (item) => `Não, ${item} estava errado`,
+  reportedClosed: '2 pessoas disseram que está fechado ou errado. Confirme antes de ir.',
   thanksForLetting: 'Obrigado por avisar!',
   reportSent: 'Obrigado! Vamos verificar e corrigir.',
   whatWasWrong: 'O que estava errado?',

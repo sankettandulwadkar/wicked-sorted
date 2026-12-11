@@ -136,7 +136,7 @@ No MA source has a public API, so the **rules pack** is our own versioned JSON (
 
 **Drop-off sites (build task):** for each pilot town, pull e-waste and other hard-to-recycle sites from Beyond the Bin, add town sites (e.g., Milton's recycling center, Weston's transfer station), and store them in the town overlay. Before launch, every town must return at least two e-waste sites and two other drop-off sites; a failing town is flagged and shows the statewide Beyond the Bin link.
 
-**Place reports:** saved in a DynamoDB table (place, town, reason, date; no user details) and expire after 90 days. Two reports on one place show "Reported closed — check before going" until verified. The verification agent renews each place's status before reports expire.
+**Place reports:** saved in a DynamoDB table (place, address, town, reason, date; no user details) and expire after 90 days. When two different phones report one place (same town, name and address), its cards say "Reported closed or wrong by 2 people. Check before going." A separate PlaceFlags table counts the phones per place with a 16-character SHA-256 of the place key plus the app's random ID, so one phone counts once and can't be matched across places; a place's row is deleted 90 days after its last report (wicked_sorted/skills/place_flags.py). If a report turns out wrong, delete that place's row to clear the warning. The verification agent renews each place's status before reports expire.
 
 ### Our own calls
 

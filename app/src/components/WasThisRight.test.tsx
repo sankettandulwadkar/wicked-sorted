@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import * as client from '../api/client';
 import type { Card } from '../api/types';
-import { WasThisRight } from './WasThisRight';
+import { placeChoices, WasThisRight } from './WasThisRight';
 
 const CARD = {
   item: 'winter coat',
@@ -51,6 +51,7 @@ test('a thumbs down opens a short report about the place', async () => {
     verdict: 'donate',
     rule_ids: ['ma.dropoff.textiles'],
     place: 'Second Chances',
+    address: '',
     reason: 'place_wrong',
     note: 'Bin is gone',
   });
@@ -69,4 +70,58 @@ test('a failed report can be tried again, or cancelled', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't send/);
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(screen.getByText('Was this right?')).toBeInTheDocument();
+});
+
+test('repeated place names get their street, and the address is sent', async () => {
+  vi.spyOn(client, 'countEvent').mockResolvedValue();
+  const sendReport = vi.spyOn(client, 'sendReport').mockResolvedValue(true);
+  const bins = {
+    ...CARD,
+    places: [
+      { name: 'Textile bin', address: '115 Harvard Ave, Allston, MA' },
+      { name: 'Textile bin', address: '2-4 Fidelis Way, Brighton, MA' },
+      { name: 'Textile bin', address: '115 Harvard Ave, Allston, MA' },
+    ],
+  } as unknown as Card;
+  expect(placeChoices(bins).map((p) => p.label)).toEqual([
+    'Textile bin, 115 Harvard Ave',
+    'Textile bin, 2-4 Fidelis Way',
+  ]);
+  render(<WasThisRight card={bins} />);
+  await userEvent.click(
+    screen.getByRole('button', { name: 'No, winter coat was wrong' }),
+  );
+  await userEvent.click(
+    screen.getByRole('button', { name: 'A place is closed or wrong' }),
+  );
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Textile bin, 2-4 Fidelis Way' }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Send report' }));
+  expect(sendReport).toHaveBeenCalledWith(
+    expect.objectContaining({
+      place: 'Textile bin',
+      address: '2-4 Fidelis Way, Brighton, MA',
+    }),
+  );
+});
+
+test('with one place, a place report is about that place', async () => {
+  vi.spyOn(client, 'countEvent').mockResolvedValue();
+  const sendReport = vi.spyOn(client, 'sendReport').mockResolvedValue(true);
+  const one = {
+    ...CARD,
+    places: [{ name: 'Sister Thrift', address: '370 Pleasant St' }],
+  } as unknown as Card;
+  render(<WasThisRight card={one} />);
+  await userEvent.click(
+    screen.getByRole('button', { name: 'No, winter coat was wrong' }),
+  );
+  await userEvent.click(
+    screen.getByRole('button', { name: 'A place is closed or wrong' }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Send report' }));
+  expect(sendReport).toHaveBeenCalledWith(
+    expect.objectContaining({ place: 'Sister Thrift', address: '370 Pleasant St' }),
+  );
 });

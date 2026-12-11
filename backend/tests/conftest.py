@@ -64,12 +64,16 @@ def fresh_usage_limits(monkeypatch):
 def fresh_totals_and_reports(monkeypatch):
     """Every test starts with empty, in-memory totals and reports."""
     from wicked_sorted.skills import pilot_totals
+    from wicked_sorted.skills import place_flags
     from wicked_sorted.skills import reports
 
     monkeypatch.delenv(pilot_totals.TABLE_VAR, raising=False)
     monkeypatch.delenv(reports.TABLE_VAR, raising=False)
+    monkeypatch.delenv(place_flags.TABLE_VAR, raising=False)
     pilot_totals.use_store(pilot_totals.MemoryTotals())
     reports.use_store(reports.MemoryReports())
+    place_flags.use_store(place_flags.MemoryFlags())
     yield
     pilot_totals.use_store(None)
     reports.use_store(None)
+    place_flags.use_store(None)

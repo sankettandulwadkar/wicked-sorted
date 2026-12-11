@@ -118,6 +118,19 @@ class WickedSortedStack(cdk.Stack):
             billing=dynamodb.Billing.on_demand(),
             removal_policy=cdk.RemovalPolicy.RETAIN,
         )
+        # Places two or more phones reported closed or wrong: short per-place
+        # fingerprints of the reporting phones only. Deleted 90 days after the
+        # last report.
+        place_flags = dynamodb.TableV2(
+            self,
+            "PlaceFlags",
+            partition_key=dynamodb.Attribute(
+                name="pk", type=dynamodb.AttributeType.STRING
+            ),
+            time_to_live_attribute="expires",
+            billing=dynamodb.Billing.on_demand(),
+            removal_policy=cdk.RemovalPolicy.RETAIN,
+        )
         # Card text translated into Spanish and Portuguese, saved under a
         # fingerprint of the exact English sentence; deleted after 180 days.
         translations = dynamodb.TableV2(
@@ -148,6 +161,7 @@ class WickedSortedStack(cdk.Stack):
                 "WS_TOTALS_TABLE": totals.table_name,
                 "WS_REPORTS_TABLE": report_table.table_name,
                 "WS_TRANSLATIONS_TABLE": translations.table_name,
+                "WS_PLACE_FLAGS_TABLE": place_flags.table_name,
                 **({"WS_WEB_DIR": "web"} if serve_web else {}),
                 # Testers on dev get 20x the daily limits (200 scans a day).
                 **({"WS_LIMIT_SCALE": "20"} if stage == "dev" else {}),
@@ -159,6 +173,7 @@ class WickedSortedStack(cdk.Stack):
         totals.grant_write_data(function)
         report_table.grant_write_data(function)
         translations.grant_read_write_data(function)
+        place_flags.grant_read_write_data(function)
         api = apigw.HttpApi(self, "Api", create_default_stage=False)
         apigw.HttpStage(
             self,

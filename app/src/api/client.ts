@@ -235,6 +235,7 @@ export interface ProblemReport {
   verdict: string;
   rule_ids: string[];
   place?: string;
+  address?: string;
   reason: ReportReason;
   note?: string;
 }

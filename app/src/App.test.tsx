@@ -27,6 +27,7 @@ const RESULT: SortResponse = {
           hours: 'Open 24/7',
           directions_url: 'https://www.google.com/maps/dir/?api=1&destination=1+Main+St',
           open_status: 'Open now · closes 3 p.m.',
+          reported_closed: true,
           phone: '(617) 555-0100',
           lat: 42.39,
           lng: -71.1,
@@ -89,6 +90,7 @@ test('picks a town, types an item, and shows the card', async () => {
   expect(
     screen.queryByRole('link', { name: 'Directions to Bin Without Address' }),
   ).toBeNull();
+  expect(screen.getAllByText(/Reported closed or wrong by 2 people/)).toHaveLength(1);
   expect(
     screen.getByRole('link', { name: 'Find a bin: Bin Without Address' }),
   ).toHaveAttribute('href', 'https://y.org/bins');

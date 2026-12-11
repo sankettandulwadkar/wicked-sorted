@@ -23,6 +23,7 @@ from wicked_sorted.models import ItemIn
 from wicked_sorted.models import RuleAnswer
 from wicked_sorted.skills import donation_list
 from wicked_sorted.skills import dropoff_finder
+from wicked_sorted.skills import place_flags
 from wicked_sorted.skills import place_hours
 from wicked_sorted.skills import rules_pack
 
@@ -87,7 +88,7 @@ def sort_items(
         card = judge(item, rules, orgs, dropoff_sites=sites)
         _explain_match(card, found)
         cards.append(card)
-    return place_hours.add_live_hours(cards)
+    return place_flags.mark_reported(place_hours.add_live_hours(cards), town)
 
 
 def _to_item(found: VisionItem) -> ItemIn:
