@@ -30,6 +30,7 @@ class Report(BaseModel):
     verdict: str = Field(max_length=30)
     rule_ids: list[str] = Field(default_factory=list, max_length=5)
     place: str = Field(default="", max_length=120)
+    address: str = Field(default="", max_length=200)
     reason: Reason
     note: str = Field(default="", max_length=300)
 

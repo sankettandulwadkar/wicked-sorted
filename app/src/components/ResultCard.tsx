@@ -56,6 +56,9 @@ export function ResultCard({
                   <span className="distance"> · {formatMiles(miles)}</span>
                 )}
                 {place.address && <p className="address">{place.address}</p>}
+                {place.reported_closed && (
+                  <p className="reported-closed">{t.reportedClosed}</p>
+                )}
                 {place.open_status && (
                   <p className="open-status">
                     <strong>{place.open_status}</strong>

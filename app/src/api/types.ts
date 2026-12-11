@@ -14,6 +14,8 @@ export interface Place {
   action_url?: string;
   /** Live from Google, e.g. "Open now · closes 3 p.m."; empty if unknown. */
   open_status: string;
+  /** Two or more people said it is closed or wrong. */
+  reported_closed?: boolean;
   phone: string;
   /** Map position, for sorting by distance on the phone; missing for bins and pickups. */
   lat?: number | null;
