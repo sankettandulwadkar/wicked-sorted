@@ -72,7 +72,7 @@ def test_cached_matcher_asks_once():
 def test_unknown_word_sorted_through_match():
     found = Match(match="clothes", confidence=0.9, suggestions=["shirt"])
     card = orchestrator.sort_items(
-        [ItemIn(name="hoodie")], "Somerville", 20.0, lambda text: found
+        [ItemIn(name="hoodie")], "Somerville", lambda text: found
     )[0]
     assert card.item == "hoodie"
     assert card.verdict in (Stream.DONATE, Stream.SPECIAL_DROPOFF)
@@ -84,7 +84,7 @@ def test_unknown_word_sorted_through_match():
 def test_vague_word_offers_choices():
     choices = Match(suggestions=["glass jar", "drinking glass", "window glass"])
     card = orchestrator.sort_items(
-        [ItemIn(name="glass")], "Somerville", 20.0, lambda text: choices
+        [ItemIn(name="glass")], "Somerville", lambda text: choices
     )[0]
     assert card.verdict == Stream.NOT_SURE
     assert card.suggestions == ["glass jar", "drinking glass", "window glass"]
@@ -95,9 +95,7 @@ def test_known_name_skips_matcher():
     def matcher(text):
         raise AssertionError("not needed")
 
-    card = orchestrator.sort_items(
-        [ItemIn(name="soda can")], "Somerville", 20.0, matcher
-    )
+    card = orchestrator.sort_items([ItemIn(name="soda can")], "Somerville", matcher)
     assert card[0].verdict == Stream.RECYCLE
 
 
@@ -111,7 +109,7 @@ def test_unknown_items_are_matched_at_the_same_time():
 
     names = ["hoodie", "cardigan", "poncho"]
     cards = orchestrator.sort_items(
-        [ItemIn(name=n) for n in names], "Somerville", 20.0, matcher
+        [ItemIn(name=n) for n in names], "Somerville", matcher
     )
     assert [c.item for c in cards] == names
     assert all(c.matched_as == "clothes" for c in cards)
@@ -121,7 +119,7 @@ def test_a_general_word_match_asks_the_matcher():
     # "box" alone would say cardboard; the matcher knows a tube TV.
     found = Match(match="tube tv", confidence=0.9)
     card = orchestrator.sort_items(
-        [ItemIn(name="boxy tv set")], "Somerville", 20.0, lambda text: found
+        [ItemIn(name="boxy tv set")], "Somerville", lambda text: found
     )[0]
     assert card.rule_ids == ["ma.dropoff.crt"]
     assert card.matched_as == "tube tv"
@@ -129,7 +127,7 @@ def test_a_general_word_match_asks_the_matcher():
 
 def test_a_general_word_match_stays_when_the_matcher_has_nothing():
     card = orchestrator.sort_items(
-        [ItemIn(name="cereal box")], "Somerville", 20.0, lambda text: Match()
+        [ItemIn(name="cereal box")], "Somerville", lambda text: Match()
     )[0]
     assert card.verdict == Stream.RECYCLE
     assert card.matched_as == ""
@@ -144,7 +142,7 @@ def test_loose_matches():
 
 
 def test_alkaline_batteries_go_in_the_trash():
-    card = orchestrator.sort_items([ItemIn(name="AA batteries")], "Somerville", 20.0)[0]
+    card = orchestrator.sort_items([ItemIn(name="AA batteries")], "Somerville")[0]
     assert card.verdict == Stream.TRASH
     assert "alkaline" in card.next_step
 

@@ -2,8 +2,10 @@
 
 The order follows the spec: hard rules in code first, then Donate, then
 Recycle or Special drop-off, then Trash only when allowed. Sell is added as a
-secondary option. This module is the code half of the Judge; the model check
-is added once the Vision agent lands.
+quiet secondary option for usable items that groups would also take, with
+search links and a listing to copy; there is no price estimate. This module
+is the code half of the Judge; the model check is added once the Vision agent
+lands.
 """
 
 from typing import Optional
@@ -17,7 +19,6 @@ from wicked_sorted.models import Stream
 from wicked_sorted.skills.hazard_check import trash_forbidden
 from wicked_sorted.skills.rules_pack import statewide_dropoff_link
 
-DEFAULT_SELL_CUTOFF = 20.0
 NOT_COVERED_NOTE = " Local details for your town aren't covered yet."
 
 
@@ -144,8 +145,6 @@ def judge(
     donation_orgs: list[Place],
     *,
     dropoff_sites: Optional[list[Place]] = None,
-    price_low: Optional[float] = None,
-    sell_cutoff: float = DEFAULT_SELL_CUTOFF,
 ) -> Card:
     """Returns the result card for one item."""
     if rules is None:
@@ -168,7 +167,8 @@ def judge(
             _condition_question(item, category.rule_id) if needs_condition else ""
         ),
         places=places,
-        sell=_usable(item) and price_low is not None and price_low >= sell_cutoff,
+        sell=_usable(item) and category.donatable,
+        condition=item.condition,
         last_updated=rules.last_updated,
         link=_link(verdict, rules, sites),
     )

@@ -31,6 +31,8 @@ LIMITS: dict[str, tuple[int, int, str]] = {
         100,
         "You've sent a lot of reports today. Thank you! More tomorrow.",
     ),
+    # "Write a listing" asks Claude each time.
+    "listing": (10, 60, "You've written 10 listings today. More tomorrow."),
     # Thumbs and taps on Directions, Call and so on, for the pilot totals.
     "event": (300, 2000, "Too many requests today. More tomorrow."),
 }

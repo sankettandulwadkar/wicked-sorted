@@ -28,6 +28,10 @@ ACTIONS = (
     "email_first",
     "see_dates",
     "add_to_calendar",
+    "sell_ebay",
+    "sell_facebook",
+    "sell_craigslist",
+    "write_listing",
 )
 EVENTS = frozenset(
     [f"thumbs_up#{s}" for s in STREAMS]

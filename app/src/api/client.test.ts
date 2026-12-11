@@ -6,6 +6,7 @@ import {
   sendMatchFeedback,
   sortPhoto,
   sortTyped,
+  writeListing,
 } from './client';
 
 const ok = { town_covered: true, cards: [] };
@@ -194,4 +195,17 @@ test('a report says whether it was saved', async () => {
     throw new Error('offline');
   });
   await expect(client.sendReport(report)).resolves.toBe(false);
+});
+
+test('a listing is asked for with the item, condition and language', async () => {
+  const listing = { title: 'Lamp', description: 'A lamp.' };
+  const fetch = mockFetch(async () => new Response(JSON.stringify(listing)));
+  await expect(writeListing('lamp', 'works', 'pt')).resolves.toEqual(listing);
+  const [path, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+  expect(path).toBe('/v1/listing');
+  expect(JSON.parse(init.body as string)).toEqual({
+    item: 'lamp',
+    condition: 'works',
+    lang: 'pt',
+  });
 });

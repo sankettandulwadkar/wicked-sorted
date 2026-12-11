@@ -37,6 +37,10 @@ ACTION_NAMES = {
     "email_first": "Email photos first",
     "see_dates": "See dates",
     "add_to_calendar": "Add pickups to calendar",
+    "sell_ebay": "Sell: eBay sold prices",
+    "sell_facebook": "Sell: Facebook Marketplace",
+    "sell_craigslist": "Sell: Craigslist",
+    "write_listing": "Sell: wrote a listing",
 }
 REASON_NAMES = {
     "wrong_bin": "Wrong place to put it",

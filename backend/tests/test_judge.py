@@ -111,14 +111,17 @@ def test_uncovered_town_adds_note():
     assert card.next_step.startswith("Put it in your curbside recycling bin.")
 
 
-def test_sell_added_at_or_above_cutoff():
-    item = ItemIn(name="laptop", condition=Condition.WORKS)
+def test_sell_is_offered_for_usable_things_groups_would_take():
     rules = _rules("laptop")
-    assert judge(item, rules, ORGS, price_low=20.0).sell
-    assert not judge(item, rules, ORGS, price_low=19.99).sell
-    assert not judge(item, rules, ORGS).sell
+    assert judge(ItemIn(name="laptop", condition=Condition.WORKS), rules, ORGS).sell
+    assert judge(ItemIn(name="laptop", condition=Condition.WORN), rules, ORGS).sell
+    # Not until we know it works, and never when it's broken.
+    assert not judge(ItemIn(name="laptop"), rules, ORGS).sell
     broken = ItemIn(name="laptop", condition=Condition.BROKEN)
-    assert not judge(broken, rules, ORGS, price_low=200.0).sell
+    assert not judge(broken, rules, ORGS).sell
+    # Nobody buys a soda can.
+    can = ItemIn(name="soda can", condition=Condition.WORKS)
+    assert not judge(can, _rules("soda can"), ORGS).sell
 
 
 def test_used_paper_napkin_is_trash_not_recycling():
@@ -131,7 +134,7 @@ def _card(name, town, condition=None):
     from wicked_sorted import orchestrator
 
     item = ItemIn(name=name, condition=condition)
-    return orchestrator.sort_items([item], town, 20.0)[0]
+    return orchestrator.sort_items([item], town)[0]
 
 
 def test_milton_appliance_uses_large_item_sticker():
@@ -191,7 +194,7 @@ def test_boston_has_year_round_electronics_dropoffs():
 
 def test_greasy_pizza_box_still_recycles():
     card = orchestrator.sort_items(
-        [ItemIn(name="pizza box", clean=False)], "Somerville", 20.0
+        [ItemIn(name="pizza box", clean=False)], "Somerville"
     )[0]
     assert card.verdict == Stream.RECYCLE
     assert card.next_step.startswith("Scrape out the food first. Grease is OK.")
@@ -199,7 +202,7 @@ def test_greasy_pizza_box_still_recycles():
 
 def test_greasy_can_still_recycles_after_rinse():
     card = orchestrator.sort_items(
-        [ItemIn(name="soda can", clean=False)], "Somerville", 20.0
+        [ItemIn(name="soda can", clean=False)], "Somerville"
     )[0]
     assert card.verdict == Stream.RECYCLE
     assert card.next_step.startswith("Scrape out the food and rinse it first.")
@@ -207,7 +210,7 @@ def test_greasy_can_still_recycles_after_rinse():
 
 def test_clean_chip_keeps_normal_answer():
     card = orchestrator.sort_items(
-        [ItemIn(name="pizza box", clean=True)], "Somerville", 20.0
+        [ItemIn(name="pizza box", clean=True)], "Somerville"
     )[0]
     assert card.verdict == Stream.RECYCLE
     assert "Remove all food" in card.next_step
@@ -215,7 +218,7 @@ def test_clean_chip_keeps_normal_answer():
 
 def test_greasy_chip_ignored_for_non_food_items():
     card = orchestrator.sort_items(
-        [ItemIn(name="newspaper", clean=False)], "Somerville", 20.0
+        [ItemIn(name="newspaper", clean=False)], "Somerville"
     )[0]
     assert card.verdict == Stream.RECYCLE
 

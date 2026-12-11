@@ -32,9 +32,13 @@ def no_live_translator(monkeypatch):
 
     monkeypatch.delenv(translations.TABLE_VAR, raising=False)
     translations.use_store(translations.MemoryTranslations())
+    from wicked_sorted.api.app import listing_writer_dep
+
     app.dependency_overrides[card_translator] = lambda: None
+    app.dependency_overrides[listing_writer_dep] = lambda: None
     yield
     app.dependency_overrides.pop(card_translator, None)
+    app.dependency_overrides.pop(listing_writer_dep, None)
     translations.use_store(None)
 
 

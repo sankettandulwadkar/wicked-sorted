@@ -255,3 +255,21 @@ export async function sendReport(report: ProblemReport): Promise<boolean> {
     return false;
   }
 }
+
+export interface Listing {
+  title: string;
+  description: string;
+}
+
+/** Asks Claude for a listing to copy. No price: the person sets their own. */
+export function writeListing(
+  item: string,
+  condition: 'works' | 'worn',
+  lang: string,
+): Promise<Listing> {
+  return send<Listing>('/v1/listing', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ item, condition, lang }),
+  });
+}

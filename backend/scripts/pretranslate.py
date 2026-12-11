@@ -22,7 +22,6 @@ sys.path.insert(0, str(ROOT))
 from wicked_sorted import orchestrator  # noqa: E402
 from wicked_sorted import secrets  # noqa: E402
 from wicked_sorted.agents import translator  # noqa: E402
-from wicked_sorted.agents.judge import DEFAULT_SELL_CUTOFF  # noqa: E402
 from wicked_sorted.models import Condition  # noqa: E402
 from wicked_sorted.models import ItemIn  # noqa: E402
 from wicked_sorted.skills import rules_pack  # noqa: E402
@@ -48,7 +47,7 @@ def common_sentences() -> list[str]:
             items += [ItemIn(name=name, condition=c) for c in Condition]
     sentences: list[str] = []
     for town in towns:
-        for card in orchestrator.sort_items(items, town, DEFAULT_SELL_CUTOFF, None):
+        for card in orchestrator.sort_items(items, town, None):
             sentences += [card.item, card.reason, card.next_step]
             sentences += [card.safety_tip, card.question]
             for place in card.places:

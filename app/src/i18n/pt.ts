@@ -129,6 +129,23 @@ export const pt: Strings = {
   sendReport: 'Enviar aviso',
   cancel: 'Cancelar',
   sendFailed: 'Não conseguimos enviar. Tente de novo.',
+  sell: {
+    offer: 'Prefere vender?',
+    intro: (item) =>
+      `Veja por quanto ${item} foi vendido perto de você e defina seu próprio preço. Nós não sugerimos um.`,
+    sites: {
+      ebay: 'Preços vendidos no eBay',
+      facebook: 'Facebook Marketplace',
+      craigslist: 'Craigslist',
+    },
+    write: 'Escrever um anúncio para mim',
+    writing: 'Escrevendo…',
+    yourListing: 'Seu anúncio',
+    fillIn:
+      'Preencha o que está entre [colchetes], adicione uma foto e seu preço, e cole.',
+    copy: 'Copiar anúncio',
+    copied: 'Copiado!',
+  },
   needConnection: 'Os lembretes de coleta precisam de conexão.',
   noCurbside: (town) =>
     `${town} não tem coleta na calçada, então não há dias de coleta para adicionar.`,

@@ -694,3 +694,28 @@ p.was-right {
 .report-buttons .button {
   margin: 0;
 }
+
+/* "Want to sell it instead?": quiet, under the answer, never highlighted. */
+.sell {
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+}
+
+.sell > p:first-child {
+  margin: 0 0 0.2rem;
+}
+
+.listing label {
+  display: block;
+  margin-top: 0.6rem;
+}
+
+.listing textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.5rem;
+  border: 1px solid #b9b2a3;
+  border-radius: 6px;
+}
