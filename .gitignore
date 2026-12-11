@@ -227,3 +227,4 @@ __marimo__/
 
 # The Python template above ignores lib/; the app keeps code there.
 !app/src/lib/
+backend/triage/

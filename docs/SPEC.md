@@ -106,7 +106,7 @@ One skill set is shared by all agents (town rules lookup, hazard check, nearby-p
 | --- | --- | --- |
 | Rules updater | 1st of each month; pickup schedules every Sat and Sun | Refreshes the rules pack from MassDEP and town pages; changes failing the rules tests are held back and flagged |
 | Verification agent | Before any place report expires (90 days) | Re-checks the place's website and Google Maps status and hours; saves a fresh verified status or flags it for Sanket |
-| Report triage | Daily | Groups wrong-answer and closed-place reports; opens a pull request with rules fixes |
+| Report triage | Daily, 7 a.m. Boston time | Groups yesterday's reports; Claude proposes small edits to the rules JSON; if the rules tests pass, opens a pull request for Sanket (.github/workflows/report-triage.yml, wicked_sorted/report_triage.py). Runs in GitHub Actions with a read-only AWS role through GitHub's sign-in, so no AWS keys are stored (infra/github_stack.py, role ARN in the AWS\_TRIAGE\_ROLE repository secret). People's notes go to Claude but never into the public pull request or log. |
 | Weekly email | Mondays 8 a.m. Boston time | Emails wickedsorted@gmail.com last week's anonymous totals (scans and searches by day, change from the week before, thumbs by verdict, taps), every report, and words with no rule yet (SNS email; wicked_sorted/weekly_report.py) |
 | Bug-fix agent | CloudWatch error alarm via EventBridge | Finds the cause, writes a fix and a test, opens a pull request |
 | Dependency updater | Weekly | Opens pull requests for security patches |
