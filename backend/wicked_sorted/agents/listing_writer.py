@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from pydantic import Field
 
 from wicked_sorted import config
+from wicked_sorted.skills import spend
 
 LANGUAGE_NAMES = {"en": "English", "es": "Spanish", "pt": "Brazilian Portuguese"}
 CONDITION_WORDS = {
@@ -81,6 +82,7 @@ def write_listing(
         )
     except anthropic.APIError:
         return None
+    spend.record(config.LISTING_MODEL, response)
     parsed: Any = response.parsed_output
     if response.stop_reason != "end_turn" or not isinstance(parsed, Listing):
         return None

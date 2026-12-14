@@ -12,6 +12,7 @@ from pydantic import Field
 
 from wicked_sorted import config
 from wicked_sorted.models import Condition
+from wicked_sorted.skills import spend
 
 PROMPT = """You help Massachusetts residents get rid of things responsibly.
 List each separate item in this photo that someone might donate, recycle, drop off
@@ -66,6 +67,7 @@ async def identify_items(
         output_format=VisionResult,
         messages=[message],
     )
+    spend.record(config.VISION_MODEL, response)
     if response.stop_reason != "end_turn":
         raise VisionError(f"Vision stopped early: {response.stop_reason}")
     parsed = response.parsed_output

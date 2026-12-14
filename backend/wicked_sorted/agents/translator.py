@@ -25,6 +25,7 @@ from pydantic import BaseModel
 from wicked_sorted import config
 from wicked_sorted.models import Card
 from wicked_sorted.models import FoundItem
+from wicked_sorted.skills import spend
 from wicked_sorted.skills import translations
 
 LOG = logging.getLogger("wicked_sorted.translate")
@@ -83,6 +84,7 @@ def ask_claude(
     except anthropic.APIError as error:
         LOG.warning("translation failed: %s", type(error).__name__)
         return None
+    spend.record(config.TRANSLATE_MODEL, response)
     parsed: Any = response.parsed_output
     if response.stop_reason != "end_turn" or not isinstance(parsed, Translated):
         return None
