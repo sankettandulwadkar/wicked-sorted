@@ -12,6 +12,8 @@ import threading
 from typing import Any
 
 LOG = logging.getLogger("wicked_sorted.spend")
+# Lambda only shows warnings by default; these lines are what the watcher reads.
+LOG.setLevel(logging.INFO)
 
 # Dollars per million tokens: input, output, cache reads.
 PRICES: dict[str, tuple[float, float, float]] = {
