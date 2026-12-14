@@ -110,7 +110,7 @@ One skill set is shared by all agents (town rules lookup, hazard check, nearby-p
 | Weekly email | Mondays 8 a.m. Boston time | Emails wickedsorted@gmail.com last week's anonymous totals (scans and searches by day, change from the week before, thumbs by verdict, taps), every report, and words with no rule yet (SNS email; wicked_sorted/weekly_report.py) |
 | Bug-fix agent | CloudWatch error alarm via EventBridge | Finds the cause, writes a fix and a test, opens a pull request |
 | Dependency updater | Weekly | Opens pull requests for security patches |
-| Cost watcher | Daily | Emails wickedsorted@gmail.com if a scan exceeds $0.05 or spend nears the monthly cap |
+| Cost watcher | Daily, 8 a.m. Boston time | Every request logs what it spent on Claude (a "request\_cost" line). Emails wickedsorted@gmail.com only when a photo scan yesterday cost over $0.05, or this month's Claude plus AWS spend (AWS Cost Explorer) reaches 80% of the $50 cap or is on pace to pass it (wicked\_sorted/cost\_watch.py). Google Maps uses its own budget alert in Google Cloud. |
 | Quality agent | Every commit, push and pull request | Lint, format, coverage and privacy checks; safe auto-fixes; learns approved fix types |
 
 Background agents never merge or deploy. They use a GitHub token limited to the wicked-sorted repo (pull requests only), strip personal details from logs before anything reaches a public pull request, and have daily run caps.

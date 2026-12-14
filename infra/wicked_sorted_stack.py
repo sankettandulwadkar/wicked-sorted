@@ -69,7 +69,8 @@ class WickedSortedStack(cdk.Stack):
         log_group = logs.LogGroup(
             self,
             "ApiLogs",
-            retention=logs.RetentionDays.ONE_MONTH,
+            # Two months, so the cost watcher can read a whole month back.
+            retention=logs.RetentionDays.TWO_MONTHS,
             removal_policy=cdk.RemovalPolicy.DESTROY,
         )
         # What people typed that the rules didn't know, and which item it turned
@@ -183,7 +184,8 @@ class WickedSortedStack(cdk.Stack):
             auto_deploy=True,
             throttle=apigw.ThrottleSettings(rate_limit=5, burst_limit=10),
         )
-        self._weekly_email(stage, totals, report_table, log_group)
+        topic = self._weekly_email(stage, totals, report_table, log_group)
+        self._cost_watch(topic, log_group)
         integration = integrations.HttpLambdaIntegration("ApiIntegration", function)
         paths = ["/v1/{proxy+}"] + (["/", "/{proxy+}"] if serve_web else [])
         for path in paths:
@@ -198,7 +200,7 @@ class WickedSortedStack(cdk.Stack):
         totals: dynamodb.TableV2,
         report_table: dynamodb.TableV2,
         api_logs: logs.LogGroup,
-    ) -> None:
+    ) -> sns.Topic:
         """Emails last week's totals and reports every Monday, 8 a.m. Boston time.
 
         The email goes through SNS: wickedsorted@gmail.com confirms the
@@ -248,6 +250,53 @@ class WickedSortedStack(cdk.Stack):
             ),
             target=scheduler.CfnSchedule.TargetProperty(
                 arn=weekly.function_arn, role_arn=invoke_role.role_arn
+            ),
+        )
+        return topic
+
+    def _cost_watch(self, topic: sns.Topic, api_logs: logs.LogGroup) -> None:
+        """Every day at 8 a.m. Boston time; emails only when spending needs a look."""
+        watcher = lambda_.Function(
+            self,
+            "CostWatchFunction",
+            runtime=lambda_.Runtime.PYTHON_3_12,
+            architecture=lambda_.Architecture.ARM_64,
+            handler="wicked_sorted.cost_watch.handler",
+            code=lambda_.Code.from_asset(str(LAMBDA_BUILD)),
+            memory_size=256,
+            timeout=cdk.Duration.minutes(2),
+            log_retention=logs.RetentionDays.ONE_MONTH,
+            environment={
+                "WS_API_LOG_GROUP": api_logs.log_group_name,
+                "WS_WEEKLY_TOPIC": topic.topic_arn,
+            },
+        )
+        topic.grant_publish(watcher)
+        watcher.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["logs:FilterLogEvents"], resources=[api_logs.log_group_arn]
+            )
+        )
+        # Cost Explorer has no per-resource permissions; this is read-only.
+        watcher.add_to_role_policy(
+            iam.PolicyStatement(actions=["ce:GetCostAndUsage"], resources=["*"])
+        )
+        invoke_role = iam.Role(
+            self,
+            "CostWatchSchedulerRole",
+            assumed_by=iam.ServicePrincipal("scheduler.amazonaws.com"),
+        )
+        watcher.grant_invoke(invoke_role)
+        scheduler.CfnSchedule(
+            self,
+            "CostWatchSchedule",
+            schedule_expression="cron(0 8 * * ? *)",
+            schedule_expression_timezone="America/New_York",
+            flexible_time_window=scheduler.CfnSchedule.FlexibleTimeWindowProperty(
+                mode="OFF"
+            ),
+            target=scheduler.CfnSchedule.TargetProperty(
+                arn=watcher.function_arn, role_arn=invoke_role.role_arn
             ),
         )
 

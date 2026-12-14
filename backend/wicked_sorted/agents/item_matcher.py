@@ -23,6 +23,7 @@ from pydantic import Field
 from wicked_sorted import config
 from wicked_sorted.skills import match_memory
 from wicked_sorted.skills import rules_pack
+from wicked_sorted.skills import spend
 
 MAX_SUGGESTIONS = 3
 # Below this, a match is offered as a choice instead of being used.
@@ -105,6 +106,7 @@ def match_item(client: anthropic.Anthropic, text: str) -> Match:
         )
     except anthropic.APIError:
         return Match()
+    spend.record(config.MATCH_MODEL, response)
     parsed: Any = response.parsed_output
     if response.stop_reason != "end_turn" or not isinstance(parsed, Match):
         return Match()

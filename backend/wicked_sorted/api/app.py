@@ -40,6 +40,7 @@ from wicked_sorted.skills import pilot_totals
 from wicked_sorted.skills import place_flags
 from wicked_sorted.skills import reports
 from wicked_sorted.skills import rules_pack
+from wicked_sorted.skills import spend
 from wicked_sorted.skills import usage_limits
 
 MAX_ITEMS = 20
@@ -47,6 +48,16 @@ MAX_ITEMS = 20
 LANG_PATTERN = "^(en|es|pt)$"
 
 app = FastAPI(title="Wicked Sorted API", version="0.1.0")
+
+
+@app.middleware("http")
+async def log_spend(request: Request, call_next: Any) -> Any:
+    """Logs what each request spent on Claude, for the daily cost watcher."""
+    spend.start()
+    try:
+        return await call_next(request)
+    finally:
+        spend.finish(request.url.path)
 
 
 class SortRequest(BaseModel):
