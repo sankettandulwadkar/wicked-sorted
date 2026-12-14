@@ -2,6 +2,7 @@
 
 import aws_cdk as cdk
 
+from github_stack import GitHubStack
 from wicked_sorted_stack import WickedSortedStack
 
 app = cdk.App()
@@ -14,4 +15,5 @@ WickedSortedStack(
     use_cloudfront=app.node.try_get_context("cloudfront") == "true",
     env=cdk.Environment(region="us-east-1"),
 )
+GitHubStack(app, "WickedSorted-github", env=cdk.Environment(region="us-east-1"))
 app.synth()

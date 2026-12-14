@@ -1,0 +1,76 @@
+name: report-triage
+
+# Daily at 7 a.m. Boston time (12:00 UTC; 8 a.m. in summer): groups
+# yesterday's reports, asks Claude for rules fixes, and opens a pull request
+# for Sanket when a rules file changed and the rules tests pass. Never merges.
+# AWS access is a read-only role through GitHub's sign-in (no stored keys).
+# The repo is public: people's notes never reach the pull request or the log.
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      STAGE: dev
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements-dev.txt
+            backend/requirements-lock.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Check the setup
+        id: ready
+        env:
+          ROLE: ${{ secrets.AWS_TRIAGE_ROLE }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ROLE" ] || [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::warning::Add the AWS_TRIAGE_ROLE and ANTHROPIC_API_KEY repository secrets to run report triage."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: aws-actions/configure-aws-credentials@v6
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          role-to-assume: ${{ secrets.AWS_TRIAGE_ROLE }}
+          aws-region: us-east-1
+      - name: Triage yesterday's reports
+        id: triage
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python scripts/triage_reports.py "$STAGE" | tee -a "$GITHUB_OUTPUT"
+      - name: Run the rules tests on the changes
+        if: steps.triage.outputs.changed == 'true'
+        run: python -m pytest -q tests/test_rules_pack.py tests/test_rules_pack_integrity.py tests/test_judge.py
+      - name: Open a pull request for review
+        if: steps.triage.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="report-triage/$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add rules
+          git commit -m "Report triage: proposed rules fixes"
+          git push -u origin "$branch"
+          gh pr create --title "Report triage $(date -u +%Y-%m-%d): proposed rules fixes" \
+            --body-file triage/body.md --base main --head "$branch" \
+            --assignee sankettandulwadkar --reviewer sankettandulwadkar
